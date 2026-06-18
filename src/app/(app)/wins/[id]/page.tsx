@@ -6,6 +6,7 @@ import { Link2, Lock, Pencil, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { StrengthDots } from "@/components/wins/strength-dots";
+import { StrengthenPanel } from "@/components/wins/strengthen-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -151,6 +152,8 @@ export default async function WinDetailPage({
         </div>
 
         <div className="flex flex-col gap-6">
+          <StrengthenPanel winId={win.id} />
+
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Details</CardTitle>

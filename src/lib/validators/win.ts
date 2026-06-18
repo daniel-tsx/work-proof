@@ -42,3 +42,13 @@ export const quickCaptureSchema = z.object({
 });
 
 export type QuickCaptureInput = z.infer<typeof quickCaptureSchema>;
+
+/** Fields the AI coach can write back to a win (each optional). */
+export const applySuggestionSchema = z.object({
+  impactSummary: z.string().trim().max(280).optional(),
+  situation: z.string().trim().max(4000).optional(),
+  action: z.string().trim().max(4000).optional(),
+  result: z.string().trim().max(4000).optional(),
+});
+
+export type ApplySuggestionInput = z.infer<typeof applySuggestionSchema>;

@@ -5,12 +5,14 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { wins } from "@/db/schema";
-import { draftWinFromText } from "@/lib/ai";
+import { coachWin, draftWinFromText } from "@/lib/ai";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import {
+  applySuggestionSchema,
   quickCaptureSchema,
   winSchema,
+  type ApplySuggestionInput,
   type QuickCaptureInput,
   type WinInput,
 } from "@/lib/validators/win";
@@ -95,6 +97,56 @@ export async function draftWin(input: QuickCaptureInput) {
   };
 
   return { ok: true as const, draft: values, source };
+}
+
+/** Runs the AI coach against one of the user's own wins. Reads only, persists nothing. */
+export async function coachWinAction(id: string) {
+  const user = await requireUser();
+
+  const win = await db.query.wins.findFirst({
+    where: and(eq(wins.id, id), eq(wins.userId, user.id)),
+  });
+  if (!win) return { ok: false as const, error: "Win not found." };
+
+  const { coaching, source } = await coachWin({
+    title: win.title,
+    situation: win.situation,
+    action: win.action,
+    result: win.result,
+    impactSummary: win.impactSummary,
+    impactCategory: win.impactCategory,
+    impactMetric: win.impactMetric,
+    skills: win.skills,
+    peopleInvolved: win.peopleInvolved,
+  });
+
+  return { ok: true as const, coaching, source };
+}
+
+/** Writes an accepted AI suggestion (summary and/or STAR fields) back to a win. */
+export async function applyWinSuggestion(id: string, patch: ApplySuggestionInput) {
+  const user = await requireUser();
+  const data = applySuggestionSchema.parse(patch);
+
+  const updates: Partial<typeof wins.$inferInsert> = {};
+  if (data.impactSummary !== undefined)
+    updates.impactSummary = emptyToNull(data.impactSummary);
+  if (data.situation !== undefined) updates.situation = emptyToNull(data.situation);
+  if (data.action !== undefined) updates.action = emptyToNull(data.action);
+  if (data.result !== undefined) updates.result = emptyToNull(data.result);
+
+  if (Object.keys(updates).length === 0) {
+    return { ok: false as const, error: "Nothing to apply." };
+  }
+
+  await db
+    .update(wins)
+    .set({ ...updates, updatedAt: new Date() })
+    .where(and(eq(wins.id, id), eq(wins.userId, user.id)));
+
+  revalidatePath("/wins");
+  revalidatePath(`/wins/${id}`);
+  return { ok: true as const };
 }
 
 export async function deleteWin(id: string) {

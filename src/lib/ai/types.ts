@@ -31,6 +31,31 @@ export type GenerateDocResult = {
   source: "ai" | "template";
 };
 
+/** A win flattened to just what the AI coach needs to critique it. */
+export type WinForCoach = {
+  title: string;
+  situation: string | null;
+  action: string | null;
+  result: string | null;
+  impactSummary: string | null;
+  impactCategory: string;
+  impactMetric: string | null;
+  skills: string[];
+  peopleInvolved: string[];
+};
+
+/** AI/heuristic coaching suggestions for a single win. */
+export type CoachResult = {
+  /** A sharper first-person one-line summary, or "" when there's nothing to sharpen. */
+  suggestedSummary: string;
+  /** Tightened STAR narrative; fields stay "" where the source was empty. */
+  starRewrite: { situation: string; action: string; result: string };
+  /** Concrete gaps that would make the evidence stronger. */
+  missing: string[];
+  /** Specific questions whose answers would strengthen the win. */
+  questions: string[];
+};
+
 /**
  * A win drafted from freeform text by Quick Capture. Shaped to map cleanly onto
  * the win form. Strings are "" when unknown; metrics are never fabricated.

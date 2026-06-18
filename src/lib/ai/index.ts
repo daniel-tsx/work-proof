@@ -1,13 +1,22 @@
 import { generateWithClaude } from "@/lib/ai/claude";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
+import { coachWithClaude, rulesCoach } from "@/lib/ai/strengthen";
 import { renderTemplate } from "@/lib/ai/templates";
 import type {
+  CoachResult,
   ExtractedWin,
   GenerateDocInput,
   GenerateDocResult,
+  WinForCoach,
 } from "@/lib/ai/types";
 
-export type { ExtractedWin, GenerateDocInput, WinForDoc } from "@/lib/ai/types";
+export type {
+  CoachResult,
+  ExtractedWin,
+  GenerateDocInput,
+  WinForCoach,
+  WinForDoc,
+} from "@/lib/ai/types";
 
 /**
  * Generates a career document from a set of wins.
@@ -52,4 +61,26 @@ export async function draftWinFromText(text: string): Promise<DraftWinResult> {
   }
 
   return { draft: heuristicExtract(text), source: "heuristic" };
+}
+
+export type CoachWinResult = {
+  coaching: CoachResult;
+  source: "ai" | "rules";
+};
+
+/**
+ * Coach a single win: sharpen the summary, tighten STAR, and flag gaps. Uses
+ * Claude when keyed and a deterministic rules pass otherwise. Both only restate
+ * the user's own content — suggestions never invent figures.
+ */
+export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
+  if (process.env.ANTHROPIC_API_KEY) {
+    try {
+      return { coaching: await coachWithClaude(win), source: "ai" };
+    } catch (error) {
+      console.error("[ai] win coaching failed, using rules:", error);
+    }
+  }
+
+  return { coaching: rulesCoach(win), source: "rules" };
 }
