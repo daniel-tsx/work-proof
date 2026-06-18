@@ -38,3 +38,9 @@ export function parseList(value: string | null | undefined): string[] {
 export function joinList(value: string[] | null | undefined): string {
   return (value ?? []).join(", ");
 }
+
+/** Trims a string and converts empty values to null (for nullable columns). */
+export function emptyToNull(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
