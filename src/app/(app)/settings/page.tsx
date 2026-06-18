@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
+
+import { PageHeader } from "@/components/app/page-header";
+import { SettingsForm } from "@/components/settings/settings-form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { type WritingTone } from "@/lib/constants";
+import { getProfile } from "@/lib/queries/profile";
+import { listReviewCycleOptions } from "@/lib/queries/review-cycles";
+import { requireUser } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Settings" };
+
+export default async function SettingsPage() {
+  const user = await requireUser();
+
+  const [profile, cycles] = await Promise.all([
+    getProfile(user.id),
+    listReviewCycleOptions(user.id),
+  ]);
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <PageHeader
+        title="Settings"
+        description="Your profile and defaults. These help tailor the documents WorkProof generates."
+      />
+
+      <SettingsForm
+        email={user.email}
+        cycles={cycles}
+        defaults={{
+          name: user.name,
+          role: profile?.role ?? "",
+          company: profile?.company ?? "",
+          preferredTone: (profile?.preferredTone as WritingTone) ?? "professional",
+          defaultReviewCycleId: profile?.defaultReviewCycleId ?? "none",
+        }}
+      />
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldCheck className="size-4" />
+            Your data is private
+          </CardTitle>
+          <CardDescription>How WorkProof handles your wins.</CardDescription>
+        </CardHeader>
+        <CardContent className="text-sm leading-relaxed text-muted-foreground">
+          Your wins are private to your account and are never shared. Documents
+          are generated only from the wins you select. When AI generation is
+          enabled, only the wins you choose are sent to the provider to draft
+          your document — nothing is invented, and no data is used to train
+          models.
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
