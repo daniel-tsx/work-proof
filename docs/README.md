@@ -11,9 +11,9 @@ verify each system against the code.
 | Folder | Purpose | Current contents |
 | --- | --- | --- |
 | `./` (root) | Onboarding + this index | `AGENT_START_HERE.md`, `README.md` |
-| `features/` | Current feature / system guides — the canonical "how it works now" | `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` |
+| `features/` | Current feature / system guides — the canonical "how it works now" | `ARCHITECTURE.md`, `AI.md`, `DESIGN_SYSTEM.md` |
 | `operations/` | Runbooks: setup, testing, observability, deploy, security ops | *(empty)* |
-| `strategy/` | Roadmap / product / growth planning that still guides decisions | *(empty)* |
+| `strategy/` | Roadmap / product / growth planning that still guides decisions | `ROADMAP.md` |
 | `archive/implementation/` | Completed implementation plans | *(empty)* |
 | `archive/reviews/` | Old audits, code/security reviews | *(empty)* |
 | `archive/ui/` | Shipped UI revamp specs / mockups | *(empty)* |
@@ -26,8 +26,11 @@ next agent. Remove it when you add the first real doc.
 - [`AGENT_START_HERE.md`](AGENT_START_HERE.md) — onboarding + source-of-truth map.
 - [`features/ARCHITECTURE.md`](features/ARCHITECTURE.md) — stack, routing, layers,
   data-access rules, AI layer, future integration points.
+- [`features/AI.md`](features/AI.md) — the AI flows, grounding rules, and how to
+  add a new one.
 - [`features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — design tokens, shadcn
   config, base-ui conventions, styling rules.
+- [`strategy/ROADMAP.md`](strategy/ROADMAP.md) — what shipped and what's deferred.
 
 ## Archived docs
 

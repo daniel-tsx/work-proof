@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CalendarClock,
   FileText,
-  Layers,
   PenLine,
   Sparkles,
   TrendingUp,
@@ -35,34 +34,34 @@ const PROBLEMS = [
 const STEPS = [
   {
     icon: PenLine,
-    title: "Capture a win",
-    body: "Jot it down in a minute, before you forget — even the small ones.",
+    title: "Capture in seconds",
+    body: "Paste a note, Slack message, or PR — AI drafts a structured win you can tweak.",
   },
   {
-    icon: Layers,
-    title: "Add context and impact",
-    body: "Note what you did, why it mattered, and any numbers, outcomes, or links.",
+    icon: Sparkles,
+    title: "Strengthen with AI",
+    body: "Grounded suggestions sharpen your wording and flag what's missing — nothing invented.",
   },
   {
     icon: TrendingUp,
-    title: "Review patterns over time",
-    body: "See your impact by project, skill, and category as it builds up.",
+    title: "See your patterns",
+    body: "Track impact by category, skill, and cadence as your evidence builds up.",
   },
   {
     icon: FileText,
-    title: "Generate a summary",
-    body: "Turn selected wins into a review draft, brag doc, or resume bullets.",
+    title: "Make your case",
+    body: "Generate review drafts, promotion-readiness reports, and resume bullets — export to PDF.",
   },
 ];
 
 const USE_CASES = [
   "Performance review",
-  "Promotion packet",
+  "Promotion readiness",
   "Raise discussion",
   "Resume update",
   "1:1 preparation",
   "Portfolio & case-study notes",
-  "Weekly / monthly reflection",
+  "Weekly / monthly update",
 ];
 
 export default function LandingPage() {
@@ -80,9 +79,9 @@ export default function LandingPage() {
               Remember your work when it matters.
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground text-pretty">
-              WorkProof helps you capture work wins, organize impact, and turn
-              scattered achievements into clear performance review drafts, brag
-              docs, and career evidence.
+              WorkProof helps you capture wins in seconds, strengthen them with
+              AI, see your impact over time, and turn them into review drafts,
+              promotion cases, and resume bullets.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button size="lg" render={<Link href="/signup" />}>

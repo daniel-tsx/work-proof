@@ -19,7 +19,10 @@ Route groups under `src/app`:
 - `(marketing)` — public landing (`/`) and `/example`. Static.
 - `(auth)` — `/login`, `/signup`. Redirect to `/dashboard` when signed in.
 - `(app)` — authenticated product. The group `layout.tsx` calls `requireUser()`
-  and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`.
+  and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
+  `dashboard`, `wins` (+ `wins/new`, `wins/quick`, `wins/[id]`), `insights`,
+  `projects`, `review-cycles`, `prep` (promotion readiness), `reflect` (weekly
+  reflection), `brag-docs`, `settings`.
 - `api/auth/[...all]` — BetterAuth handler.
 
 ## Layers
@@ -34,11 +37,11 @@ src/
     validators/  Zod schemas (one per entity)
     queries/     Read helpers (owner-scoped)
     actions/     Server Actions (mutations; auth-guarded, revalidate)
-    ai/          Brag-doc generation (provider-agnostic)
+    ai/          AI flows (provider-agnostic): index + provider + per-flow files
   components/
     ui/          shadcn primitives
     app/         shell, shared form/select/delete helpers
-    <feature>/   feature components (projects, wins, …)
+    <feature>/   feature components (projects, wins, insights, prep, reflect, …)
 ```
 
 ### Data access rules
@@ -53,11 +56,13 @@ src/
 
 ### AI layer
 
-`lib/ai/index.ts` exposes `generateBragDoc(input)`. It uses Claude when
-`ANTHROPIC_API_KEY` is set and falls back to deterministic templates otherwise.
-Both paths are grounded **only** in the user's selected wins — no invented
-metrics. Provider code is isolated in `lib/ai/claude.ts`; templates in
-`lib/ai/templates.ts`.
+`lib/ai/index.ts` exposes four flows — `generateBragDoc`, `draftWinFromText`
+(Quick Capture), `coachWin` (strengthen a win), and `analyzeReadiness`
+(promotion readiness). Each uses Claude when `ANTHROPIC_API_KEY` is set and falls
+back to a deterministic path otherwise, returning a `source` tag. All paths are
+grounded **only** in the user's own data — no invented metrics. The Claude
+client/model and JSON parsing live in `lib/ai/provider.ts`; each flow has its own
+provider + fallback file. See [`AI.md`](AI.md) for the full map and rules.
 
 ## Future integrations (not in MVP)
 
@@ -67,9 +72,11 @@ rewrite:
 - **Auth providers** (Google/GitHub): add `socialProviders` in `lib/auth.ts`
   (TODO marker present).
 - **Capture sources** (Slack/Jira/GitHub/Calendar/Notion): would write `wins`
-  rows through the same `lib/actions/wins.ts` surface; add an `imports` table +
+  rows through the same `lib/actions/wins.ts` surface (the Quick Capture
+  `draftWinFromText` flow is the manual analogue); add an `imports` table +
   per-source adapters under `lib/integrations/`.
-- **More AI flows** (`generateResumeBullets`, `rewriteWin`): add to
-  `lib/ai/index.ts` reusing the provider-selection pattern (TODO marker
-  present).
-- **Teams / sharing / billing / notifications**: out of scope by design.
+- **Reminder delivery** (email/push): the cadence preference
+  (`profiles.captureReminderCadence`) and in-app nudge exist; actual scheduled
+  delivery is the future add.
+- **Teams / sharing / billing / notifications**: out of scope by design. The
+  isolated AI layer and owner-scoped data model keep these additive.

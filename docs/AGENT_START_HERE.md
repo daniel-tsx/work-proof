@@ -27,8 +27,17 @@ resume bullets / etc.). Status: **MVP in active development.**
 
 Core objects: **wins** (situation/action/result + impact category, metric,
 skills, people, evidence links) organized by **projects** and **review cycles**,
-plus generated **brag docs**. **No** teams, sharing, billing, notifications, or
-third-party capture integrations — out of MVP scope by design.
+plus generated **brag docs**.
+
+AI-assisted capabilities (Claude when keyed, deterministic fallback otherwise):
+**Quick Capture** (`/wins/quick`, text → structured win draft), **Strengthen a
+win** (AI coaching on the win detail page), **Insights** (`/insights`, trends/
+themes/streak), **Promotion prep** (`/prep`, competency gap analysis), **Weekly
+reflection** (`/reflect`, recent wins → one-click status update), and brag-doc
+**live preview + PDF/formatted export**.
+
+**No** teams, sharing, billing, notifications/email delivery, or third-party
+capture integrations — out of MVP scope by design.
 
 ## Stack truth (verified from config/code)
 
@@ -40,7 +49,8 @@ third-party capture integrations — out of MVP scope by design.
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer | `src/db/index.ts`, `drizzle.config.ts` |
 | Auth | **BetterAuth** 1.6.19, email/password only, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last | `src/lib/auth.ts` |
-| AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); falls back to deterministic templates when no key | `src/lib/ai/*` |
+| AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
+| Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
 | Analytics / billing | **None.** | (absence) |
 
@@ -68,9 +78,9 @@ As of last-verified date:
 | Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
-| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. |
+| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` added — run `pnpm db:push` to apply. |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts` | `README.md`, ARCHITECTURE.md | Email/password only; social-provider TODO marker present in `auth.ts`. |
-| AI generation | `src/lib/ai/{index,claude,templates,types}.ts` | ARCHITECTURE.md (AI layer) | Provider isolated in `claude.ts`; grounded only in user's wins. |
+| AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@workproof.app` / `workproof-demo`. |

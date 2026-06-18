@@ -9,6 +9,28 @@ packets, resume bullets, and more.
 
 **Status:** MVP in active development.
 
+## What it does
+
+- **Capture wins** with light situation/action/result structure, impact category,
+  metric, skills, people, and evidence links — organized by projects and review
+  cycles.
+- **AI Quick Capture** — paste a note, Slack message, or PR description and get a
+  structured win draft to review.
+- **Strengthen a win** — grounded AI coaching: a sharper summary, a tightened STAR
+  rewrite, and what's missing — never invented.
+- **Insights** — trends over time, category/skill distribution, evidence strength,
+  and your capture streak.
+- **Promotion prep** — map your wins onto a competency framework for a target
+  level, see coverage and gaps, and save a readiness report.
+- **Brag docs** — generate review drafts, promotion packets, resume bullets, and
+  more; live Markdown preview, PDF export, and formatted copy.
+- **Weekly reflection** — review recent wins and turn them into a manager update in
+  one click, with gentle in-app capture nudges.
+
+AI features use Claude when `ANTHROPIC_API_KEY` is set and fall back to
+deterministic, no-network generation otherwise — the app is fully usable with no
+key. Everything is grounded only in your own wins.
+
 ## Tech stack
 
 - **Next.js 16** (App Router, Server Actions) + **TypeScript**
@@ -16,6 +38,7 @@ packets, resume bullets, and more.
 - **React Hook Form** + **Zod**
 - **Drizzle ORM** + **PostgreSQL** (Neon-compatible, via `postgres`)
 - **BetterAuth** (email/password)
+- **Anthropic Claude** (optional) for AI flows; **react-markdown** for doc preview/export
 
 ## Getting started
 
@@ -63,6 +86,7 @@ guides are in [`docs/features/`](docs/features).
 
 ## Future work
 
-Integrations (Slack, Jira, GitHub, Google Calendar, Notion), team workspaces,
-billing, and notifications are intentionally **not** in the MVP. The data model
-and AI layer are structured so they can be added later without a rewrite.
+Capture integrations (Slack, Jira, GitHub, Google Calendar, Notion), team
+workspaces, billing/plans, and email/push reminder delivery are intentionally
+**not** in the MVP. The data model and AI layer are structured so they can be
+added later without a rewrite — see [`docs/strategy/ROADMAP.md`](docs/strategy/ROADMAP.md).
