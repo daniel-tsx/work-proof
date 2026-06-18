@@ -1,4 +1,11 @@
-import { date, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  date,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 
@@ -19,7 +26,7 @@ export const reviewCycles = pgTable("review_cycles", {
   notes: text("notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [index("review_cycles_user_id_idx").on(table.userId)]);
 
 export type ReviewCycle = typeof reviewCycles.$inferSelect;
 export type NewReviewCycle = typeof reviewCycles.$inferInsert;

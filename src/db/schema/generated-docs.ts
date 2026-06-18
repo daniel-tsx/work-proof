@@ -1,4 +1,12 @@
-import { date, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  date,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
 
@@ -20,7 +28,7 @@ export const generatedDocs = pgTable("generated_docs", {
   dateRangeEnd: date("date_range_end", { mode: "string" }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [index("generated_docs_user_id_idx").on(table.userId)]);
 
 export type GeneratedDoc = typeof generatedDocs.$inferSelect;
 export type NewGeneratedDoc = typeof generatedDocs.$inferInsert;
