@@ -10,14 +10,15 @@ A concise map of how the app is put together and where future work plugs in.
 - **Tailwind v4** + **shadcn/ui** (base-nova; components use base-ui `render`
   props, not Radix `asChild`)
 - **Drizzle ORM** + **PostgreSQL** (Neon-compatible, `postgres` driver)
-- **BetterAuth** (email/password)
+- **BetterAuth** (email/password with reset + verification; env-gated Google)
 
 ## Routing
 
 Route groups under `src/app`:
 
 - `(marketing)` — public landing (`/`) and `/example`. Static.
-- `(auth)` — `/login`, `/signup`. Redirect to `/dashboard` when signed in.
+- `(auth)` — `/login`, `/signup`, `/forgot-password`, `/reset-password`.
+  Login/signup redirect to `/dashboard` when signed in.
 - `(app)` — authenticated product. The group `layout.tsx` calls `requireUser()`
   and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
   `dashboard`, `wins` (+ `wins/new`, `wins/quick`, `wins/[id]`), `insights`,
@@ -31,7 +32,9 @@ Route groups under `src/app`:
 src/
   db/            Drizzle schema (one file per entity) + client + seed
   lib/
-    auth.ts      BetterAuth instance (Drizzle adapter)
+    auth.ts      BetterAuth instance (Drizzle adapter; reset/verify/social)
+    auth-client.ts  BetterAuth React client (signIn/Up, reset, verify, change)
+    email.ts     Transactional email (Resend when keyed; console fallback)
     session.ts   getSession() / requireUser() helpers
     constants.ts Domain vocabulary (categories, formats, tones, statuses)
     validators/  Zod schemas (one per entity)
@@ -69,14 +72,16 @@ provider + fallback file. See [`AI.md`](AI.md) for the full map and rules.
 The MVP intentionally ships no third-party integrations. They slot in without a
 rewrite:
 
-- **Auth providers** (Google/GitHub): add `socialProviders` in `lib/auth.ts`
-  (TODO marker present).
+- **Auth providers**: Google is wired in `lib/auth.ts` `socialProviders`,
+  registered only when `GOOGLE_CLIENT_ID`/`SECRET` are set (button gated by
+  `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED`). Add GitHub etc. the same way.
 - **Capture sources** (Slack/Jira/GitHub/Calendar/Notion): would write `wins`
   rows through the same `lib/actions/wins.ts` surface (the Quick Capture
   `draftWinFromText` flow is the manual analogue); add an `imports` table +
   per-source adapters under `lib/integrations/`.
 - **Reminder delivery** (email/push): the cadence preference
   (`profiles.captureReminderCadence`) and in-app nudge exist; actual scheduled
-  delivery is the future add.
+  delivery is the future add. Transactional email infra (`lib/email.ts`) now
+  exists for auth mail and can be reused here.
 - **Teams / sharing / billing / notifications**: out of scope by design. The
   isolated AI layer and owner-scoped data model keep these additive.

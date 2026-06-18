@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-19** (against code at this commit; DB indexes + security-header pass)
+Status: **current** · Last verified: **2026-06-19** (against code at this commit; auth flows pass — password reset/verify/change + env-gated Google)
 
 The single onboarding doc for AI-agent sessions on WorkProof. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -49,7 +49,7 @@ capture integrations — out of MVP scope by design.
 | Motion / 3D | **GSAP** + `@gsap/react` (`Reveal`, `Counter` primitives); **React-Three-Fiber** + drei + three for the optional, flag-gated 3D hero seal | `src/components/motion/**`, `src/components/marketing/hero-seal*.tsx` |
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
-| Auth | **BetterAuth** 1.6.19, email/password only, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last | `src/lib/auth.ts` |
+| Auth | **BetterAuth** 1.6.19, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
 | AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
@@ -81,7 +81,7 @@ As of last-verified date:
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
 | Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002` (`pnpm db:push` or `db:migrate` to apply). |
-| Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts` | `README.md`, ARCHITECTURE.md | Email/password only; social-provider TODO marker present in `auth.ts`. |
+| Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
@@ -148,6 +148,10 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `BETTER_AUTH_SECRET` | yes | BetterAuth (read internally) | Long random secret for session signing. |
 | `BETTER_AUTH_URL` | yes | `src/lib/auth.ts` (`baseURL`) | App base URL, e.g. `http://localhost:3000`. |
 | `NEXT_PUBLIC_APP_URL` | recommended | `src/lib/auth-client.ts` (`baseURL`) | Client auth base URL; in `.env.example`. |
+| `RESEND_API_KEY` | no | `src/lib/email.ts` | Sends auth mail via Resend; unset → links logged to console. |
+| `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
 | `ANTHROPIC_API_KEY` | no | `src/lib/ai/{index,claude}.ts` | Enables Claude generation; unset → template fallback. |
 | `ANTHROPIC_MODEL` | no | `src/lib/ai/claude.ts` | Overrides default `claude-sonnet-4-6`. |
 
