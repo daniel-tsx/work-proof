@@ -1,16 +1,25 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarClock,
   FileText,
   PenLine,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 
+import { HeroSeal } from "@/components/marketing/hero-seal";
 import { ProductPreview } from "@/components/marketing/product-preview";
+import { Counter } from "@/components/motion/counter";
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Seal } from "@/components/brand";
+
+const STATS = [
+  { value: 7, suffix: "", label: "Ways to use your record" },
+  { value: 4, suffix: "", label: "Brag-doc formats" },
+  { value: 100, suffix: "%", label: "Private to you" },
+];
 
 const PROBLEMS = [
   {
@@ -68,22 +77,32 @@ export default function LandingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="border-b">
-        <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-8 lg:py-24 lg:px-8">
+      <section className="relative overflow-hidden">
+        <span className="wp-grain" aria-hidden />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-28 lg:px-8">
           <div className="flex flex-col gap-6">
-            <Badge variant="secondary" className="w-fit gap-1.5">
-              <Sparkles className="size-3.5" />
-              Your private career memory
-            </Badge>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Remember your work when it matters.
-            </h1>
-            <p className="max-w-xl text-lg text-muted-foreground text-pretty">
-              WorkProof helps you capture wins in seconds, strengthen them with
-              AI, see your impact over time, and turn them into review drafts,
-              promotion cases, and resume bullets.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <Reveal as="div" y={10}>
+              <span className="inline-flex items-center gap-2 ledger-label">
+                <span className="h-px w-6 bg-brass" />
+                Your private career archive
+              </span>
+            </Reveal>
+            <Reveal as="h1" delay={0.08}>
+              <span className="font-display text-5xl leading-[1.04] font-medium tracking-tight text-balance text-letterpress sm:text-6xl">
+                Remember your work{" "}
+                <em className="font-normal text-primary not-italic">
+                  when it matters.
+                </em>
+              </span>
+            </Reveal>
+            <Reveal as="p" delay={0.16}>
+              <span className="block max-w-xl text-lg text-muted-foreground text-pretty">
+                WorkProof helps you capture wins in seconds, strengthen them with
+                AI, see your impact over time, and turn them into review drafts,
+                promotion cases, and resume bullets.
+              </span>
+            </Reveal>
+            <Reveal as="div" delay={0.24} className="flex flex-col gap-3 sm:flex-row">
               <Button size="lg" render={<Link href="/signup" />}>
                 Start tracking wins
                 <ArrowRight data-icon="inline-end" />
@@ -91,91 +110,154 @@ export default function LandingPage() {
               <Button size="lg" variant="outline" render={<Link href="/example" />}>
                 View example brag doc
               </Button>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Private by default. No integrations required to get value on day
-              one.
-            </p>
+            </Reveal>
+            <Reveal as="p" delay={0.32}>
+              <span className="block text-sm text-muted-foreground">
+                Private by default. No integrations required to get value on day
+                one.
+              </span>
+            </Reveal>
           </div>
-          <ProductPreview />
+
+          <HeroSeal />
+        </div>
+      </section>
+
+      {/* Stats band */}
+      <section className="border-y border-border/60 bg-secondary/30">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-y divide-border/60 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
+          {STATS.map((stat) => (
+            <div
+              key={stat.label}
+              className="flex flex-col items-center gap-1.5 px-6 py-8 text-center sm:py-10"
+            >
+              <span className="font-display text-4xl font-medium tracking-tight tabular-nums">
+                <Counter value={stat.value} suffix={stat.suffix} />
+              </span>
+              <span className="ledger-label">{stat.label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Problem */}
-      <section className="border-b bg-muted/40">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance">
-              Good self-advocacy needs evidence, not last-minute memory
+      <section id="why" className="scroll-mt-24 border-b border-border/60">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-28 lg:px-8">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className="ledger-label">Why it matters</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              Good self-advocacy needs evidence, not last-minute memory.
             </h2>
-            <p className="mt-3 text-muted-foreground">
+            <p className="mt-4 max-w-md text-muted-foreground text-pretty">
               Most people do far more valuable work than they can recall under
               pressure. WorkProof makes sure the proof is already there.
             </p>
           </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROBLEMS.map((p) => (
-              <div
-                key={p.title}
-                className="rounded-xl border bg-background p-5"
+          <div className="flex flex-col">
+            {PROBLEMS.map((problem, i) => (
+              <Reveal
+                key={problem.title}
+                className="flex gap-6 border-t border-border/70 py-7 first:border-t-0 first:pt-0"
               >
-                <h3 className="font-medium">{p.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{p.body}</p>
-              </div>
+                <span className="font-display text-2xl font-medium tabular-nums text-brass">
+                  0{i + 1}
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-display text-xl font-medium">
+                    {problem.title}
+                  </h3>
+                  <p className="text-muted-foreground text-pretty">
+                    {problem.body}
+                  </p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="border-b">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+      <section id="how" className="scroll-mt-24 border-b border-border/60">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">
-              How it works
-            </h2>
-            <p className="mt-3 text-muted-foreground">
+            <p className="ledger-label">How it works</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
               A calm, repeatable habit — not another thing to dread.
-            </p>
+            </h2>
           </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <div key={step.title} className="flex flex-col gap-3">
-                <div className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <step.icon className="size-5" />
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-sm font-medium text-muted-foreground tabular-nums">
+              <Reveal
+                key={step.title}
+                delay={i * 0.08}
+                className="flex flex-col gap-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground ring-1 ring-brass/20">
+                    <step.icon className="size-5" />
+                  </div>
+                  <span className="font-display text-3xl font-medium tabular-nums text-border">
                     0{i + 1}
                   </span>
-                  <h3 className="font-medium">{step.title}</h3>
                 </div>
-                <p className="text-sm text-muted-foreground">{step.body}</p>
-              </div>
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-display text-lg font-medium">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground text-pretty">
+                    {step.body}
+                  </p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Product preview */}
+      <section className="border-b border-border/60 bg-secondary/30">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-8">
+          <Reveal className="flex flex-col gap-5">
+            <p className="ledger-label">A calm home for your impact</p>
+            <h2 className="font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              Everything in one private, well-kept record.
+            </h2>
+            <p className="max-w-md text-muted-foreground text-pretty">
+              No more digging through old messages and docs. Your wins, your
+              patterns, and your evidence — organized and ready the moment you
+              need to make your case.
+            </p>
+            <Button
+              variant="outline"
+              className="w-fit"
+              render={<Link href="/signup" />}
+            >
+              Start your record
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ProductPreview />
+          </Reveal>
+        </div>
+      </section>
+
       {/* Use cases */}
-      <section className="border-b bg-muted/40">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="border-b border-border/60">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24 lg:px-8">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-semibold tracking-tight">
-                One record, many moments
+              <p className="ledger-label">One record, many moments</p>
+              <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+                Ready whenever you need to make your case.
               </h2>
-              <p className="mt-3 text-muted-foreground">
-                The wins you capture are ready whenever you need to make your
-                case.
-              </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5 lg:max-w-md lg:justify-end">
               {USE_CASES.map((use) => (
                 <Badge
                   key={use}
                   variant="outline"
-                  className="bg-background px-3 py-1.5 text-sm"
+                  className="bg-card px-3.5 py-1.5 text-sm"
                 >
                   {use}
                 </Badge>
@@ -187,22 +269,24 @@ export default function LandingPage() {
 
       {/* Final CTA */}
       <section>
-        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center gap-6 rounded-2xl border bg-card px-6 py-14 text-center">
-            <CalendarClock className="size-8 text-primary" />
-            <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance">
+        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
+          <Reveal className="relative flex flex-col items-center gap-6 overflow-hidden rounded-3xl bg-card px-6 py-16 text-center ring-1 ring-border shadow-archive">
+            <span className="wp-grain" aria-hidden />
+            <Seal className="relative size-14" />
+            <h2 className="relative max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-letterpress sm:text-4xl">
               Be ready for review season — capture your wins before you forget
               them.
             </h2>
-            <p className="max-w-xl text-muted-foreground">
-              Start a private record of your impact today. It takes a minute,
-              and your future self will thank you.
+            <p className="relative max-w-xl text-muted-foreground text-pretty">
+              Start a private record of your impact today. It takes a minute, and
+              your future self will thank you.
             </p>
-            <Button size="lg" render={<Link href="/signup" />}>
+            <hr className="rule-brass relative my-1 w-24" />
+            <Button size="lg" className="relative" render={<Link href="/signup" />}>
               Start tracking wins
               <ArrowRight data-icon="inline-end" />
             </Button>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>
