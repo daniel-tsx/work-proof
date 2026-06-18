@@ -45,11 +45,19 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  render,
+  nativeButton,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
+      render={render}
+      // When composed with a non-<button> element via `render` (e.g. a Next.js
+      // <Link> anchor), tell Base UI it isn't a native button so it applies the
+      // correct semantics instead of warning. Base UI preserves link behavior
+      // (it detects anchors). Callers can still override explicitly.
+      nativeButton={nativeButton ?? (render === undefined ? undefined : false)}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
