@@ -1,0 +1,282 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CalendarClock,
+  FileText,
+  Plus,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
+
+import { PageHeader } from "@/components/app/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Separator } from "@/components/ui/separator";
+import { getDashboardData } from "@/lib/queries/dashboard";
+import { impactCategoryLabel } from "@/lib/constants";
+import { formatDate } from "@/lib/format";
+import { requireUser } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardDescription className="flex items-center gap-2">
+          <Icon className="size-4" />
+          {label}
+        </CardDescription>
+        <CardTitle className="text-3xl font-semibold tabular-nums">
+          {value}
+        </CardTitle>
+      </CardHeader>
+      {hint && (
+        <CardContent className="-mt-2 text-sm text-muted-foreground">
+          {hint}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+export default async function DashboardPage() {
+  const user = await requireUser();
+  const data = await getDashboardData(user.id);
+  const firstName = user.name.split(" ")[0] || "there";
+  const hasWins = data.totalWins > 0;
+
+  return (
+    <div>
+      <PageHeader
+        title={`Welcome back, ${firstName}`}
+        description="A calm overview of the impact you've captured. Add wins as they happen so review season is easy."
+      >
+        <Button variant="outline" render={<Link href="/brag-docs/new" />}>
+          <Sparkles data-icon="inline-start" />
+          Generate brag doc
+        </Button>
+        <Button render={<Link href="/wins/new" />}>
+          <Plus data-icon="inline-start" />
+          New win
+        </Button>
+      </PageHeader>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          label="Total wins captured"
+          value={data.totalWins}
+          icon={Trophy}
+          hint="Every entry is a piece of evidence you can reuse."
+        />
+        <StatCard
+          label="Wins this month"
+          value={data.winsThisMonth}
+          icon={Sparkles}
+          hint="A steady cadence beats a last-minute scramble."
+        />
+        <StatCard
+          label="Top impact area"
+          value={
+            data.topCategories[0]
+              ? impactCategoryLabel(data.topCategories[0].category)
+              : "—"
+          }
+          icon={ArrowRight}
+          hint={
+            data.topCategories[0]
+              ? `${data.topCategories[0].value} win${
+                  data.topCategories[0].value === 1 ? "" : "s"
+                } in this category`
+              : "Capture a win to see your patterns."
+          }
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex-row items-center justify-between">
+            <div className="flex flex-col gap-1.5">
+              <CardTitle>Recent wins</CardTitle>
+              <CardDescription>Your latest captured evidence.</CardDescription>
+            </div>
+            {hasWins && (
+              <Button variant="ghost" size="sm" render={<Link href="/wins" />}>
+                View all
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+            )}
+          </CardHeader>
+          <CardContent>
+            {hasWins ? (
+              <ul className="flex flex-col">
+                {data.recentWins.map((win, i) => (
+                  <li key={win.id}>
+                    {i > 0 && <Separator />}
+                    <Link
+                      href={`/wins/${win.id}`}
+                      className="flex items-start justify-between gap-4 py-3 transition-colors hover:text-primary"
+                    >
+                      <div className="flex flex-col gap-1">
+                        <span className="font-medium leading-snug">
+                          {win.title}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {win.project ? `${win.project.name} · ` : ""}
+                          {formatDate(win.winDate)}
+                        </span>
+                      </div>
+                      <Badge variant="secondary" className="shrink-0">
+                        {impactCategoryLabel(win.impactCategory)}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty className="border-0 py-6">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Trophy />
+                  </EmptyMedia>
+                  <EmptyTitle>No wins yet</EmptyTitle>
+                  <EmptyDescription>
+                    Capture your first win — a shipped feature, a tricky bug you
+                    fixed, someone you helped. It only takes a minute.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button render={<Link href="/wins/new" />}>
+                    <Plus data-icon="inline-start" />
+                    Capture your first win
+                  </Button>
+                </EmptyContent>
+              </Empty>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarClock className="size-4" />
+                Next review
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {data.nextReviewCycle ? (
+                <div className="flex flex-col gap-2">
+                  <span className="font-medium">
+                    {data.nextReviewCycle.name}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    Review on {formatDate(data.nextReviewCycle.reviewDate)}
+                  </span>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="h-auto justify-start p-0"
+                    render={
+                      <Link href={`/review-cycles/${data.nextReviewCycle.id}`} />
+                    }
+                  >
+                    Open review cycle
+                    <ArrowRight data-icon="inline-end" />
+                  </Button>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No upcoming review set.{" "}
+                  <Link
+                    href="/review-cycles/new"
+                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                  >
+                    Add a review cycle
+                  </Link>{" "}
+                  to start preparing early.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Impact by category</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {data.topCategories.length > 0 ? (
+                <ul className="flex flex-col gap-2.5">
+                  {data.topCategories.map((c) => (
+                    <li
+                      key={c.category}
+                      className="flex items-center justify-between text-sm"
+                    >
+                      <span>{impactCategoryLabel(c.category)}</span>
+                      <span className="font-medium tabular-nums text-muted-foreground">
+                        {c.value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Your impact areas will appear here as you add wins.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <FileText className="size-4" />
+                Ready to summarize?
+              </CardTitle>
+              <CardDescription>
+                Turn selected wins into a review draft, promotion packet, or
+                resume bullets.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                className="w-full"
+                render={<Link href="/brag-docs/new" />}
+              >
+                <Sparkles data-icon="inline-start" />
+                Generate a brag doc
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
