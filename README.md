@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WorkProof
 
-## Getting Started
+> A private, structured record of your work impact — so you are ready for
+> performance reviews, promotions, raises, resumes, and career conversations.
 
-First, run the development server:
+WorkProof helps knowledge workers capture work wins continuously and turn them
+into structured career evidence: brag docs, performance-review drafts, promotion
+packets, resume bullets, and more.
+
+**Status:** MVP in active development.
+
+## Tech stack
+
+- **Next.js 16** (App Router, Server Actions) + **TypeScript**
+- **Tailwind CSS v4** + **shadcn/ui** (base-nova)
+- **React Hook Form** + **Zod**
+- **Drizzle ORM** + **PostgreSQL** (Neon-compatible, via `postgres`)
+- **BetterAuth** (email/password)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env        # then fill in DATABASE_URL + BETTER_AUTH_SECRET
+pnpm db:push                # create tables in your database
+pnpm db:seed                # optional: load demo data
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable             | Required | Notes                                                    |
+| -------------------- | -------- | -------------------------------------------------------- |
+| `DATABASE_URL`       | yes      | Postgres / Neon connection string.                       |
+| `BETTER_AUTH_SECRET` | yes      | Long random secret for session signing.                  |
+| `BETTER_AUTH_URL`    | yes      | App base URL (e.g. `http://localhost:3000`).             |
+| `ANTHROPIC_API_KEY`  | no       | Enables AI brag-doc generation; falls back to templates. |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script             | Description                           |
+| ------------------ | ------------------------------------- |
+| `pnpm dev`         | Start the dev server.                 |
+| `pnpm build`       | Production build.                     |
+| `pnpm typecheck`   | `tsc --noEmit`.                       |
+| `pnpm lint`        | ESLint.                               |
+| `pnpm db:generate` | Generate SQL migrations from schema.  |
+| `pnpm db:push`     | Push schema directly to the database. |
+| `pnpm db:migrate`  | Run generated migrations.             |
+| `pnpm db:studio`   | Open Drizzle Studio.                  |
+| `pnpm db:seed`     | Seed demo data.                       |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Future work
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Integrations (Slack, Jira, GitHub, Google Calendar, Notion), team workspaces,
+billing, and notifications are intentionally **not** in the MVP. The data model
+and AI layer are structured so they can be added later without a rewrite.
