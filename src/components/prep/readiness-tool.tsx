@@ -226,7 +226,7 @@ export function ReadinessTool() {
                       <CardDescription>{result.summary}</CardDescription>
                     )}
                   </div>
-                  <Badge variant="secondary" className="shrink-0 gap-1.5">
+                  <Badge variant="brass" className="shrink-0 gap-1.5">
                     <Sparkles className="size-3.5" />
                     {source === "ai" ? "AI analysis" : "Category mapping"}
                   </Badge>

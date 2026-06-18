@@ -25,6 +25,7 @@ export default async function PrepPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Promotion"
         title="Promotion prep"
         description="See how your captured wins map onto the competencies a promotion case needs — and what evidence is still missing."
       />

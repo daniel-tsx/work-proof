@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Flame, Plus, TrendingUp, Trophy, Users } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
+import { Counter } from "@/components/motion/counter";
 import { BarList, MonthBars } from "@/components/insights/charts";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,26 +29,28 @@ export const metadata: Metadata = { title: "Insights" };
 function StatTile({
   label,
   value,
+  suffix,
   hint,
   icon: Icon,
 }: {
   label: string;
-  value: string | number;
+  value: number;
+  suffix?: string;
   hint: string;
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardDescription className="flex items-center gap-2">
-          <Icon className="size-4" />
+        <CardDescription className="ledger-label flex items-center gap-2">
+          <Icon className="size-3.5 text-brass" />
           {label}
         </CardDescription>
-        <CardTitle className="text-3xl font-semibold tabular-nums">
-          {value}
+        <CardTitle className="font-display text-4xl font-medium tabular-nums">
+          <Counter value={value} suffix={suffix} />
         </CardTitle>
       </CardHeader>
-      <CardContent className="-mt-2 text-sm text-muted-foreground">
+      <CardContent className="-mt-1 text-sm text-muted-foreground">
         {hint}
       </CardContent>
     </Card>
@@ -82,6 +85,7 @@ export default async function InsightsPage() {
     return (
       <div>
         <PageHeader
+          eyebrow="Analysis"
           title="Insights"
           description="Patterns in your impact — themes, cadence, and where your evidence is strong or thin."
         />
@@ -110,6 +114,7 @@ export default async function InsightsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Analysis"
         title="Insights"
         description="Patterns in your impact — themes, cadence, and where your evidence is strong or thin."
       />
@@ -129,7 +134,8 @@ export default async function InsightsPage() {
         />
         <StatTile
           label="Capture streak"
-          value={`${data.streakWeeks} wk`}
+          value={data.streakWeeks}
+          suffix=" wk"
           hint={
             data.streakWeeks > 0
               ? "Consecutive weeks with a win."

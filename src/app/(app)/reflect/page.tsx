@@ -37,6 +37,7 @@ export default async function ReflectPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
+        eyebrow="This week"
         title="Weekly reflection"
         description="A calm look back at recent wins — and a one-click manager update built from them."
       />
