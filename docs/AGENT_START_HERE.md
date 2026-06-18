@@ -45,7 +45,8 @@ capture integrations — out of MVP scope by design.
 | --- | --- | --- |
 | Framework | Next.js **16.2.9**, App Router, Server Components + Server Actions | `package.json`, `src/app/**` |
 | Language | TypeScript 5, React **19.2.4** | `package.json` |
-| Styling | Tailwind **v4** + shadcn/ui style **`base-nova`** via `@base-ui/react` (uses `render` props, **not** Radix `asChild`); lucide icons; CSS variables, neutral base | `components.json`, `src/app/globals.css` |
+| Styling | Tailwind **v4** + shadcn/ui style **`base-nova`** via `@base-ui/react` (uses `render` props, **not** Radix `asChild`); lucide icons; CSS variables, neutral base. **"Editorial Archive" signature:** Fraunces serif display (`next/font`), brass accent token, grain/letterpress/ledger utilities | `components.json`, `src/app/globals.css`, [`DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) |
+| Motion / 3D | **GSAP** + `@gsap/react` (`Reveal`, `Counter` primitives); **React-Three-Fiber** + drei + three for the optional, flag-gated 3D hero seal | `src/components/motion/**`, `src/components/marketing/hero-seal*.tsx` |
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer | `src/db/index.ts`, `drizzle.config.ts` |
 | Auth | **BetterAuth** 1.6.19, email/password only, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last | `src/lib/auth.ts` |

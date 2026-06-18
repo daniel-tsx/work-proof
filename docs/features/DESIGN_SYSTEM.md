@@ -6,6 +6,20 @@ Where the design system actually lives and the conventions to follow for any UI,
 page, or styling work. **Code is the source of truth** — `src/app/globals.css`
 and `components.json` define the system; this doc summarizes it.
 
+## Signature — "Editorial Archive"
+
+The product's voice is *your career, beautifully kept*. The UI leans into a
+premium, editorial-archive aesthetic on the existing warm-paper + evergreen base:
+
+- **Serif display type** (Fraunces) for headings and big numerals; clean sans
+  (Geist) for body; mono (Geist Mono) for "ledger" labels.
+- **Brass-gold accent** (`--brass`) used sparingly for achievement/seal moments
+  (the seal, evidence-strength dots, "measured impact", AI badges, active nav).
+  Never a background fill; no gradient page backgrounds.
+- **Texture & motion**: subtle paper grain, letterpress headings, fine brass
+  hairline rules, layered "archive" shadows, and tasteful GSAP reveals.
+- **A custom engraved seal** is the brand mark (replaces the stock shield).
+
 ## Foundations
 
 - **Tailwind CSS v4**, imported in `src/app/globals.css` (`@import "tailwindcss"`)
@@ -25,15 +39,48 @@ Defined in `src/app/globals.css` as CSS variables for `:root` (light) and `.dark
 hard-code colors.**
 
 - **Palette intent:** calm, premium — warm paper background, deep evergreen
-  primary (`oklch` values; primary ≈ `oklch(0.48 0.072 168)`).
+  primary (`oklch` values; primary ≈ `oklch(0.48 0.072 168)`), with a brass-gold
+  accent for seal/achievement moments.
 - **Semantic colors:** `background`, `foreground`, `card`, `popover`, `primary`,
   `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`,
-  `chart-1..5`, and the `sidebar-*` set.
+  `brass` (+ `brass-foreground`), `chart-1..5`, and the `sidebar-*` set. Brass
+  utilities (`text-brass`, `bg-brass`, `stroke-brass`, …) come from the token.
 - **Radius:** base `--radius: 0.7rem`; scale `--radius-sm … --radius-4xl` derived
   from it.
-- **Fonts:** `--font-sans` / `--font-heading` → Geist Sans, `--font-mono` → Geist
-  Mono. `html` defaults to `font-sans`.
+- **Fonts:** `--font-display` / `--font-heading` → **Fraunces** (serif display,
+  via `next/font`), `--font-sans` → Geist Sans, `--font-mono` → Geist Mono.
+  `html` defaults to `font-sans`; card titles use `font-heading`.
 - **Dark mode:** `next-themes` + `@custom-variant dark (&:is(.dark *))`.
+
+## Signature utilities (globals.css)
+
+Token-driven helper classes; prefer these over re-inventing the look:
+
+- `.ledger-label` — mono, uppercase, tracked eyebrow/label (stats, sections).
+- `.wp-grain` — paper-grain overlay; drop as the first child of a `relative`
+  container with `aria-hidden`.
+- `.text-letterpress` — subtle embossed lift for headings.
+- `.shadow-archive` — soft, warm layered shadow (the default `Card` shadow).
+- `.rule-brass` — a thin brass hairline divider (`<hr>` or a positioned span).
+
+## Motion
+
+- **GSAP** (`gsap` + `@gsap/react`) drives marketing/landing motion. Reusable
+  primitives live in `src/components/motion/`:
+  - `<Reveal>` — scroll-triggered rise + fade (respects reduced-motion).
+  - `<Counter>` — number that ticks up on scroll-in (used on stat cards).
+- The landing hero set-piece is `src/components/marketing/hero-seal.tsx`.
+- All motion is `prefers-reduced-motion`-aware.
+
+## Brand seal & 3D hero
+
+- `Seal` / `Logo` (`src/components/brand.tsx`) render the engraved monogram seal.
+  `Seal` takes a `tone` (`"default" | "onPrimary"`) so the monogram reads on the
+  evergreen auth panel.
+- The hero can show a **3D** gold seal: `HeroSealStage` renders the SVG seal by
+  default and swaps in `HeroSeal3D` (React-Three-Fiber, loads
+  `public/models/seal.glb`) when `HERO_3D_ENABLED` is true. See
+  `public/models/README.md` for the Meshy prompt + activation steps.
 
 ## Conventions
 
