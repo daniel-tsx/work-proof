@@ -63,10 +63,13 @@ export async function updateWin(id: string, input: WinInput) {
   const user = await requireUser();
   const data = winSchema.parse(input);
 
-  await db
+  const [row] = await db
     .update(wins)
     .set({ ...toValues(data), updatedAt: new Date() })
-    .where(and(eq(wins.id, id), eq(wins.userId, user.id)));
+    .where(and(eq(wins.id, id), eq(wins.userId, user.id)))
+    .returning({ id: wins.id });
+
+  if (!row) return { ok: false as const, error: "Win not found." };
 
   revalidatePath("/wins");
   revalidatePath(`/wins/${id}`);
