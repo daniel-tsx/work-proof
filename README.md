@@ -31,12 +31,14 @@ Open http://localhost:3000.
 
 ### Environment variables
 
-| Variable             | Required | Notes                                                    |
-| -------------------- | -------- | -------------------------------------------------------- |
-| `DATABASE_URL`       | yes      | Postgres / Neon connection string.                       |
-| `BETTER_AUTH_SECRET` | yes      | Long random secret for session signing.                  |
-| `BETTER_AUTH_URL`    | yes      | App base URL (e.g. `http://localhost:3000`).             |
-| `ANTHROPIC_API_KEY`  | no       | Enables AI brag-doc generation; falls back to templates. |
+| Variable              | Required    | Notes                                                    |
+| --------------------- | ----------- | -------------------------------------------------------- |
+| `DATABASE_URL`        | yes         | Postgres / Neon connection string.                       |
+| `BETTER_AUTH_SECRET`  | yes         | Long random secret for session signing.                  |
+| `BETTER_AUTH_URL`     | yes         | App base URL (e.g. `http://localhost:3000`).             |
+| `NEXT_PUBLIC_APP_URL` | recommended | Client auth base URL (e.g. `http://localhost:3000`).     |
+| `ANTHROPIC_API_KEY`   | no          | Enables AI brag-doc generation; falls back to templates. |
+| `ANTHROPIC_MODEL`     | no          | Overrides the default Claude model (`claude-sonnet-4-6`). |
 
 ## Scripts
 
@@ -51,6 +53,13 @@ Open http://localhost:3000.
 | `pnpm db:migrate`  | Run generated migrations.             |
 | `pnpm db:studio`   | Open Drizzle Studio.                  |
 | `pnpm db:seed`     | Seed demo data.                       |
+
+## Documentation
+
+Project docs live in [`docs/`](docs/README.md). Start with
+[`docs/AGENT_START_HERE.md`](docs/AGENT_START_HERE.md) — current source of truth,
+what to read first, and how to verify each system. Architecture and design-system
+guides are in [`docs/features/`](docs/features).
 
 ## Future work
 

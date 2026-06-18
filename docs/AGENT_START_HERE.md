@@ -1,0 +1,151 @@
+# Agent Start Here
+
+Status: **current** · Last verified: **2026-06-19** (against code at this commit)
+
+The single onboarding doc for AI-agent sessions on WorkProof. Read this first,
+every session. It tells you what is true *now*, what to read, and how to verify.
+**If this doc and the code disagree, the code wins** — fix the code-aligned fact
+here and note it in your summary.
+
+## Read order
+
+1. **This file** — current truth + where to look.
+2. [`README.md`](../README.md) — setup, scripts, env vars.
+3. [`docs/features/ARCHITECTURE.md`](features/ARCHITECTURE.md) — how the app is
+   put together and where future work plugs in.
+4. [`docs/features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — **only** for
+   UI / page / styling work (tokens, shadcn config, base-ui conventions).
+5. [`docs/README.md`](README.md) — the docs index + maintenance rules.
+
+Then read the feature doc(s) for the area you're touching, if any exist.
+
+## Product truth (what WorkProof is)
+
+A private, single-user tool to capture work **wins** continuously and turn them
+into career evidence (brag docs / performance-review drafts / promotion packets /
+resume bullets / etc.). Status: **MVP in active development.**
+
+Core objects: **wins** (situation/action/result + impact category, metric,
+skills, people, evidence links) organized by **projects** and **review cycles**,
+plus generated **brag docs**. **No** teams, sharing, billing, notifications, or
+third-party capture integrations — out of MVP scope by design.
+
+## Stack truth (verified from config/code)
+
+| Layer | Truth | Source |
+| --- | --- | --- |
+| Framework | Next.js **16.2.9**, App Router, Server Components + Server Actions | `package.json`, `src/app/**` |
+| Language | TypeScript 5, React **19.2.4** | `package.json` |
+| Styling | Tailwind **v4** + shadcn/ui style **`base-nova`** via `@base-ui/react` (uses `render` props, **not** Radix `asChild`); lucide icons; CSS variables, neutral base | `components.json`, `src/app/globals.css` |
+| Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
+| DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer | `src/db/index.ts`, `drizzle.config.ts` |
+| Auth | **BetterAuth** 1.6.19, email/password only, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last | `src/lib/auth.ts` |
+| AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); falls back to deterministic templates when no key | `src/lib/ai/*` |
+| Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
+| Analytics / billing | **None.** | (absence) |
+
+## Known documentation drift / conflicts
+
+As of last-verified date:
+
+- **`docs/features/DESIGN_SYSTEM.md`** was referenced by `AGENTS.md` and
+  `CLAUDE.md` before it existed (old path `docs/DESIGN_SYSTEM.md`). Now created
+  and references fixed. If you still see `docs/DESIGN_SYSTEM.md` anywhere active,
+  it's stale.
+- **Env vars:** `NEXT_PUBLIC_APP_URL` (client auth base URL) and
+  `ANTHROPIC_MODEL` (optional model override) exist in code but were missing
+  from the README env table — now added. See Environment-variable truth below.
+- **`.env.example`** was previously gitignored by `.env*`, so the file the README
+  tells you to copy wasn't actually committed. Fixed by adding `!.env.example`
+  to `.gitignore` (the template holds placeholders only, no secrets).
+- No automated test suite exists yet; "verification" means typecheck + lint +
+  build (+ manual run). Don't claim tests pass — there are none.
+
+## Source-of-truth map
+
+| Area | Current code truth | Current docs | Notes |
+| --- | --- | --- | --- |
+| Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
+| Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
+| Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
+| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. |
+| Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts` | `README.md`, ARCHITECTURE.md | Email/password only; social-provider TODO marker present in `auth.ts`. |
+| AI generation | `src/lib/ai/{index,claude,templates,types}.ts` | ARCHITECTURE.md (AI layer) | Provider isolated in `claude.ts`; grounded only in user's wins. |
+| Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
+| Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
+| Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@workproof.app` / `workproof-demo`. |
+
+## Doc status guide
+
+- **Current feature/system docs** → `docs/features/` (`ARCHITECTURE.md`,
+  `DESIGN_SYSTEM.md`). The canonical "how it works now" docs.
+- **Operational docs** → `docs/operations/` (runbooks, setup, testing,
+  observability, deploy, security ops). *Empty today.*
+- **Strategy docs** → `docs/strategy/` (roadmap, product/growth planning that
+  still guides decisions). *Empty today.*
+- **Archived / historical** → `docs/archive/{implementation,reviews,ui}/`
+  (completed plans, old audits/reviews, shipped revamp specs). *Empty today.*
+  Never delete docs — move stale/completed ones here.
+
+See [`docs/README.md`](README.md) for the full index and folder rules.
+
+## Work rules for future agents
+
+- **Trust code over docs.** On conflict, follow the code, fix the doc, and call
+  out the mismatch in your summary.
+- **Surgical changes only.** Every changed line should trace to the request.
+  Don't refactor or restyle adjacent code/docs.
+- **Match existing patterns.** New queries/actions are **owner-scoped** by
+  `userId`; mutations match on `(id, userId)`. New validators are Zod; new UI
+  uses existing shadcn primitives in `src/components/ui` and design tokens (no
+  ad-hoc colors, no gradient backgrounds unless asked).
+- **AI flows stay grounded** in the user's own wins — never invent metrics; keep
+  provider code isolated in `src/lib/ai/claude.ts`.
+- **Windows shell = `cmd.exe`** syntax (see `AGENTS.md`). Use `&&`, `set FOO=bar`.
+- **One commit per task**, not batched.
+- **Update docs** when you change architecture, routes/APIs, env vars, DB schema,
+  auth/security behavior, or user-visible feature behavior — and update the
+  "Last verified" date here if you re-verify the stack.
+
+## Verification commands
+
+No test runner is configured. Verify with:
+
+```bash
+pnpm typecheck     # tsc --noEmit
+pnpm lint          # eslint
+pnpm build         # next build (catches RSC/route errors)
+pnpm dev           # manual check at http://localhost:3000
+```
+
+Database (needs `DATABASE_URL`):
+
+```bash
+pnpm db:push       # sync schema to DB
+pnpm db:seed       # load demo data (demo@workproof.app / workproof-demo)
+pnpm db:studio     # inspect data
+```
+
+## Environment-variable truth
+
+Verified against `.env.example` and `process.env.*` usages in code.
+
+| Variable | Required | Used by | Notes |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | yes | `src/db/index.ts`, `drizzle.config.ts`, `seed.ts` | Postgres / Neon connection string. |
+| `BETTER_AUTH_SECRET` | yes | BetterAuth (read internally) | Long random secret for session signing. |
+| `BETTER_AUTH_URL` | yes | `src/lib/auth.ts` (`baseURL`) | App base URL, e.g. `http://localhost:3000`. |
+| `NEXT_PUBLIC_APP_URL` | recommended | `src/lib/auth-client.ts` (`baseURL`) | Client auth base URL; in `.env.example`. |
+| `ANTHROPIC_API_KEY` | no | `src/lib/ai/{index,claude}.ts` | Enables Claude generation; unset → template fallback. |
+| `ANTHROPIC_MODEL` | no | `src/lib/ai/claude.ts` | Overrides default `claude-sonnet-4-6`. |
+
+## Before ending a task — checklist
+
+- [ ] Changes are surgical and trace to the request.
+- [ ] `pnpm typecheck` and `pnpm lint` pass (and `pnpm build` for route/RSC
+      changes).
+- [ ] Owner-scoping preserved on any new query/action.
+- [ ] Docs updated if architecture / routes / env / schema / auth / feature
+      behavior changed; stale docs moved to `docs/archive/`, not deleted.
+- [ ] If you re-verified the stack, bump "Last verified" at the top of this file.
+- [ ] Summary names any doc/code drift you found.
