@@ -15,6 +15,10 @@ export const profiles = pgTable("profiles", {
   role: text("role"),
   company: text("company"),
   preferredTone: text("preferred_tone").notNull().default("professional"),
+  // In-app capture nudge cadence: off | weekly | biweekly (validated in app code).
+  captureReminderCadence: text("capture_reminder_cadence")
+    .notNull()
+    .default("weekly"),
   defaultReviewCycleId: uuid("default_review_cycle_id").references(
     () => reviewCycles.id,
     { onDelete: "set null" },

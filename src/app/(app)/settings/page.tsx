@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { type WritingTone } from "@/lib/constants";
+import { type ReminderCadence, type WritingTone } from "@/lib/constants";
 import { getProfile } from "@/lib/queries/profile";
 import { listReviewCycleOptions } from "@/lib/queries/review-cycles";
 import { requireUser } from "@/lib/session";
@@ -40,6 +40,8 @@ export default async function SettingsPage() {
           role: profile?.role ?? "",
           company: profile?.company ?? "",
           preferredTone: (profile?.preferredTone as WritingTone) ?? "professional",
+          captureReminderCadence:
+            (profile?.captureReminderCadence as ReminderCadence) ?? "weekly",
           defaultReviewCycleId: profile?.defaultReviewCycleId ?? "none",
         }}
       />

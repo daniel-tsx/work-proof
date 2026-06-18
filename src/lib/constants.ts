@@ -185,3 +185,17 @@ export const COMPETENCY_VALUES = COMPETENCIES.map(
 export function competencyLabel(value: string): string {
   return COMPETENCIES.find((c) => c.value === value)?.label ?? value;
 }
+
+// --- Capture cadence ------------------------------------------------------
+
+export const REMINDER_CADENCES = [
+  { value: "off", label: "Off" },
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every 2 weeks" },
+] as const;
+
+export type ReminderCadence = (typeof REMINDER_CADENCES)[number]["value"];
+
+export const REMINDER_CADENCE_VALUES = REMINDER_CADENCES.map(
+  (c) => c.value,
+) as [ReminderCadence, ...ReminderCadence[]];

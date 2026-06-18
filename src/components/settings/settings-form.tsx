@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { updateSettings } from "@/lib/actions/settings";
-import { WRITING_TONES } from "@/lib/constants";
+import { REMINDER_CADENCES, WRITING_TONES } from "@/lib/constants";
 import { settingsSchema, type SettingsInput } from "@/lib/validators/settings";
 import { FormSelect } from "@/components/app/form-select";
 import { Button } from "@/components/ui/button";
@@ -114,6 +114,14 @@ export function SettingsForm({ email, cycles, defaults }: Props) {
                 options={cycleOptions}
               />
             </div>
+
+            <FormSelect
+              control={control}
+              name="captureReminderCadence"
+              label="Capture reminders"
+              options={REMINDER_CADENCES}
+              description="Show a gentle in-app nudge on your dashboard when you haven't logged a win."
+            />
           </FieldGroup>
         </CardContent>
       </Card>

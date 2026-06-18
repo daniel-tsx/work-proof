@@ -5,6 +5,7 @@ import {
   CalendarClock,
   FileText,
   Flame,
+  PenLine,
   Plus,
   Sparkles,
   Trophy,
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { getDashboardData } from "@/lib/queries/dashboard";
+import { getProfile } from "@/lib/queries/profile";
 import { impactCategoryLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
@@ -70,9 +72,20 @@ function StatCard({
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const data = await getDashboardData(user.id);
+  const [data, profile] = await Promise.all([
+    getDashboardData(user.id),
+    getProfile(user.id),
+  ]);
   const firstName = user.name.split(" ")[0] || "there";
   const hasWins = data.totalWins > 0;
+
+  const cadence = profile?.captureReminderCadence ?? "weekly";
+  const nudgeDue =
+    hasWins &&
+    cadence !== "off" &&
+    (cadence === "biweekly"
+      ? data.winsLast14Days === 0
+      : data.winsThisWeek === 0);
 
   return (
     <div>
@@ -93,6 +106,32 @@ export default async function DashboardPage() {
           New win
         </Button>
       </PageHeader>
+
+      {nudgeDue && (
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-dashed bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Flame className="size-5 shrink-0 text-primary" />
+            <div>
+              <p className="font-medium">
+                No win logged{" "}
+                {cadence === "biweekly" ? "in two weeks" : "this week"} yet
+              </p>
+              <p className="text-sm text-muted-foreground">
+                A one-line note now saves a scramble at review time.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" render={<Link href="/reflect" />}>
+              Reflect
+            </Button>
+            <Button render={<Link href="/wins/quick" />}>
+              <Wand2 data-icon="inline-start" />
+              Quick capture
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
@@ -272,7 +311,7 @@ export default async function DashboardPage() {
                 resume bullets.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-2">
               <Button
                 variant="outline"
                 className="w-full"
@@ -280,6 +319,14 @@ export default async function DashboardPage() {
               >
                 <Sparkles data-icon="inline-start" />
                 Generate a brag doc
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full"
+                render={<Link href="/reflect" />}
+              >
+                <PenLine data-icon="inline-start" />
+                Weekly reflection
               </Button>
             </CardContent>
           </Card>

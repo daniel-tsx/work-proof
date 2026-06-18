@@ -30,6 +30,7 @@ export async function updateSettings(input: SettingsInput) {
       role: emptyToNull(data.role),
       company: emptyToNull(data.company),
       preferredTone: data.preferredTone,
+      captureReminderCadence: data.captureReminderCadence,
       defaultReviewCycleId,
     })
     .onConflictDoUpdate({
@@ -38,6 +39,7 @@ export async function updateSettings(input: SettingsInput) {
         role: emptyToNull(data.role),
         company: emptyToNull(data.company),
         preferredTone: data.preferredTone,
+        captureReminderCadence: data.captureReminderCadence,
         defaultReviewCycleId,
         updatedAt: new Date(),
       },

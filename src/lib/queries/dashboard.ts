@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, isNotNull } from "drizzle-orm";
-import { format } from "date-fns";
+import { format, startOfWeek, subDays } from "date-fns";
 
 import { db } from "@/db";
 import { reviewCycles, wins } from "@/db/schema";
@@ -57,15 +57,19 @@ export async function getDashboardData(userId: string) {
       .where(eq(wins.userId, userId)),
   ]);
 
+  const now = new Date();
+  const weekStart = format(startOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
+  const twoWeeksAgo = format(subDays(now, 14), "yyyy-MM-dd");
+  const winDates = dateRows.map((r) => r.winDate);
+
   return {
     totalWins: totalRow[0]?.value ?? 0,
     winsThisMonth: monthRow[0]?.value ?? 0,
     topCategories: categoryRows.slice(0, 4),
     recentWins,
     nextReviewCycle: nextCycleRows[0] ?? null,
-    streakWeeks: weeklyStreak(
-      dateRows.map((r) => r.winDate),
-      today(),
-    ),
+    streakWeeks: weeklyStreak(winDates, today()),
+    winsThisWeek: winDates.filter((d) => d >= weekStart).length,
+    winsLast14Days: winDates.filter((d) => d >= twoWeeksAgo).length,
   };
 }
