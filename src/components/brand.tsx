@@ -10,10 +10,14 @@ import { cn } from "@/lib/utils";
 export function Seal({
   className,
   title = "WorkProof",
+  tone = "default",
 }: {
   className?: string;
   title?: string;
+  /** "onPrimary" recolors the monogram to read on an evergreen panel. */
+  tone?: "default" | "onPrimary";
 }) {
+  const onPrimary = tone === "onPrimary";
   return (
     <svg
       viewBox="0 0 48 48"
@@ -39,7 +43,7 @@ export function Seal({
         cx="24"
         cy="24"
         r="15.5"
-        className="stroke-foreground/25"
+        className={onPrimary ? "stroke-primary-foreground/30" : "stroke-foreground/25"}
         strokeWidth="1"
       />
       {/* brass jewel at twelve o'clock */}
@@ -47,7 +51,7 @@ export function Seal({
       {/* W monogram */}
       <path
         d="M14.6 19 L18 30.8 L24 23.4 L30 30.8 L33.4 19"
-        className="stroke-primary"
+        className={onPrimary ? "stroke-primary-foreground" : "stroke-primary"}
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"

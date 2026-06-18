@@ -69,8 +69,11 @@ export function AuthForm({ mode }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {isSignup ? "Create your account" : "Welcome back"}
+        <p className="ledger-label">
+          {isSignup ? "Get started" : "Welcome back"}
+        </p>
+        <h1 className="font-display text-3xl font-medium tracking-tight">
+          {isSignup ? "Create your account" : "Sign in to WorkProof"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {isSignup
