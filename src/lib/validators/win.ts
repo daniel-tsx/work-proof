@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
+
+const optionalText = z.string().trim().optional().or(z.literal(""));
+
+/**
+ * Form-shaped win schema. Selects use string sentinels ("none") and the
+ * strength picker uses a string ("" | "1".."5"); the server action converts
+ * these to nullable columns. Arrays (skills/people/evidence) arrive as
+ * comma/newline-separated strings.
+ */
+export const winSchema = z.object({
+  title: z.string().trim().min(1, "Give this win a short title.").max(160),
+  winDate: z.string().min(1, "When did this happen?"),
+  projectId: z.string(),
+  reviewCycleId: z.string(),
+  roleContext: optionalText,
+  situation: optionalText,
+  action: optionalText,
+  result: optionalText,
+  impactSummary: z.string().trim().max(280).optional().or(z.literal("")),
+  impactCategory: z.enum(IMPACT_CATEGORY_VALUES),
+  impactMetric: optionalText,
+  skills: optionalText,
+  peopleInvolved: optionalText,
+  evidenceLinks: optionalText,
+  notes: z.string().trim().max(4000).optional().or(z.literal("")),
+  isPrivate: z.boolean(),
+  strengthScore: z.string(),
+});
+
+export type WinInput = z.infer<typeof winSchema>;

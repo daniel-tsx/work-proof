@@ -1,0 +1,71 @@
+import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+
+import { db } from "@/db";
+import { wins } from "@/db/schema";
+
+export type WinFilters = {
+  projectId?: string;
+  reviewCycleId?: string;
+  category?: string;
+  skill?: string;
+  from?: string;
+  to?: string;
+  q?: string;
+};
+
+/** Owned wins matching the given filters, newest first, with project name. */
+export async function listWins(userId: string, filters: WinFilters = {}) {
+  const conditions: SQL[] = [eq(wins.userId, userId)];
+
+  if (filters.projectId) conditions.push(eq(wins.projectId, filters.projectId));
+  if (filters.reviewCycleId)
+    conditions.push(eq(wins.reviewCycleId, filters.reviewCycleId));
+  if (filters.category) conditions.push(eq(wins.impactCategory, filters.category));
+  if (filters.from) conditions.push(gte(wins.winDate, filters.from));
+  if (filters.to) conditions.push(lte(wins.winDate, filters.to));
+  if (filters.skill) {
+    // jsonb array containment: skills @> '["<skill>"]'
+    conditions.push(sql`${wins.skills} @> ${JSON.stringify([filters.skill])}::jsonb`);
+  }
+  if (filters.q) {
+    const like = `%${filters.q}%`;
+    const search = or(
+      ilike(wins.title, like),
+      ilike(wins.impactSummary, like),
+      ilike(wins.situation, like),
+      ilike(wins.action, like),
+      ilike(wins.result, like),
+      ilike(wins.notes, like),
+    );
+    if (search) conditions.push(search);
+  }
+
+  return db.query.wins.findMany({
+    where: and(...conditions),
+    orderBy: [desc(wins.winDate), desc(wins.createdAt)],
+    with: { project: { columns: { id: true, name: true } } },
+  });
+}
+
+/** A single owned win with its project and review cycle. */
+export async function getWin(id: string, userId: string) {
+  return db.query.wins.findFirst({
+    where: and(eq(wins.id, id), eq(wins.userId, userId)),
+    with: {
+      project: { columns: { id: true, name: true } },
+      reviewCycle: { columns: { id: true, name: true } },
+    },
+  });
+}
+
+/** Distinct skills used across a user's wins (for the skill filter). */
+export async function getUsedSkills(userId: string): Promise<string[]> {
+  const rows = await db
+    .select({ skills: wins.skills })
+    .from(wins)
+    .where(eq(wins.userId, userId));
+
+  const set = new Set<string>();
+  for (const row of rows) for (const s of row.skills) set.add(s);
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
