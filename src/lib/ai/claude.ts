@@ -7,7 +7,7 @@ import type { GenerateDocInput, WinForDoc } from "@/lib/ai/types";
 // Default to a fast, capable current Claude model; overridable via env.
 const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6";
 
-const SYSTEM_PROMPT = `You are a careful writing assistant inside WorkProof, a private tool that helps people turn their captured work wins into clear career evidence.
+const SYSTEM_PROMPT = `You are a careful writing assistant inside Cookd, a private tool that helps people turn their captured work wins into clear career evidence.
 
 Strict rules — follow all of them:
 - Use ONLY the information in the provided wins. Never invent metrics, numbers, percentages, company names, dates, job titles, or outcomes.

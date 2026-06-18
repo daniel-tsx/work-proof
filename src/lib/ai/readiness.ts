@@ -28,7 +28,7 @@ import type {
  * competency) covers the no-API-key case.
  */
 
-const SYSTEM_PROMPT = `You are a promotion-prep assistant inside WorkProof. You assess how well a person's captured work "wins" cover the competencies expected at a target career level.
+const SYSTEM_PROMPT = `You are a promotion-prep assistant inside Cookd. You assess how well a person's captured work "wins" cover the competencies expected at a target career level.
 
 Strict rules — follow all of them:
 - Use ONLY the provided wins. Never invent accomplishments, metrics, names, or outcomes.
