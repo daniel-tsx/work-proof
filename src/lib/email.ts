@@ -9,7 +9,7 @@
  */
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
-const DEFAULT_FROM = "WorkProof <onboarding@resend.dev>";
+const DEFAULT_FROM = "Cookd <onboarding@resend.dev>";
 
 type SendEmailParams = {
   to: string;
@@ -70,7 +70,7 @@ function layout({
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #e6e1d6;border-radius:12px;padding:32px;">
-          <tr><td style="font-size:18px;font-weight:600;letter-spacing:-0.01em;">WorkProof</td></tr>
+          <tr><td style="font-size:18px;font-weight:600;letter-spacing:-0.01em;">Cookd</td></tr>
           <tr><td style="padding-top:20px;font-size:22px;font-weight:600;">${heading}</td></tr>
           <tr><td style="padding-top:12px;font-size:15px;line-height:1.6;color:#46413a;">${body}</td></tr>
           <tr><td style="padding-top:24px;">
@@ -89,11 +89,11 @@ function layout({
 
 export function resetPasswordEmail(url: string): Omit<SendEmailParams, "to"> {
   return {
-    subject: "Reset your WorkProof password",
-    text: `Reset your WorkProof password using this link (valid for 1 hour): ${url}`,
+    subject: "Reset your Cookd password",
+    text: `Reset your Cookd password using this link (valid for 1 hour): ${url}`,
     html: layout({
       heading: "Reset your password",
-      body: "We received a request to reset your WorkProof password. This link is valid for one hour. If you didn't request this, you can safely ignore this email.",
+      body: "We received a request to reset your Cookd password. This link is valid for one hour. If you didn't request this, you can safely ignore this email.",
       cta: "Reset password",
       url,
     }),
@@ -102,11 +102,11 @@ export function resetPasswordEmail(url: string): Omit<SendEmailParams, "to"> {
 
 export function verificationEmail(url: string): Omit<SendEmailParams, "to"> {
   return {
-    subject: "Verify your WorkProof email",
-    text: `Confirm your email to finish setting up WorkProof: ${url}`,
+    subject: "Verify your Cookd email",
+    text: `Confirm your email to finish setting up Cookd: ${url}`,
     html: layout({
       heading: "Verify your email",
-      body: "Confirm this is your email address to secure your WorkProof account and keep your wins safe.",
+      body: "Confirm this is your email address to secure your Cookd account and keep your wins safe.",
       cta: "Verify email",
       url,
     }),

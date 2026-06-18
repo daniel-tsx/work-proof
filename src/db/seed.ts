@@ -15,8 +15,8 @@ import {
   type NewWin,
 } from "./schema";
 
-const DEMO_EMAIL = "demo@workproof.app";
-const DEMO_PASSWORD = "workproof-demo";
+const DEMO_EMAIL = "demo@cookd.work";
+const DEMO_PASSWORD = "cookd-demo";
 const DEMO_NAME = "Jordan Rivera";
 
 async function main() {
