@@ -22,21 +22,35 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const NAV_ITEMS = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Wins", href: "/wins", icon: Trophy },
-  { title: "Insights", href: "/insights", icon: TrendingUp },
-  { title: "Projects", href: "/projects", icon: FolderKanban },
-  { title: "Review cycles", href: "/review-cycles", icon: CalendarCheck },
-  { title: "Promotion prep", href: "/prep", icon: Target },
-  { title: "Brag docs", href: "/brag-docs", icon: FileText },
+const NAV_GROUPS = [
+  {
+    label: "Your record",
+    items: [
+      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { title: "Wins", href: "/wins", icon: Trophy },
+      { title: "Projects", href: "/projects", icon: FolderKanban },
+      { title: "Review cycles", href: "/review-cycles", icon: CalendarCheck },
+    ],
+  },
+  {
+    label: "Make your case",
+    items: [
+      { title: "Insights", href: "/insights", icon: TrendingUp },
+      { title: "Promotion prep", href: "/prep", icon: Target },
+      { title: "Brag docs", href: "/brag-docs", icon: FileText },
+    ],
+  },
 ] as const;
+
+// Brass "bookmark" indicator on the active item — the archive signature.
+const ACTIVE_INDICATOR = "data-active:shadow-[inset_2px_0_0_0_var(--brass)]";
 
 type Props = {
   user: { name: string; email: string; image?: string | null };
@@ -60,28 +74,35 @@ export function AppSidebar({ user }: Props) {
         </Button>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ITEMS.map((item) => {
-                const active =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      isActive={active}
-                      tooltip={item.title}
-                      render={<Link href={item.href} />}
-                    >
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {NAV_GROUPS.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="ledger-label">
+              {group.label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  const active =
+                    pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`);
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        isActive={active}
+                        tooltip={item.title}
+                        className={ACTIVE_INDICATOR}
+                        render={<Link href={item.href} />}
+                      >
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />
