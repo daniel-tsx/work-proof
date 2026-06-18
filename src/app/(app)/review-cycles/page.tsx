@@ -33,6 +33,7 @@ export default async function ReviewCyclesPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Timeline"
         title="Review cycles"
         description="Define the windows you're collecting evidence for, and prepare early instead of all at once."
       >
@@ -66,7 +67,7 @@ export default async function ReviewCyclesPage() {
           {cycles.map((cycle) => (
             <Card
               key={cycle.id}
-              className="transition-colors hover:border-primary/40"
+              className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
             >
               <CardHeader>
                 <CardTitle className="leading-snug">

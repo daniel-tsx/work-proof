@@ -34,6 +34,7 @@ export default async function BragDocsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Documents"
         title="Brag docs"
         description="Turn selected wins into review drafts, promotion packets, resume bullets, and more."
       >
@@ -67,7 +68,7 @@ export default async function BragDocsPage() {
           {docs.map((doc) => (
             <Card
               key={doc.id}
-              className="transition-colors hover:border-primary/40"
+              className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
             >
               <CardHeader>
                 <CardTitle className="leading-snug">

@@ -33,6 +33,7 @@ export default async function ProjectsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Organize"
         title="Projects"
         description="Group related wins so your impact reads as a coherent story."
       >
@@ -66,7 +67,7 @@ export default async function ProjectsPage() {
           {projects.map((project) => (
             <Card
               key={project.id}
-              className="transition-colors hover:border-primary/40"
+              className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
             >
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">

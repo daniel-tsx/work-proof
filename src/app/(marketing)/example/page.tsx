@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import { Seal } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 function H({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mt-8 mb-3 text-lg font-semibold tracking-tight first:mt-0">
+    <h2 className="mt-8 mb-3 font-display text-xl font-medium tracking-tight first:mt-0">
       {children}
     </h2>
   );
@@ -25,7 +26,7 @@ export default function ExampleBragDocPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Badge variant="secondary">Example output</Badge>
+          <Badge variant="brass">Example output</Badge>
           <p className="mt-2 text-sm text-muted-foreground">
             Generated from a handful of sample wins. Yours stays grounded in
             your own work — nothing is invented.
@@ -39,7 +40,15 @@ export default function ExampleBragDocPage() {
 
       <Card>
         <CardContent className="prose-none leading-relaxed">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          {/* Archival letterhead */}
+          <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-4">
+            <span className="inline-flex items-center gap-2">
+              <Seal className="size-7" />
+              <span className="ledger-label">WorkProof · Generated draft</span>
+            </span>
+            <span className="ledger-label">2026 · H1</span>
+          </div>
+          <h1 className="font-display text-2xl font-medium tracking-tight">
             2026 H1 Performance Review — Jordan Rivera
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -28,6 +28,7 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
+        eyebrow="Account"
         title="Settings"
         description="Your profile and defaults. These help tailor the documents WorkProof generates."
       />
@@ -49,7 +50,7 @@ export default async function SettingsPage() {
       <Card className="mt-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck className="size-4" />
+            <ShieldCheck className="size-4 text-brass" />
             Your data is private
           </CardTitle>
           <CardDescription>How WorkProof handles your wins.</CardDescription>
