@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CalendarClock,
   FileText,
+  Flame,
   Plus,
   Sparkles,
   Trophy,
@@ -107,19 +108,13 @@ export default async function DashboardPage() {
           hint="A steady cadence beats a last-minute scramble."
         />
         <StatCard
-          label="Top impact area"
-          value={
-            data.topCategories[0]
-              ? impactCategoryLabel(data.topCategories[0].category)
-              : "—"
-          }
-          icon={ArrowRight}
+          label="Capture streak"
+          value={`${data.streakWeeks} wk`}
+          icon={Flame}
           hint={
-            data.topCategories[0]
-              ? `${data.topCategories[0].value} win${
-                  data.topCategories[0].value === 1 ? "" : "s"
-                } in this category`
-              : "Capture a win to see your patterns."
+            data.streakWeeks > 0
+              ? "Consecutive weeks with a win — keep it going."
+              : "Log a win this week to start a streak."
           }
         />
       </div>
@@ -232,8 +227,16 @@ export default async function DashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="flex-row items-center justify-between">
               <CardTitle className="text-base">Impact by category</CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                render={<Link href="/insights" />}
+              >
+                Insights
+                <ArrowRight data-icon="inline-end" />
+              </Button>
             </CardHeader>
             <CardContent>
               {data.topCategories.length > 0 ? (

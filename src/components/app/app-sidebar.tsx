@@ -8,6 +8,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   Plus,
+  TrendingUp,
   Trophy,
 } from "lucide-react";
 
@@ -29,6 +30,7 @@ import {
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { title: "Wins", href: "/wins", icon: Trophy },
+  { title: "Insights", href: "/insights", icon: TrendingUp },
   { title: "Projects", href: "/projects", icon: FolderKanban },
   { title: "Review cycles", href: "/review-cycles", icon: CalendarCheck },
   { title: "Brag docs", href: "/brag-docs", icon: FileText },

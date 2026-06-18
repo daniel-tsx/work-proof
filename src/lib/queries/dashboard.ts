@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { db } from "@/db";
 import { reviewCycles, wins } from "@/db/schema";
 import { today } from "@/lib/format";
+import { weeklyStreak } from "@/lib/queries/insights";
 
 export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
 
@@ -16,6 +17,7 @@ export async function getDashboardData(userId: string) {
     categoryRows,
     recentWins,
     nextCycleRows,
+    dateRows,
   ] = await Promise.all([
     db
       .select({ value: count() })
@@ -49,6 +51,10 @@ export async function getDashboardData(userId: string) {
       )
       .orderBy(asc(reviewCycles.reviewDate))
       .limit(1),
+    db
+      .select({ winDate: wins.winDate })
+      .from(wins)
+      .where(eq(wins.userId, userId)),
   ]);
 
   return {
@@ -57,5 +63,9 @@ export async function getDashboardData(userId: string) {
     topCategories: categoryRows.slice(0, 4),
     recentWins,
     nextReviewCycle: nextCycleRows[0] ?? null,
+    streakWeeks: weeklyStreak(
+      dateRows.map((r) => r.winDate),
+      today(),
+    ),
   };
 }
