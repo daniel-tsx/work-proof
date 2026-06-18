@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-19** (against code at this commit)
+Status: **current** · Last verified: **2026-06-19** (against code at this commit; DB indexes + security-header pass)
 
 The single onboarding doc for AI-agent sessions on WorkProof. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -48,11 +48,12 @@ capture integrations — out of MVP scope by design.
 | Styling | Tailwind **v4** + shadcn/ui style **`base-nova`** via `@base-ui/react` (uses `render` props, **not** Radix `asChild`); lucide icons; CSS variables, neutral base. **"Editorial Archive" signature:** Fraunces serif display (`next/font`), brass accent token, grain/letterpress/ledger utilities | `components.json`, `src/app/globals.css`, [`DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) |
 | Motion / 3D | **GSAP** + `@gsap/react` (`Reveal`, `Counter` primitives); **React-Three-Fiber** + drei + three for the optional, flag-gated 3D hero seal | `src/components/motion/**`, `src/components/marketing/hero-seal*.tsx` |
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
-| DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer | `src/db/index.ts`, `drizzle.config.ts` |
+| DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
 | Auth | **BetterAuth** 1.6.19, email/password only, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last | `src/lib/auth.ts` |
 | AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
+| Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
 | Analytics / billing | **None.** | (absence) |
 
 ## Known documentation drift / conflicts
@@ -79,7 +80,7 @@ As of last-verified date:
 | Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
-| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` added — run `pnpm db:push` to apply. |
+| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002` (`pnpm db:push` or `db:migrate` to apply). |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts` | `README.md`, ARCHITECTURE.md | Email/password only; social-provider TODO marker present in `auth.ts`. |
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
