@@ -44,7 +44,7 @@ export default function ExampleBragDocPage() {
           <div className="mb-6 flex items-center justify-between border-b border-border/70 pb-4">
             <span className="inline-flex items-center gap-2">
               <Seal className="size-7" />
-              <span className="ledger-label">WorkProof · Generated draft</span>
+              <span className="ledger-label">Cookd · Generated draft</span>
             </span>
             <span className="ledger-label">2026 · H1</span>
           </div>

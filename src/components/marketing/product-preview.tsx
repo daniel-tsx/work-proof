@@ -17,7 +17,7 @@ export function ProductPreview() {
         <span className="size-2.5 rounded-full bg-border" />
         <span className="size-2.5 rounded-full bg-border" />
         <span className="size-2.5 rounded-full bg-border" />
-        <span className="ml-3 ledger-label">WorkProof · Dashboard</span>
+        <span className="ml-3 ledger-label">Cookd · Dashboard</span>
       </div>
       <div className="relative flex flex-col gap-4 p-5">
         <div className="grid grid-cols-3 gap-3">

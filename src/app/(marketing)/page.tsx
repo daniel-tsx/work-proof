@@ -89,17 +89,18 @@ export default function LandingPage() {
             </Reveal>
             <Reveal as="h1" delay={0.08}>
               <span className="font-display text-5xl leading-[1.04] font-medium tracking-tight text-balance text-letterpress sm:text-6xl">
-                Remember your work{" "}
+                You cook at work.{" "}
                 <em className="font-normal text-primary not-italic">
-                  when it matters.
+                  Keep the receipts.
                 </em>
               </span>
             </Reveal>
             <Reveal as="p" delay={0.16}>
               <span className="block max-w-xl text-lg text-muted-foreground text-pretty">
-                WorkProof helps you capture wins in seconds, strengthen them with
-                AI, see your impact over time, and turn them into review drafts,
-                promotion cases, and resume bullets.
+                Cookd captures everything you cook at work in seconds,
+                strengthens it with AI, and turns it into review drafts,
+                promotion cases, and resume bullets — so the proof is there when
+                it counts.
               </span>
             </Reveal>
             <Reveal as="div" delay={0.24} className="flex flex-col gap-3 sm:flex-row">
@@ -149,8 +150,8 @@ export default function LandingPage() {
               Good self-advocacy needs evidence, not last-minute memory.
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground text-pretty">
-              Most people do far more valuable work than they can recall under
-              pressure. WorkProof makes sure the proof is already there.
+              Most people cook far more than they can recall under pressure.
+              Cookd makes sure the receipts are already there.
             </p>
           </div>
           <div className="flex flex-col">

@@ -62,7 +62,7 @@ export function SiteFooter() {
         <hr className="rule-brass my-9" />
 
         <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
-          <p className="ledger-label">© {year} · WorkProof</p>
+          <p className="ledger-label">© {year} · Cookd</p>
           <p className="ledger-label">A private record of your impact</p>
         </div>
       </div>
