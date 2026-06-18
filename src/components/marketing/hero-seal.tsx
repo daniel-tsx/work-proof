@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { FileText, Target, Trophy } from "lucide-react";
 
-import { Seal } from "@/components/brand";
+import { HeroSealStage } from "@/components/marketing/hero-seal-stage";
 import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP);
@@ -120,15 +120,9 @@ export function HeroSeal() {
       <div className="hs-ring absolute inset-[19%] rounded-full ring-1 ring-border/70" />
       <div className="hs-ring hs-spin absolute inset-0 rounded-full border border-dashed border-brass/40" />
 
-      {/* the seal */}
+      {/* the seal — SVG by default, 3D model when enabled */}
       <div className="hs-seal absolute inset-[27%]">
-        <div className="relative grid size-full place-items-center overflow-hidden rounded-full bg-card/40 shadow-archive">
-          <Seal className="size-[78%]" />
-          <span
-            className="hs-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-white/20 mix-blend-overlay"
-            aria-hidden
-          />
-        </div>
+        <HeroSealStage />
       </div>
 
       {/* floating proof chips */}

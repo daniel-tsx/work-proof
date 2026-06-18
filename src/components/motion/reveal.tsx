@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, type ElementType, type ReactNode } from "react";
+import {
+  useRef,
+  type ComponentType,
+  type ElementType,
+  type ReactNode,
+  type Ref,
+} from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -28,12 +34,21 @@ type RevealProps = {
 export function Reveal({
   children,
   className,
-  as: Tag = "div",
+  as: asTag = "div",
   delay = 0,
   y = 18,
   duration = 0.75,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
+
+  // Cast the polymorphic tag to a concrete component type. This keeps the public
+  // `as` API while sidestepping the global JSX augmentation that @react-three/fiber
+  // adds (which otherwise resolves intrinsic children/ref props to `never`).
+  const Tag = asTag as unknown as ComponentType<{
+    ref?: Ref<HTMLElement>;
+    className?: string;
+    children?: ReactNode;
+  }>;
 
   useGSAP(
     () => {
