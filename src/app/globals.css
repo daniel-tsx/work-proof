@@ -129,3 +129,113 @@
     @apply font-sans;
   }
 }
+
+/* Rendered Markdown (brag-doc preview + print). Token-based, no plugin. */
+.prose-workproof {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.prose-workproof > :first-child {
+  margin-top: 0;
+}
+.prose-workproof h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 1.4em 0 0.6em;
+}
+.prose-workproof h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+.prose-workproof h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 1.2em 0 0.4em;
+}
+.prose-workproof p {
+  margin: 0.7em 0;
+}
+.prose-workproof ul,
+.prose-workproof ol {
+  margin: 0.6em 0;
+  padding-left: 1.4rem;
+}
+.prose-workproof ul {
+  list-style: disc;
+}
+.prose-workproof ol {
+  list-style: decimal;
+}
+.prose-workproof li {
+  margin: 0.3em 0;
+}
+.prose-workproof a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-workproof strong {
+  font-weight: 600;
+}
+.prose-workproof code {
+  background: var(--muted);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.prose-workproof blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1rem;
+  margin: 0.8em 0;
+  color: var(--muted-foreground);
+}
+.prose-workproof hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.4em 0;
+}
+.prose-workproof table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+}
+.prose-workproof th,
+.prose-workproof td {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+
+/* Print-to-PDF: show only the document, hide app chrome. */
+.print-document {
+  display: none;
+}
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-document,
+  .print-document * {
+    visibility: visible !important;
+  }
+  .print-document {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    color: #1a1a1a;
+  }
+  .print-document a {
+    color: #1a1a1a;
+  }
+  .print-document h2 {
+    border-bottom-color: #ddd;
+  }
+}
