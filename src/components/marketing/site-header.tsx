@@ -4,12 +4,32 @@ import { Logo } from "@/components/brand";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { Button } from "@/components/ui/button";
 
+const NAV = [
+  { label: "How it works", href: "/#how" },
+  { label: "Why it matters", href: "/#why" },
+  { label: "Example", href: "/example" },
+];
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Logo href="/" />
-        <div className="flex items-center gap-2">
+
+        <nav className="hidden items-center gap-7 md:flex">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group relative text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {item.label}
+              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-brass transition-all duration-300 group-hover:w-full" />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <Button variant="ghost" render={<Link href="/login" />}>
             Sign in
@@ -17,6 +37,8 @@ export function SiteHeader() {
           <Button render={<Link href="/signup" />}>Start tracking wins</Button>
         </div>
       </div>
+      {/* engraved brass seam */}
+      <span className="absolute inset-x-0 bottom-0 rule-brass" aria-hidden />
     </header>
   );
 }

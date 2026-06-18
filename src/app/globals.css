@@ -216,6 +216,13 @@
   }
 }
 
+/* Smooth anchor scrolling for the marketing nav (motion-safe only). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Rendered Markdown (brag-doc preview + print). Token-based, no plugin. */
 .prose-workproof {
   color: var(--foreground);
