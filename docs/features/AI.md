@@ -1,8 +1,8 @@
-# WorkProof — AI Layer
+# Cookd — AI Layer
 
 Status: **current**
 
-How AI is used in WorkProof, the rules every flow follows, and where each lives.
+How AI is used in Cookd, the rules every flow follows, and where each lives.
 The provider is isolated so flows stay small and the app works **with no API key**.
 
 ## Grounding rules (apply to every flow)

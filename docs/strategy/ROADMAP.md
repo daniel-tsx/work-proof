@@ -1,4 +1,4 @@
-# WorkProof — Roadmap
+# Cookd — Roadmap
 
 Status: **current** · Last updated: **2026-06-19**
 
@@ -7,7 +7,7 @@ co-pilot; this tracks what shipped and what's intentionally deferred.
 
 ## Shipped — "From logbook to career co-pilot" (2026-06)
 
-A pass focused on the capabilities that make WorkProof worth paying for, all
+A pass focused on the capabilities that make Cookd worth paying for, all
 grounded in the user's own wins and degrading gracefully without an API key:
 
 1. **AI Quick Capture** — paste a note/Slack/PR → structured win draft

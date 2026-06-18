@@ -1,4 +1,4 @@
-# WorkProof — Architecture
+# Cookd — Architecture
 
 Status: **current** · MVP
 

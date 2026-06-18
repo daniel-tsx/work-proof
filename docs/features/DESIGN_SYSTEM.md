@@ -1,4 +1,4 @@
-# WorkProof — Design System
+# Cookd — Design System
 
 Status: **current**
 

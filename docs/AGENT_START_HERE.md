@@ -2,7 +2,7 @@
 
 Status: **current** · Last verified: **2026-06-19** (against code at this commit; auth flows pass — password reset/verify/change + env-gated Google)
 
-The single onboarding doc for AI-agent sessions on WorkProof. Read this first,
+The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
 **If this doc and the code disagree, the code wins** — fix the code-aligned fact
 here and note it in your summary.
@@ -19,7 +19,7 @@ here and note it in your summary.
 
 Then read the feature doc(s) for the area you're touching, if any exist.
 
-## Product truth (what WorkProof is)
+## Product truth (what Cookd is)
 
 A private, single-user tool to capture work **wins** continuously and turn them
 into career evidence (brag docs / performance-review drafts / promotion packets /
@@ -85,7 +85,7 @@ As of last-verified date:
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
-| Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@workproof.app` / `workproof-demo`. |
+| Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
 
 ## Doc status guide
 
@@ -134,7 +134,7 @@ Database (needs `DATABASE_URL`):
 
 ```bash
 pnpm db:push       # sync schema to DB
-pnpm db:seed       # load demo data (demo@workproof.app / workproof-demo)
+pnpm db:seed       # load demo data (demo@cookd.work / cookd-demo)
 pnpm db:studio     # inspect data
 ```
 

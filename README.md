@@ -1,9 +1,9 @@
-# WorkProof
+# Cookd
 
 > A private, structured record of your work impact — so you are ready for
 > performance reviews, promotions, raises, resumes, and career conversations.
 
-WorkProof helps knowledge workers capture work wins continuously and turn them
+Cookd helps knowledge workers capture work wins continuously and turn them
 into structured career evidence: brag docs, performance-review drafts, promotion
 packets, resume bullets, and more.
 

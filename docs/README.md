@@ -1,4 +1,4 @@
-# WorkProof Documentation
+# Cookd Documentation
 
 Status: **current**
 
