@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
+import { Counter } from "@/components/motion/counter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,27 +43,29 @@ export const metadata: Metadata = { title: "Dashboard" };
 function StatCard({
   label,
   value,
+  suffix,
   hint,
   icon: Icon,
 }: {
   label: string;
-  value: string | number;
+  value: number;
+  suffix?: string;
   hint?: string;
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <Card>
+    <Card className="transition-shadow hover:shadow-lg">
       <CardHeader>
-        <CardDescription className="flex items-center gap-2">
-          <Icon className="size-4" />
+        <CardDescription className="ledger-label flex items-center gap-2">
+          <Icon className="size-3.5 text-brass" />
           {label}
         </CardDescription>
-        <CardTitle className="text-3xl font-semibold tabular-nums">
-          {value}
+        <CardTitle className="font-display text-4xl font-medium tabular-nums">
+          <Counter value={value} suffix={suffix} />
         </CardTitle>
       </CardHeader>
       {hint && (
-        <CardContent className="-mt-2 text-sm text-muted-foreground">
+        <CardContent className="-mt-1 text-sm text-muted-foreground">
           {hint}
         </CardContent>
       )}
@@ -90,6 +93,7 @@ export default async function DashboardPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Your archive"
         title={`Welcome back, ${firstName}`}
         description="A calm overview of the impact you've captured. Add wins as they happen so review season is easy."
       >
@@ -108,9 +112,9 @@ export default async function DashboardPage() {
       </PageHeader>
 
       {nudgeDue && (
-        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-dashed bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-brass/30 bg-brass/5 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <Flame className="size-5 shrink-0 text-primary" />
+            <Flame className="size-5 shrink-0 text-brass" />
             <div>
               <p className="font-medium">
                 No win logged{" "}
@@ -148,7 +152,8 @@ export default async function DashboardPage() {
         />
         <StatCard
           label="Capture streak"
-          value={`${data.streakWeeks} wk`}
+          value={data.streakWeeks}
+          suffix=" wk"
           icon={Flame}
           hint={
             data.streakWeeks > 0
@@ -279,18 +284,29 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent>
               {data.topCategories.length > 0 ? (
-                <ul className="flex flex-col gap-2.5">
-                  {data.topCategories.map((c) => (
-                    <li
-                      key={c.category}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span>{impactCategoryLabel(c.category)}</span>
-                      <span className="font-medium tabular-nums text-muted-foreground">
-                        {c.value}
-                      </span>
-                    </li>
-                  ))}
+                <ul className="flex flex-col gap-3">
+                  {data.topCategories.map((c) => {
+                    const max = Math.max(
+                      ...data.topCategories.map((x) => x.value),
+                      1,
+                    );
+                    return (
+                      <li key={c.category} className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span>{impactCategoryLabel(c.category)}</span>
+                          <span className="font-medium tabular-nums text-muted-foreground">
+                            {c.value}
+                          </span>
+                        </div>
+                        <div className="h-1 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-brass"
+                            style={{ width: `${(c.value / max) * 100}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p className="text-sm text-muted-foreground">
