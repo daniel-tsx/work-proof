@@ -60,6 +60,8 @@ Open http://localhost:3000.
 | `BETTER_AUTH_SECRET`  | yes         | Long random secret for session signing.                  |
 | `BETTER_AUTH_URL`     | yes         | App base URL (e.g. `http://localhost:3000`).             |
 | `NEXT_PUBLIC_APP_URL` | recommended | Client auth base URL (e.g. `http://localhost:3000`).     |
+| `RESEND_API_KEY`      | no          | Sends password-reset / verification email; unset → links logged to console. |
+| `EMAIL_FROM`          | no          | Verified sender for auth email (default: Resend sandbox).  |
 | `ANTHROPIC_API_KEY`   | no          | Enables AI brag-doc generation; falls back to templates. |
 | `ANTHROPIC_MODEL`     | no          | Overrides the default Claude model (`claude-sonnet-4-6`). |
 
