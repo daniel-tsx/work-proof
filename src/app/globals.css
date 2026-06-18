@@ -9,7 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-fraunces);
+  --font-display: var(--font-fraunces);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -35,6 +36,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-brass: var(--brass);
+  --color-brass-foreground: var(--brass-foreground);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -58,6 +61,9 @@
   --popover-foreground: oklch(0.23 0.012 70);
   --primary: oklch(0.48 0.072 168);
   --primary-foreground: oklch(0.985 0.012 160);
+  /* Brass — the "seal / achievement" accent. Used sparingly, never as a fill bg. */
+  --brass: oklch(0.66 0.094 78);
+  --brass-foreground: oklch(0.28 0.04 72);
   --secondary: oklch(0.962 0.006 95);
   --secondary-foreground: oklch(0.3 0.012 70);
   --muted: oklch(0.962 0.006 95);
@@ -93,6 +99,8 @@
   --popover-foreground: oklch(0.95 0.005 95);
   --primary: oklch(0.72 0.09 168);
   --primary-foreground: oklch(0.2 0.02 168);
+  --brass: oklch(0.8 0.1 82);
+  --brass-foreground: oklch(0.22 0.03 72);
   --secondary: oklch(0.28 0.009 75);
   --secondary-foreground: oklch(0.95 0.005 95);
   --muted: oklch(0.28 0.009 75);
@@ -127,6 +135,84 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Fraunces shines with optical sizing on at large display sizes. */
+  .font-heading,
+  .font-display {
+    font-optical-sizing: auto;
+  }
+}
+
+/* ============================================================
+   Editorial Archive — signature surface & motion vocabulary
+   Paper grain, letterpress, ledger labels, archive shadow,
+   and a brass hairline seam. Token-driven; used app-wide.
+   ============================================================ */
+
+/* Fine paper grain. Drop into any `relative` container as the first child:
+   <span className="wp-grain" aria-hidden /> */
+.wp-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='200'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.82'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+}
+.dark .wp-grain {
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+}
+
+/* Subtle letterpress lift for headings on the paper background. */
+.text-letterpress {
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+}
+.dark .text-letterpress {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* Mono "ledger" label — the eyebrow used above sections and on stats. */
+.ledger-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+
+/* Layered, soft archive shadow — quieter and warmer than a stock drop shadow. */
+.shadow-archive {
+  box-shadow:
+    0 1px 2px oklch(0.2 0.02 70 / 0.05),
+    0 10px 30px -16px oklch(0.2 0.02 70 / 0.18);
+}
+.dark .shadow-archive {
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.4),
+    0 16px 40px -20px oklch(0 0 0 / 0.7);
+}
+
+/* A hairline brass seam — a thin engraved divider for premium moments. */
+.rule-brass {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklch, var(--brass), transparent 35%),
+    transparent
+  );
+}
+
+/* Respect reduced-motion: GSAP reveals fall back to fully visible. */
+@media (prefers-reduced-motion: reduce) {
+  .wp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
