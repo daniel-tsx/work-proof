@@ -2,15 +2,28 @@ import { relations } from "drizzle-orm";
 
 import { user } from "./auth";
 import { generatedDocs } from "./generated-docs";
+import { profiles } from "./profiles";
 import { projects } from "./projects";
 import { reviewCycles } from "./review-cycles";
 import { wins } from "./wins";
 
-export const userRelations = relations(user, ({ many }) => ({
+export const userRelations = relations(user, ({ one, many }) => ({
+  profile: one(profiles, {
+    fields: [user.id],
+    references: [profiles.userId],
+  }),
   projects: many(projects),
   wins: many(wins),
   reviewCycles: many(reviewCycles),
   generatedDocs: many(generatedDocs),
+}));
+
+export const profilesRelations = relations(profiles, ({ one }) => ({
+  user: one(user, { fields: [profiles.userId], references: [user.id] }),
+  defaultReviewCycle: one(reviewCycles, {
+    fields: [profiles.defaultReviewCycleId],
+    references: [reviewCycles.id],
+  }),
 }));
 
 export const projectsRelations = relations(projects, ({ one, many }) => ({
