@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, Trophy } from "lucide-react";
+import { Plus, Trophy, Wand2 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { WinCard } from "@/components/wins/win-card";
@@ -58,6 +58,10 @@ export default async function WinsPage({
         title="Wins"
         description="Your private record of impact. Capture small wins too — they add up."
       >
+        <Button variant="outline" render={<Link href="/wins/quick" />}>
+          <Wand2 data-icon="inline-start" />
+          Quick capture
+        </Button>
         <Button render={<Link href="/wins/new" />}>
           <Plus data-icon="inline-start" />
           New win

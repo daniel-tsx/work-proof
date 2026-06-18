@@ -31,3 +31,14 @@ export const winSchema = z.object({
 });
 
 export type WinInput = z.infer<typeof winSchema>;
+
+/** Freeform text for Quick Capture (AI/heuristic win drafting). */
+export const quickCaptureSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, "Paste or write a note to draft from.")
+    .max(4000),
+});
+
+export type QuickCaptureInput = z.infer<typeof quickCaptureSchema>;

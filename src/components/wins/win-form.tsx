@@ -52,11 +52,14 @@ export function WinForm({
   projects,
   cycles,
   defaults,
+  draft,
 }: {
   win?: Win;
   projects: Option[];
   cycles: Option[];
   defaults?: { projectId?: string; reviewCycleId?: string };
+  /** Quick Capture pre-fill (form-shaped). Only applied when creating. */
+  draft?: Partial<WinInput>;
 }) {
   const router = useRouter();
   const isEdit = Boolean(win);
@@ -73,20 +76,22 @@ export function WinForm({
   const form = useForm<WinInput>({
     resolver: zodResolver(winSchema),
     defaultValues: {
-      title: win?.title ?? "",
+      title: win?.title ?? draft?.title ?? "",
       winDate: win?.winDate ?? today(),
       projectId: win?.projectId ?? defaults?.projectId ?? "none",
       reviewCycleId: win?.reviewCycleId ?? defaults?.reviewCycleId ?? "none",
       roleContext: win?.roleContext ?? "",
-      situation: win?.situation ?? "",
-      action: win?.action ?? "",
-      result: win?.result ?? "",
-      impactSummary: win?.impactSummary ?? "",
+      situation: win?.situation ?? draft?.situation ?? "",
+      action: win?.action ?? draft?.action ?? "",
+      result: win?.result ?? draft?.result ?? "",
+      impactSummary: win?.impactSummary ?? draft?.impactSummary ?? "",
       impactCategory:
-        (win?.impactCategory as WinInput["impactCategory"]) ?? "delivery",
-      impactMetric: win?.impactMetric ?? "",
-      skills: joinList(win?.skills),
-      peopleInvolved: joinList(win?.peopleInvolved),
+        (win?.impactCategory as WinInput["impactCategory"]) ??
+        draft?.impactCategory ??
+        "delivery",
+      impactMetric: win?.impactMetric ?? draft?.impactMetric ?? "",
+      skills: joinList(win?.skills) || draft?.skills || "",
+      peopleInvolved: joinList(win?.peopleInvolved) || draft?.peopleInvolved || "",
       evidenceLinks: (win?.evidenceLinks ?? []).join("\n"),
       notes: win?.notes ?? "",
       isPrivate: win?.isPrivate ?? true,

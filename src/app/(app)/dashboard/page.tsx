@@ -7,6 +7,7 @@ import {
   Plus,
   Sparkles,
   Trophy,
+  Wand2,
 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -78,6 +79,10 @@ export default async function DashboardPage() {
         title={`Welcome back, ${firstName}`}
         description="A calm overview of the impact you've captured. Add wins as they happen so review season is easy."
       >
+        <Button variant="outline" render={<Link href="/wins/quick" />}>
+          <Wand2 data-icon="inline-start" />
+          Quick capture
+        </Button>
         <Button variant="outline" render={<Link href="/brag-docs/new" />}>
           <Sparkles data-icon="inline-start" />
           Generate brag doc

@@ -5,9 +5,15 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { wins } from "@/db/schema";
-import { emptyToNull, parseList } from "@/lib/format";
+import { draftWinFromText } from "@/lib/ai";
+import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { requireUser } from "@/lib/session";
-import { winSchema, type WinInput } from "@/lib/validators/win";
+import {
+  quickCaptureSchema,
+  winSchema,
+  type QuickCaptureInput,
+  type WinInput,
+} from "@/lib/validators/win";
 
 /** Maps the "none" / "" select sentinels to null. */
 function selectToNull(value: string): string | null {
@@ -64,6 +70,31 @@ export async function updateWin(id: string, input: WinInput) {
   revalidatePath(`/wins/${id}`);
   revalidatePath("/dashboard");
   return { ok: true as const, id };
+}
+
+/**
+ * Quick Capture: draft a structured win from freeform text. Returns form-shaped
+ * values to pre-fill the win form; nothing is persisted until the user saves.
+ */
+export async function draftWin(input: QuickCaptureInput) {
+  await requireUser();
+  const { text } = quickCaptureSchema.parse(input);
+
+  const { draft, source } = await draftWinFromText(text);
+
+  const values: Partial<WinInput> = {
+    title: draft.title,
+    situation: draft.situation,
+    action: draft.action,
+    result: draft.result,
+    impactSummary: draft.impactSummary,
+    impactCategory: draft.impactCategory as WinInput["impactCategory"],
+    impactMetric: draft.impactMetric,
+    skills: joinList(draft.skills),
+    peopleInvolved: joinList(draft.peopleInvolved),
+  };
+
+  return { ok: true as const, draft: values, source };
 }
 
 export async function deleteWin(id: string) {

@@ -30,3 +30,19 @@ export type GenerateDocResult = {
   content: string;
   source: "ai" | "template";
 };
+
+/**
+ * A win drafted from freeform text by Quick Capture. Shaped to map cleanly onto
+ * the win form. Strings are "" when unknown; metrics are never fabricated.
+ */
+export type ExtractedWin = {
+  title: string;
+  situation: string;
+  action: string;
+  result: string;
+  impactSummary: string;
+  impactCategory: string;
+  impactMetric: string;
+  skills: string[];
+  peopleInvolved: string[];
+};
