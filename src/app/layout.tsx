@@ -25,11 +25,11 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: {
-    default: "WorkProof — Remember your work when it matters",
-    template: "%s · WorkProof",
+    default: "Cookd — keep the receipts on everything you cook at work",
+    template: "%s · Cookd",
   },
   description:
-    "WorkProof helps you capture work wins, organize impact, and turn scattered achievements into clear performance review drafts, brag docs, and career evidence.",
+    "Cookd is your private record of everything you cook at work — capture wins in seconds, strengthen them with AI, and turn them into review drafts, brag docs, and resume bullets when it counts.",
 };
 
 export default function RootLayout({

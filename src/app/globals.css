@@ -52,7 +52,7 @@
 }
 
 :root {
-  /* WorkProof — calm, premium. Warm paper background, deep evergreen accent. */
+  /* Cookd — calm, premium. Warm paper background, deep evergreen accent. */
   --background: oklch(0.985 0.004 95);
   --foreground: oklch(0.23 0.012 70);
   --card: oklch(1 0 0);

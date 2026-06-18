@@ -3,13 +3,13 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /**
- * The WorkProof seal — an engraved monogram medallion. A notched brass ring
- * (the "official record" cue), a fine inner ring, a serif-weight "W" monogram,
+ * The Cookd seal — an engraved monogram medallion. A notched brass ring
+ * (the "official record" cue), a fine inner ring, a serif-weight "C" monogram,
  * and a brass jewel at twelve o'clock. Scales cleanly from 20px to hero size.
  */
 export function Seal({
   className,
-  title = "WorkProof",
+  title = "Cookd",
   tone = "default",
 }: {
   className?: string;
@@ -48,9 +48,9 @@ export function Seal({
       />
       {/* brass jewel at twelve o'clock */}
       <path d="M24 7.4 L25.9 10.6 L24 13.8 L22.1 10.6 Z" className="fill-brass" />
-      {/* W monogram */}
+      {/* C monogram */}
       <path
-        d="M14.6 19 L18 30.8 L24 23.4 L30 30.8 L33.4 19"
+        d="M29 18.4 A 7.9 7.9 0 1 0 29 30.4"
         className={onPrimary ? "stroke-primary-foreground" : "stroke-primary"}
         strokeWidth="2.6"
         strokeLinecap="round"
@@ -61,7 +61,7 @@ export function Seal({
 }
 
 /**
- * WorkProof wordmark. `href` makes it a link; omit for a plain mark.
+ * Cookd wordmark. `href` makes it a link; omit for a plain mark.
  */
 export function Logo({
   href = "/",
@@ -77,7 +77,7 @@ export function Logo({
       <Seal className="size-8 shrink-0" />
       {showText && (
         <span className="font-display text-[1.3rem] leading-none font-medium tracking-tight text-letterpress">
-          WorkProof
+          Cookd
         </span>
       )}
     </span>

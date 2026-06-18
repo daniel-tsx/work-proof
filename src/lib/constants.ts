@@ -1,5 +1,5 @@
 /**
- * Shared domain vocabulary for WorkProof. Stored values are kebab-case strings;
+ * Shared domain vocabulary for Cookd. Stored values are kebab-case strings;
  * labels are what users see. Keep DB defaults in sync with these (see
  * db/schema/*).
  */
