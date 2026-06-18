@@ -62,6 +62,8 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_APP_URL` | recommended | Client auth base URL (e.g. `http://localhost:3000`).     |
 | `RESEND_API_KEY`      | no          | Sends password-reset / verification email; unset → links logged to console. |
 | `EMAIL_FROM`          | no          | Verified sender for auth email (default: Resend sandbox).  |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Enable Google sign-in. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
+| `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ANTHROPIC_API_KEY`   | no          | Enables AI brag-doc generation; falls back to templates. |
 | `ANTHROPIC_MODEL`     | no          | Overrides the default Claude model (`claude-sonnet-4-6`). |
 

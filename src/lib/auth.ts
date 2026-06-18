@@ -32,8 +32,19 @@ export const auth = betterAuth({
       await sendEmail({ to: user.email, ...verificationEmail(url) });
     },
   },
-  // TODO(integrations): add social providers (Google, GitHub) here when ready.
-  // socialProviders: { ... },
+  // Social providers are registered only when their credentials are present,
+  // so the app runs fine without them. To enable Google, set GOOGLE_CLIENT_ID
+  // and GOOGLE_CLIENT_SECRET (and NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true to show
+  // the button).
+  socialProviders:
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : undefined,
 
   // `nextCookies` must be the last plugin so Set-Cookie headers from Server
   // Actions are forwarded correctly.
