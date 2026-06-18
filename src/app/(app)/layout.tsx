@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { ThemeToggle } from "@/components/app/theme-toggle";
+import { VerifyEmailBanner } from "@/components/auth/verify-email-banner";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
@@ -41,6 +42,9 @@ export default async function AppLayout({
         </header>
         <main className="flex-1">
           <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+            {!session.user.emailVerified && (
+              <VerifyEmailBanner email={session.user.email} />
+            )}
             {children}
           </div>
         </main>

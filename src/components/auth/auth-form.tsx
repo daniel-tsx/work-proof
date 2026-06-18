@@ -50,6 +50,7 @@ export function AuthForm({ mode }: Props) {
           name: values.name,
           email: values.email,
           password: values.password,
+          callbackURL: "/dashboard",
         })
       : await authClient.signIn.email({
           email: values.email,
