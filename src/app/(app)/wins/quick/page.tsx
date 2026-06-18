@@ -20,7 +20,7 @@ export default async function QuickCapturePage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Quick capture"
-        description="Turn a rough note into a structured win in seconds. You review every field before it's saved."
+        description="Drop a note about what you cooked and get a structured win in seconds. You review every field before it's saved."
       />
       <QuickCapture projects={projects} cycles={cycles} />
     </div>

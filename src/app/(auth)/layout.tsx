@@ -22,7 +22,7 @@ export default function AuthLayout({
         <Link href="/" className="relative inline-flex w-fit items-center gap-2.5">
           <Seal tone="onPrimary" className="size-8" />
           <span className="font-display text-[1.3rem] leading-none font-medium tracking-tight">
-            WorkProof
+            Cookd
           </span>
         </Link>
 
@@ -34,8 +34,8 @@ export default function AuthLayout({
           </p>
           <hr className="rule-brass my-6 w-20" />
           <p className="text-sm leading-relaxed text-primary-foreground/70 text-pretty">
-            WorkProof keeps a private, structured record of your impact — so you
-            walk into reviews, promotions, and raises with evidence, not
+            Cookd keeps a private, structured record of everything you cook — so
+            you walk into reviews, promotions, and raises with the receipts, not
             last-minute memory.
           </p>
         </div>

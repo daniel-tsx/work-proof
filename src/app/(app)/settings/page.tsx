@@ -31,7 +31,7 @@ export default async function SettingsPage() {
       <PageHeader
         eyebrow="Account"
         title="Settings"
-        description="Your profile and defaults. These help tailor the documents WorkProof generates."
+        description="Your profile and defaults. These help tailor the documents Cookd generates."
       />
 
       <SettingsForm
@@ -56,7 +56,7 @@ export default async function SettingsPage() {
             <ShieldCheck className="size-4 text-brass" />
             Your data is private
           </CardTitle>
-          <CardDescription>How WorkProof handles your wins.</CardDescription>
+          <CardDescription>How Cookd handles your wins.</CardDescription>
         </CardHeader>
         <CardContent className="text-sm leading-relaxed text-muted-foreground">
           Your wins are private to your account and are never shared. Documents

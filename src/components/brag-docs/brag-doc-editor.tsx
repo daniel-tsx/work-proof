@@ -29,7 +29,7 @@ function slugify(value: string): string {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "workproof-document"
+      .slice(0, 60) || "cookd-document"
   );
 }
 

@@ -79,7 +79,7 @@ export function AuthForm({ mode }: Props) {
       return;
     }
 
-    toast.success(isSignup ? "Welcome to WorkProof." : "Welcome back.");
+    toast.success(isSignup ? "Welcome to Cookd." : "Welcome back.");
     router.push("/dashboard");
     router.refresh();
   }
@@ -91,11 +91,11 @@ export function AuthForm({ mode }: Props) {
           {isSignup ? "Get started" : "Welcome back"}
         </p>
         <h1 className="font-display text-3xl font-medium tracking-tight">
-          {isSignup ? "Create your account" : "Sign in to WorkProof"}
+          {isSignup ? "Create your account" : "Sign in to Cookd"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {isSignup
-            ? "Start capturing your wins before you forget them."
+            ? "Start keeping the receipts on everything you cook."
             : "Sign in to pick up where you left off."}
         </p>
       </div>
@@ -193,7 +193,7 @@ export function AuthForm({ mode }: Props) {
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
-        {isSignup ? "Already have an account? " : "New to WorkProof? "}
+        {isSignup ? "Already have an account? " : "New to Cookd? "}
         <Link
           href={isSignup ? "/login" : "/signup"}
           className="font-medium text-foreground underline-offset-4 hover:underline"

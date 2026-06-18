@@ -78,7 +78,7 @@ export function QuickCapture({
     <Card>
       <CardHeader>
         <CardTitle className="text-base">
-          Paste a note, get a structured win
+          What did you cook? Paste the note.
         </CardTitle>
         <CardDescription>
           Drop in a Slack message, a standup line, a PR description, or a quick
