@@ -93,8 +93,17 @@ export const DOC_FORMAT_VALUES = DOC_FORMATS.map(
   (f) => f.value,
 ) as [DocFormat, ...DocFormat[]];
 
+/** Display-only doc formats not offered in the brag-doc generator. */
+const EXTRA_DOC_LABELS: Record<string, string> = {
+  "promotion-readiness": "Promotion readiness",
+};
+
 export function docFormatLabel(value: string): string {
-  return DOC_FORMATS.find((f) => f.value === value)?.label ?? value;
+  return (
+    DOC_FORMATS.find((f) => f.value === value)?.label ??
+    EXTRA_DOC_LABELS[value] ??
+    value
+  );
 }
 
 export const WRITING_TONES = [
@@ -115,4 +124,64 @@ export const WRITING_TONE_VALUES = WRITING_TONES.map(
 
 export function writingToneLabel(value: string): string {
   return WRITING_TONES.find((t) => t.value === value)?.label ?? value;
+}
+
+// --- Promotion readiness / competency framework ---------------------------
+
+export const CAREER_TRACKS = [
+  { value: "ic", label: "Individual contributor" },
+  { value: "management", label: "Management" },
+] as const;
+
+export type CareerTrack = (typeof CAREER_TRACKS)[number]["value"];
+
+export const CAREER_TRACK_VALUES = CAREER_TRACKS.map(
+  (t) => t.value,
+) as [CareerTrack, ...CareerTrack[]];
+
+export function careerTrackLabel(value: string): string {
+  return CAREER_TRACKS.find((t) => t.value === value)?.label ?? value;
+}
+
+export const CAREER_LEVELS = [
+  { value: "junior", label: "Junior" },
+  { value: "mid", label: "Mid-level" },
+  { value: "senior", label: "Senior" },
+  { value: "staff", label: "Staff / Lead" },
+  { value: "principal", label: "Principal / Manager" },
+] as const;
+
+export type CareerLevel = (typeof CAREER_LEVELS)[number]["value"];
+
+export const CAREER_LEVEL_VALUES = CAREER_LEVELS.map(
+  (l) => l.value,
+) as [CareerLevel, ...CareerLevel[]];
+
+export function careerLevelLabel(value: string): string {
+  return CAREER_LEVELS.find((l) => l.value === value)?.label ?? value;
+}
+
+/**
+ * Generic, role-agnostic competencies most promotion rubrics share. Used to map
+ * a user's wins onto the dimensions a promotion case must cover.
+ */
+export const COMPETENCIES = [
+  { value: "scope", label: "Scope & complexity", description: "The size, ambiguity, and reach of the problems you take on." },
+  { value: "craft", label: "Craft & technical excellence", description: "Depth and quality of the work itself." },
+  { value: "delivery", label: "Delivery & execution", description: "Shipping reliably and driving things to done." },
+  { value: "collaboration", label: "Collaboration & influence", description: "Working across people and teams to move work forward." },
+  { value: "leadership", label: "Leadership & direction", description: "Setting direction and owning outcomes beyond yourself." },
+  { value: "mentorship", label: "Mentorship & growing others", description: "Making the people around you better." },
+  { value: "communication", label: "Communication", description: "Clear written and verbal communication, up and across." },
+  { value: "impact", label: "Business & customer impact", description: "Tangible value to customers or the business." },
+] as const;
+
+export type Competency = (typeof COMPETENCIES)[number]["value"];
+
+export const COMPETENCY_VALUES = COMPETENCIES.map(
+  (c) => c.value,
+) as [Competency, ...Competency[]];
+
+export function competencyLabel(value: string): string {
+  return COMPETENCIES.find((c) => c.value === value)?.label ?? value;
 }

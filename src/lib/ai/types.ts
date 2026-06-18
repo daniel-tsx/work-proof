@@ -56,6 +56,41 @@ export type CoachResult = {
   questions: string[];
 };
 
+/** A win flattened to what the readiness analysis needs. */
+export type WinForReadiness = {
+  id: string;
+  title: string;
+  winDate: string;
+  impactCategory: string;
+  impactSummary: string | null;
+  result: string | null;
+  impactMetric: string | null;
+  skills: string[];
+};
+
+export type CompetencyCoverage = "strong" | "some" | "thin" | "none";
+
+export type ReadinessCompetency = {
+  /** A `COMPETENCIES` value. */
+  key: string;
+  coverage: CompetencyCoverage;
+  /** Ids of supporting wins (subset of the input). */
+  evidenceWinIds: string[];
+  gap: string;
+  suggestion: string;
+};
+
+export type ReadinessResult = {
+  summary: string;
+  competencies: ReadinessCompetency[];
+};
+
+export type ReadinessInput = {
+  track: string;
+  level: string;
+  wins: WinForReadiness[];
+};
+
 /**
  * A win drafted from freeform text by Quick Capture. Shaped to map cleanly onto
  * the win form. Strings are "" when unknown; metrics are never fabricated.

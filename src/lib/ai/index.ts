@@ -1,5 +1,6 @@
 import { generateWithClaude } from "@/lib/ai/claude";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
+import { analyzeReadinessWithClaude, rulesReadiness } from "@/lib/ai/readiness";
 import { coachWithClaude, rulesCoach } from "@/lib/ai/strengthen";
 import { renderTemplate } from "@/lib/ai/templates";
 import type {
@@ -7,6 +8,8 @@ import type {
   ExtractedWin,
   GenerateDocInput,
   GenerateDocResult,
+  ReadinessInput,
+  ReadinessResult,
   WinForCoach,
 } from "@/lib/ai/types";
 
@@ -14,8 +17,11 @@ export type {
   CoachResult,
   ExtractedWin,
   GenerateDocInput,
+  ReadinessInput,
+  ReadinessResult,
   WinForCoach,
   WinForDoc,
+  WinForReadiness,
 } from "@/lib/ai/types";
 
 /**
@@ -83,4 +89,28 @@ export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
   }
 
   return { coaching: rulesCoach(win), source: "rules" };
+}
+
+export type ReadinessAnalysis = {
+  readiness: ReadinessResult;
+  source: "ai" | "rules";
+};
+
+/**
+ * Promotion readiness: assess how well the user's wins cover the competencies
+ * for a target track + level. Uses Claude when keyed and a deterministic
+ * category-mapping otherwise. Both are grounded only in the user's own wins.
+ */
+export async function analyzeReadiness(
+  input: ReadinessInput,
+): Promise<ReadinessAnalysis> {
+  if (process.env.ANTHROPIC_API_KEY) {
+    try {
+      return { readiness: await analyzeReadinessWithClaude(input), source: "ai" };
+    } catch (error) {
+      console.error("[ai] readiness analysis failed, using rules:", error);
+    }
+  }
+
+  return { readiness: rulesReadiness(input), source: "rules" };
 }

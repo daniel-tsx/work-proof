@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+import { CAREER_LEVEL_VALUES, CAREER_TRACK_VALUES } from "@/lib/constants";
+
+const optionalText = z.string().optional().or(z.literal(""));
+
+/** The promotion-prep form: target track + level, optional date scope. */
+export const readinessSchema = z.object({
+  track: z.enum(CAREER_TRACK_VALUES),
+  level: z.enum(CAREER_LEVEL_VALUES),
+  from: optionalText,
+  to: optionalText,
+});
+
+export type ReadinessFormInput = z.infer<typeof readinessSchema>;
+
+/** Persisting a readiness report as a saved document. */
+export const saveReadinessSchema = z.object({
+  title: z.string().trim().min(1, "Give the report a title.").max(160),
+  content: z.string().min(1),
+  dateRangeStart: optionalText,
+  dateRangeEnd: optionalText,
+  selectedWinIds: z.array(z.string().uuid()).default([]),
+});
+
+export type SaveReadinessInput = z.infer<typeof saveReadinessSchema>;
