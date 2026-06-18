@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
+import { ChangePasswordForm } from "@/components/settings/change-password-form";
 import { SettingsForm } from "@/components/settings/settings-form";
 import {
   Card,
@@ -46,6 +47,8 @@ export default async function SettingsPage() {
           defaultReviewCycleId: profile?.defaultReviewCycleId ?? "none",
         }}
       />
+
+      <ChangePasswordForm />
 
       <Card className="mt-6">
         <CardHeader>
