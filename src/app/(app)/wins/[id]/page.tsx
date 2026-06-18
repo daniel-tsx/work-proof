@@ -26,10 +26,8 @@ export const metadata: Metadata = { title: "Win" };
 
 function Section({ label, text }: { label: string; text: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <h2 className="text-sm font-semibold tracking-tight text-muted-foreground">
-        {label}
-      </h2>
+    <div className="flex flex-col gap-2">
+      <h2 className="ledger-label">{label}</h2>
       <p className="whitespace-pre-line leading-relaxed">{text}</p>
     </div>
   );
@@ -44,7 +42,7 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <span className="text-muted-foreground">{label}</span>
+      <span className="ledger-label pt-0.5">{label}</span>
       <span className="text-right">{children}</span>
     </div>
   );
@@ -64,7 +62,10 @@ export default async function WinDetailPage({
 
   return (
     <div>
-      <PageHeader title={win.title}>
+      <PageHeader
+        eyebrow={`${impactCategoryLabel(win.impactCategory)} · ${formatDate(win.winDate)}`}
+        title={win.title}
+      >
         <Button
           variant="outline"
           render={<Link href={`/brag-docs/new?winIds=${id}`} />}
@@ -94,11 +95,9 @@ export default async function WinDetailPage({
               )}
 
               {win.impactMetric && (
-                <div className="rounded-lg bg-accent px-4 py-3 text-accent-foreground">
-                  <span className="text-xs font-medium uppercase tracking-wide opacity-70">
-                    Measured impact
-                  </span>
-                  <p className="mt-0.5 font-medium">{win.impactMetric}</p>
+                <div className="rounded-lg border border-brass/25 bg-brass/5 px-4 py-3">
+                  <span className="ledger-label text-brass">Measured impact</span>
+                  <p className="mt-1 font-medium">{win.impactMetric}</p>
                 </div>
               )}
 

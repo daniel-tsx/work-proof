@@ -55,7 +55,7 @@ export function StrengthenPanel({ winId }: { winId: string }) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col gap-1.5">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="size-4" />
+              <Sparkles className="size-4 text-brass" />
               Strengthen this win
             </CardTitle>
             <CardDescription>
@@ -86,7 +86,7 @@ export function StrengthenPanel({ winId }: { winId: string }) {
           <>
             {coaching.suggestedSummary && (
               <div className="flex flex-col gap-2">
-                <span className="text-sm font-semibold tracking-tight text-muted-foreground">
+                <span className="ledger-label">
                   Sharper summary
                 </span>
                 <p className="leading-relaxed">{coaching.suggestedSummary}</p>
@@ -110,7 +110,7 @@ export function StrengthenPanel({ winId }: { winId: string }) {
               <>
                 <Separator />
                 <div className="flex flex-col gap-3">
-                  <span className="text-sm font-semibold tracking-tight text-muted-foreground">
+                  <span className="ledger-label">
                     Tightened narrative
                   </span>
                   {star.situation && (
@@ -159,7 +159,7 @@ export function StrengthenPanel({ winId }: { winId: string }) {
               <>
                 <Separator />
                 <div className="flex flex-col gap-2">
-                  <span className="flex items-center gap-2 text-sm font-semibold tracking-tight text-muted-foreground">
+                  <span className="flex items-center gap-2 ledger-label">
                     <ListChecks className="size-4" />
                     What would make it stronger
                   </span>
@@ -179,7 +179,7 @@ export function StrengthenPanel({ winId }: { winId: string }) {
               <>
                 <Separator />
                 <div className="flex flex-col gap-2">
-                  <span className="text-sm font-semibold tracking-tight text-muted-foreground">
+                  <span className="ledger-label">
                     Questions to answer
                   </span>
                   <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">

@@ -18,7 +18,7 @@ export function StrengthDots({
           key={i}
           className={cn(
             "size-1.5 rounded-full",
-            i < value ? "bg-primary" : "bg-border",
+            i < value ? "bg-brass" : "bg-border",
           )}
         />
       ))}

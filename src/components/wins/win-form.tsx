@@ -40,11 +40,7 @@ const STRENGTH_OPTIONS = [
 ] as const;
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="text-sm font-semibold tracking-tight text-muted-foreground">
-      {children}
-    </h2>
-  );
+  return <h2 className="ledger-label">{children}</h2>;
 }
 
 export function WinForm({

@@ -55,6 +55,7 @@ export default async function WinsPage({
   return (
     <div>
       <PageHeader
+        eyebrow={`${wins.length} ${wins.length === 1 ? "entry" : "entries"}`}
         title="Wins"
         description="Your private record of impact. Capture small wins too — they add up."
       >

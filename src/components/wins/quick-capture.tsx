@@ -54,7 +54,7 @@ export function QuickCapture({
     return (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <Badge variant="secondary" className="gap-1.5">
+          <Badge variant="brass" className="gap-1.5">
             <Sparkles className="size-3.5" />
             {source === "ai" ? "Drafted with AI" : "Drafted from your note"}
           </Badge>
