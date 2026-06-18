@@ -41,10 +41,13 @@ export async function updateReviewCycle(id: string, input: ReviewCycleInput) {
   const user = await requireUser();
   const data = reviewCycleSchema.parse(input);
 
-  await db
+  const [row] = await db
     .update(reviewCycles)
     .set({ ...toValues(data), updatedAt: new Date() })
-    .where(and(eq(reviewCycles.id, id), eq(reviewCycles.userId, user.id)));
+    .where(and(eq(reviewCycles.id, id), eq(reviewCycles.userId, user.id)))
+    .returning({ id: reviewCycles.id });
+
+  if (!row) return { ok: false as const, error: "Review cycle not found." };
 
   revalidatePath("/review-cycles");
   revalidatePath(`/review-cycles/${id}`);

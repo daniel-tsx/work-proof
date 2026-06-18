@@ -28,7 +28,10 @@ export async function listWins(userId: string, filters: WinFilters = {}) {
     conditions.push(sql`${wins.skills} @> ${JSON.stringify([filters.skill])}::jsonb`);
   }
   if (filters.q) {
-    const like = `%${filters.q}%`;
+    // Escape LIKE wildcards so a query like "100%" or "a_b" matches literally
+    // (backslash is Postgres's default LIKE/ILIKE escape character).
+    const escaped = filters.q.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const like = `%${escaped}%`;
     const search = or(
       ilike(wins.title, like),
       ilike(wins.impactSummary, like),

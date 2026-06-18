@@ -39,10 +39,13 @@ export async function updateProject(id: string, input: ProjectInput) {
   const user = await requireUser();
   const data = projectSchema.parse(input);
 
-  await db
+  const [row] = await db
     .update(projects)
     .set({ ...toValues(data), updatedAt: new Date() })
-    .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+    .where(and(eq(projects.id, id), eq(projects.userId, user.id)))
+    .returning({ id: projects.id });
+
+  if (!row) return { ok: false as const, error: "Project not found." };
 
   revalidatePath("/projects");
   revalidatePath(`/projects/${id}`);

@@ -11,22 +11,7 @@ export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
 export async function getDashboardData(userId: string) {
   const startOfMonth = format(new Date(), "yyyy-MM-01");
 
-  const [
-    totalRow,
-    monthRow,
-    categoryRows,
-    recentWins,
-    nextCycleRows,
-    dateRows,
-  ] = await Promise.all([
-    db
-      .select({ value: count() })
-      .from(wins)
-      .where(eq(wins.userId, userId)),
-    db
-      .select({ value: count() })
-      .from(wins)
-      .where(and(eq(wins.userId, userId), gte(wins.winDate, startOfMonth))),
+  const [categoryRows, recentWins, nextCycleRows, dateRows] = await Promise.all([
     db
       .select({ category: wins.impactCategory, value: count() })
       .from(wins)
@@ -63,8 +48,9 @@ export async function getDashboardData(userId: string) {
   const winDates = dateRows.map((r) => r.winDate);
 
   return {
-    totalWins: totalRow[0]?.value ?? 0,
-    winsThisMonth: monthRow[0]?.value ?? 0,
+    // Derived from dateRows (already fetched) instead of two extra COUNT queries.
+    totalWins: winDates.length,
+    winsThisMonth: winDates.filter((d) => d >= startOfMonth).length,
     topCategories: categoryRows.slice(0, 4),
     recentWins,
     nextReviewCycle: nextCycleRows[0] ?? null,

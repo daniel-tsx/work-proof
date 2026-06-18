@@ -15,6 +15,13 @@
       "when": 1781809799604,
       "tag": "0001_nice_champions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781822270982,
+      "tag": "0002_quiet_photon",
+      "breakpoints": true
     }
   ]
 }

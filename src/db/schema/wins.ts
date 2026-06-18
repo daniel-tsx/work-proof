@@ -1,6 +1,7 @@
 import {
   boolean,
   date,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -51,7 +52,13 @@ export const wins = pgTable("wins", {
   isPrivate: boolean("is_private").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [
+  // Every list/insights/dashboard query is owner-scoped and ordered by date.
+  index("wins_user_date_idx").on(table.userId, table.winDate),
+  // Project / review-cycle filters and the win-count joins + FK set-null.
+  index("wins_project_id_idx").on(table.projectId),
+  index("wins_review_cycle_id_idx").on(table.reviewCycleId),
+]);
 
 export type Win = typeof wins.$inferSelect;
 export type NewWin = typeof wins.$inferInsert;
