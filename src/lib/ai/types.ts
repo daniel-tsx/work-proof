@@ -85,10 +85,21 @@ export type ReadinessResult = {
   competencies: ReadinessCompetency[];
 };
 
+/** A competency definition the readiness analysis scores wins against. */
+export type CompetencyDef = {
+  key: string;
+  label: string;
+  description: string;
+};
+
 export type ReadinessInput = {
   track: string;
   level: string;
   wins: WinForReadiness[];
+  /** Competency framework to assess against. Defaults to Cookd's generic set. */
+  competencies?: CompetencyDef[];
+  /** Optional pasted rubric text used only to interpret the competencies. */
+  rubricText?: string;
 };
 
 /**

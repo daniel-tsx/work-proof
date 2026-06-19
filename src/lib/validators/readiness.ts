@@ -4,12 +4,17 @@ import { CAREER_LEVEL_VALUES, CAREER_TRACK_VALUES } from "@/lib/constants";
 
 const optionalText = z.string().optional().or(z.literal(""));
 
-/** The promotion-prep form: target track + level, optional date scope. */
+/**
+ * The promotion-prep form: target track + level, optional date scope, and an
+ * optional custom rubric id. When `rubricId` is set, the analysis uses that
+ * rubric's competencies + target instead of the default framework.
+ */
 export const readinessSchema = z.object({
   track: z.enum(CAREER_TRACK_VALUES),
   level: z.enum(CAREER_LEVEL_VALUES),
   from: optionalText,
   to: optionalText,
+  rubricId: z.string().uuid().optional().or(z.literal("")),
 });
 
 export type ReadinessFormInput = z.infer<typeof readinessSchema>;

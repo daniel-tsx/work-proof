@@ -13,14 +13,25 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { getEntitlements } from "@/lib/billing/queries";
+import { listRubricOptions } from "@/lib/queries/rubrics";
 import { listWins } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Promotion prep" };
 
-export default async function PrepPage() {
+export default async function PrepPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ rubric?: string; from?: string; to?: string }>;
+}) {
   const user = await requireUser();
-  const wins = await listWins(user.id);
+  const [wins, rubrics, { canUseCustomRubrics }, sp] = await Promise.all([
+    listWins(user.id),
+    listRubricOptions(user.id),
+    getEntitlements(user.id),
+    searchParams,
+  ]);
 
   return (
     <div>
@@ -50,7 +61,13 @@ export default async function PrepPage() {
           </EmptyContent>
         </Empty>
       ) : (
-        <ReadinessTool />
+        <ReadinessTool
+          rubrics={rubrics}
+          canUseCustomRubrics={canUseCustomRubrics}
+          initialRubricId={sp.rubric ?? ""}
+          initialFrom={sp.from ?? ""}
+          initialTo={sp.to ?? ""}
+        />
       )}
     </div>
   );

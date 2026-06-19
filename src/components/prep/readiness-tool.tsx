@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Loader2, Save, Sparkles, Target } from "lucide-react";
@@ -10,10 +11,11 @@ import {
   saveReadinessReport,
   type ReadinessWin,
 } from "@/lib/actions/readiness";
-import type { ReadinessResult } from "@/lib/ai";
+import type { CompetencyDef, ReadinessResult } from "@/lib/ai";
 import {
   CAREER_LEVELS,
   CAREER_TRACKS,
+  DEFAULT_RUBRIC_NAME,
   careerLevelLabel,
   careerTrackLabel,
   competencyLabel,
@@ -40,12 +42,28 @@ import {
 
 type Option = { value: string; label: string };
 
+export type RubricOption = {
+  id: string;
+  name: string;
+  track: string;
+  targetLevel: string;
+};
+
+type ResultMeta = {
+  rubricName: string;
+  track: string;
+  level: string;
+  defs: CompetencyDef[];
+};
+
 const COVERAGE: Record<string, { label: string; pct: number; strong: boolean }> = {
   strong: { label: "Strong", pct: 100, strong: true },
   some: { label: "Some", pct: 60, strong: true },
   thin: { label: "Thin", pct: 28, strong: false },
   none: { label: "No evidence", pct: 0, strong: false },
 };
+
+const DEFAULT_RUBRIC_VALUE = "__default__";
 
 function PlainSelect({
   value,
@@ -78,29 +96,65 @@ function PlainSelect({
   );
 }
 
-export function ReadinessTool() {
+export function ReadinessTool({
+  rubrics,
+  canUseCustomRubrics,
+  initialRubricId = "",
+  initialFrom = "",
+  initialTo = "",
+}: {
+  rubrics: RubricOption[];
+  canUseCustomRubrics: boolean;
+  initialRubricId?: string;
+  initialFrom?: string;
+  initialTo?: string;
+}) {
   const router = useRouter();
   const [analyzing, startAnalyzing] = useTransition();
   const [saving, startSaving] = useTransition();
 
+  const [rubricId, setRubricId] = useState<string>(
+    initialRubricId && rubrics.some((r) => r.id === initialRubricId)
+      ? initialRubricId
+      : "",
+  );
   const [track, setTrack] = useState<string>(CAREER_TRACKS[0].value);
   const [level, setLevel] = useState<string>("senior");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(initialFrom);
+  const [to, setTo] = useState(initialTo);
 
   const [result, setResult] = useState<ReadinessResult | null>(null);
   const [source, setSource] = useState<"ai" | "rules" | null>(null);
   const [wins, setWins] = useState<ReadinessWin[]>([]);
   const [markdown, setMarkdown] = useState("");
+  const [meta, setMeta] = useState<ResultMeta | null>(null);
+
+  const selectedRubric = rubrics.find((r) => r.id === rubricId);
+  const blockedByPlan = Boolean(selectedRubric) && !canUseCustomRubrics;
+
+  const rubricOptions: Option[] = [
+    { value: DEFAULT_RUBRIC_VALUE, label: DEFAULT_RUBRIC_NAME },
+    ...rubrics.map((r) => ({ value: r.id, label: r.name })),
+  ];
 
   const titleById = useMemo(
     () => new Map(wins.map((w) => [w.id, w.title])),
     [wins],
   );
+  const labelByKey = useMemo(
+    () => new Map((meta?.defs ?? []).map((d) => [d.key, d.label])),
+    [meta],
+  );
 
   function analyze() {
     startAnalyzing(async () => {
-      const res = await runReadiness({ track, level, from, to } as never);
+      const res = await runReadiness({
+        track,
+        level,
+        from,
+        to,
+        rubricId: rubricId || undefined,
+      } as never);
       if (!res.ok) {
         toast.error(res.error ?? "Couldn't run the analysis.");
         return;
@@ -109,16 +163,28 @@ export function ReadinessTool() {
       setSource(res.source);
       setWins(res.wins);
       setMarkdown(res.markdown);
+      setMeta({
+        rubricName: res.rubricName,
+        track: res.track,
+        level: res.level,
+        defs: res.competencies,
+      });
     });
   }
 
   function save() {
+    if (!meta) return;
     startSaving(async () => {
       const selectedWinIds = [
         ...new Set(result?.competencies.flatMap((c) => c.evidenceWinIds) ?? []),
       ];
+      const base = `Promotion readiness — ${careerLevelLabel(meta.level)} (${careerTrackLabel(meta.track)})`;
+      const title =
+        meta.rubricName === DEFAULT_RUBRIC_NAME
+          ? base
+          : `${base} · ${meta.rubricName}`;
       const res = await saveReadinessReport({
-        title: `Promotion readiness — ${careerLevelLabel(level)} (${careerTrackLabel(track)})`,
+        title,
         content: markdown,
         dateRangeStart: from,
         dateRangeEnd: to,
@@ -140,32 +206,57 @@ export function ReadinessTool() {
           <CardHeader>
             <CardTitle className="text-base">Target</CardTitle>
             <CardDescription>
-              Pick the level you&rsquo;re building a case for.
+              Pick a rubric and the level you&rsquo;re building a case for.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Field>
-              <FieldLabel>Track</FieldLabel>
+              <FieldLabel>Rubric</FieldLabel>
               <PlainSelect
-                value={track}
-                onValueChange={setTrack}
-                options={CAREER_TRACKS.map((t) => ({
-                  value: t.value,
-                  label: t.label,
-                }))}
+                value={rubricId || DEFAULT_RUBRIC_VALUE}
+                onValueChange={(v) =>
+                  setRubricId(v === DEFAULT_RUBRIC_VALUE ? "" : v)
+                }
+                options={rubricOptions}
               />
             </Field>
-            <Field>
-              <FieldLabel>Target level</FieldLabel>
-              <PlainSelect
-                value={level}
-                onValueChange={setLevel}
-                options={CAREER_LEVELS.map((l) => ({
-                  value: l.value,
-                  label: l.label,
-                }))}
-              />
-            </Field>
+
+            {selectedRubric ? (
+              <Field>
+                <FieldLabel>Target</FieldLabel>
+                <p className="text-sm text-muted-foreground">
+                  {careerLevelLabel(selectedRubric.targetLevel)} ·{" "}
+                  {careerTrackLabel(selectedRubric.track)} — from this
+                  rubric&rsquo;s competencies.
+                </p>
+              </Field>
+            ) : (
+              <>
+                <Field>
+                  <FieldLabel>Track</FieldLabel>
+                  <PlainSelect
+                    value={track}
+                    onValueChange={setTrack}
+                    options={CAREER_TRACKS.map((t) => ({
+                      value: t.value,
+                      label: t.label,
+                    }))}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel>Target level</FieldLabel>
+                  <PlainSelect
+                    value={level}
+                    onValueChange={setLevel}
+                    options={CAREER_LEVELS.map((l) => ({
+                      value: l.value,
+                      label: l.label,
+                    }))}
+                  />
+                </Field>
+              </>
+            )}
+
             <div className="grid grid-cols-2 gap-3">
               <Field>
                 <FieldLabel htmlFor="from">From</FieldLabel>
@@ -189,18 +280,35 @@ export function ReadinessTool() {
           </CardContent>
         </Card>
 
-        <Button size="lg" onClick={analyze} disabled={analyzing}>
-          {analyzing ? (
-            <Loader2 className="animate-spin" data-icon="inline-start" />
-          ) : (
-            <Target data-icon="inline-start" />
-          )}
-          Analyze readiness
-        </Button>
+        {blockedByPlan ? (
+          <div className="flex flex-col gap-2 rounded-xl border border-brass/40 p-4">
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              <Sparkles className="size-4 text-brass" />
+              Custom rubrics are Pro
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Analyzing against a saved rubric requires Pro. The default Cookd
+              rubric stays free.
+            </p>
+            <Button render={<Link href="/billing" />}>
+              <Sparkles data-icon="inline-start" />
+              Upgrade to Pro
+            </Button>
+          </div>
+        ) : (
+          <Button size="lg" onClick={analyze} disabled={analyzing}>
+            {analyzing ? (
+              <Loader2 className="animate-spin" data-icon="inline-start" />
+            ) : (
+              <Target data-icon="inline-start" />
+            )}
+            Analyze readiness
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-col gap-6">
-        {!result ? (
+        {!result || !meta ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
               <Target className="size-8 text-muted-foreground" />
@@ -219,16 +327,17 @@ export function ReadinessTool() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1.5">
                     <CardTitle className="text-base">
-                      Readiness for {careerLevelLabel(level)} (
-                      {careerTrackLabel(track)})
+                      Readiness for {careerLevelLabel(meta.level)} (
+                      {careerTrackLabel(meta.track)})
                     </CardTitle>
-                    {result.summary && (
-                      <CardDescription>{result.summary}</CardDescription>
-                    )}
+                    <CardDescription>
+                      Rubric: {meta.rubricName}
+                      {result.summary ? ` — ${result.summary}` : ""}
+                    </CardDescription>
                   </div>
                   <Badge variant="brass" className="shrink-0 gap-1.5">
                     <Sparkles className="size-3.5" />
-                    {source === "ai" ? "AI analysis" : "Category mapping"}
+                    {source === "ai" ? "AI analysis" : "Keyword mapping"}
                   </Badge>
                 </div>
               </CardHeader>
@@ -257,7 +366,7 @@ export function ReadinessTool() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium leading-snug">
-                        {competencyLabel(c.key)}
+                        {labelByKey.get(c.key) ?? competencyLabel(c.key)}
                       </span>
                       <Badge variant={cov.strong ? "secondary" : "outline"}>
                         {cov.label}

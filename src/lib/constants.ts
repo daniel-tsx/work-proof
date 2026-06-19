@@ -186,6 +186,9 @@ export function competencyLabel(value: string): string {
   return COMPETENCIES.find((c) => c.value === value)?.label ?? value;
 }
 
+/** Display name for Cookd's built-in competency framework (vs a saved rubric). */
+export const DEFAULT_RUBRIC_NAME = "Default Cookd rubric";
+
 // --- Capture cadence ------------------------------------------------------
 
 export const REMINDER_CADENCES = [

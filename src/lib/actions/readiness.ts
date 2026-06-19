@@ -4,14 +4,22 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { generatedDocs } from "@/db/schema";
-import { analyzeReadiness, type ReadinessResult } from "@/lib/ai";
+import {
+  analyzeReadiness,
+  type CompetencyDef,
+  type ReadinessResult,
+} from "@/lib/ai";
+import { getEntitlements } from "@/lib/billing/queries";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import {
+  COMPETENCIES,
+  DEFAULT_RUBRIC_NAME,
   careerLevelLabel,
   careerTrackLabel,
   competencyLabel,
 } from "@/lib/constants";
 import { emptyToNull } from "@/lib/format";
+import { getRubric } from "@/lib/queries/rubrics";
 import { listWins } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
 import {
@@ -28,12 +36,45 @@ const COVERAGE_LABEL: Record<string, string> = {
   none: "No evidence",
 };
 
+/** Cookd's generic competencies as `CompetencyDef`s (the default framework). */
+const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
+  key: c.value,
+  label: c.label,
+  description: c.description,
+}));
+
 export type ReadinessWin = { id: string; title: string; winDate: string };
 
 /** Runs the readiness analysis against the user's own wins (optionally date-scoped). */
 export async function runReadiness(input: ReadinessFormInput) {
   const user = await requireUser();
   const data = readinessSchema.parse(input);
+
+  // Resolve the framework: a saved custom rubric (Pro), or the default.
+  let competencies: CompetencyDef[] | undefined;
+  let rubricText: string | undefined;
+  let rubricName = DEFAULT_RUBRIC_NAME;
+  let track: string = data.track;
+  let level: string = data.level;
+
+  if (data.rubricId) {
+    const { canUseCustomRubrics } = await getEntitlements(user.id);
+    if (!canUseCustomRubrics) {
+      return {
+        ok: false as const,
+        error:
+          "Custom rubrics are a Pro feature. Upgrade to analyze against your own rubric — see Billing.",
+        upgrade: true as const,
+      };
+    }
+    const rubric = await getRubric(data.rubricId, user.id);
+    if (!rubric) return { ok: false as const, error: "Rubric not found." };
+    competencies = rubric.competencies;
+    rubricText = rubric.sourceText ?? undefined;
+    rubricName = rubric.name;
+    track = rubric.track;
+    level = rubric.targetLevel;
+  }
 
   const rows = await listWins(user.id, {
     from: data.from || undefined,
@@ -62,9 +103,11 @@ export async function runReadiness(input: ReadinessFormInput) {
   }));
 
   const { readiness, source } = await analyzeReadiness({
-    track: data.track,
-    level: data.level,
+    track,
+    level,
     wins,
+    competencies,
+    rubricText,
   });
 
   const winList: ReadinessWin[] = rows.map((w) => ({
@@ -73,13 +116,26 @@ export async function runReadiness(input: ReadinessFormInput) {
     winDate: w.winDate,
   }));
 
+  const defs = competencies ?? DEFAULT_DEFS;
+
   const markdown = buildReadinessMarkdown(
-    { track: data.track, level: data.level },
+    { track, level, rubricName },
+    defs,
     readiness,
     winList,
   );
 
-  return { ok: true as const, readiness, source, wins: winList, markdown };
+  return {
+    ok: true as const,
+    readiness,
+    source,
+    wins: winList,
+    markdown,
+    competencies: defs,
+    rubricName,
+    track,
+    level,
+  };
 }
 
 /** Persists a readiness report as a saved document (shows under Brag docs). */
@@ -105,11 +161,13 @@ export async function saveReadinessReport(input: SaveReadinessInput) {
 }
 
 function buildReadinessMarkdown(
-  meta: { track: string; level: string },
+  meta: { track: string; level: string; rubricName: string },
+  defs: CompetencyDef[],
   readiness: ReadinessResult,
   wins: ReadinessWin[],
 ): string {
   const titleById = new Map(wins.map((w) => [w.id, w.title]));
+  const labelByKey = new Map(defs.map((d) => [d.key, d.label]));
   const lines: string[] = [];
 
   lines.push(
@@ -117,12 +175,15 @@ function buildReadinessMarkdown(
       meta.track,
     )})`,
     "",
+    `_Rubric: ${meta.rubricName}_`,
+    "",
   );
   if (readiness.summary) lines.push(readiness.summary, "");
 
   lines.push("## Competency coverage", "");
   for (const c of readiness.competencies) {
-    lines.push(`### ${competencyLabel(c.key)} — ${COVERAGE_LABEL[c.coverage]}`, "");
+    const label = labelByKey.get(c.key) ?? competencyLabel(c.key);
+    lines.push(`### ${label} — ${COVERAGE_LABEL[c.coverage]}`, "");
     if (c.gap) lines.push(`- **Gap:** ${c.gap}`);
     if (c.suggestion) lines.push(`- **Next step:** ${c.suggestion}`);
     if (c.evidenceWinIds.length) {
