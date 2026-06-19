@@ -31,6 +31,21 @@ export async function getReviewCycle(id: string, userId: string) {
   });
 }
 
+/** A single owned cycle's id/name/period — for scoping a prep analysis to it. */
+export async function getReviewCycleScope(id: string, userId: string) {
+  const [row] = await db
+    .select({
+      id: reviewCycles.id,
+      name: reviewCycles.name,
+      startDate: reviewCycles.startDate,
+      endDate: reviewCycles.endDate,
+    })
+    .from(reviewCycles)
+    .where(and(eq(reviewCycles.id, id), eq(reviewCycles.userId, userId)))
+    .limit(1);
+  return row ?? null;
+}
+
 /** Lightweight list for select inputs. */
 export async function listReviewCycleOptions(userId: string) {
   return db

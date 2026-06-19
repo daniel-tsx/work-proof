@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { Loader2, Save, Sparkles, Target } from "lucide-react";
+import { CalendarCheck, Loader2, Save, Sparkles, Target, X } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -47,6 +47,14 @@ export type RubricOption = {
   name: string;
   track: string;
   targetLevel: string;
+};
+
+/** A review cycle the analysis is scoped to (its linked wins, not a date range). */
+export type CycleScope = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
 };
 
 type ResultMeta = {
@@ -106,12 +114,14 @@ export function ReadinessTool({
   initialRubricId = "",
   initialFrom = "",
   initialTo = "",
+  cycleScope,
 }: {
   rubrics: RubricOption[];
   canUseCustomRubrics: boolean;
   initialRubricId?: string;
   initialFrom?: string;
   initialTo?: string;
+  cycleScope?: CycleScope;
 }) {
   const router = useRouter();
   const [analyzing, startAnalyzing] = useTransition();
@@ -126,6 +136,9 @@ export function ReadinessTool({
   const [level, setLevel] = useState<string>("senior");
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
+  // When set, the analysis is scoped to a review cycle's linked wins instead of
+  // a date range. Clearing it falls back to the date inputs.
+  const [cycleId, setCycleId] = useState(cycleScope?.id ?? "");
 
   const [result, setResult] = useState<ReadinessResult | null>(null);
   const [source, setSource] = useState<"ai" | "rules" | null>(null);
@@ -151,13 +164,18 @@ export function ReadinessTool({
   );
 
   function analyze() {
+    const usingCycle = Boolean(cycleId);
+    // Date range only applies when not scoped to a cycle.
+    const effFrom = usingCycle ? (cycleScope?.from ?? "") : from;
+    const effTo = usingCycle ? (cycleScope?.to ?? "") : to;
     startAnalyzing(async () => {
       const res = await runReadiness({
         track,
         level,
-        from,
-        to,
+        from: usingCycle ? "" : from,
+        to: usingCycle ? "" : to,
         rubricId: rubricId || undefined,
+        reviewCycleId: cycleId || undefined,
       } as never);
       if (!res.ok) {
         toast.error(res.error ?? "Couldn't run the analysis.");
@@ -172,8 +190,8 @@ export function ReadinessTool({
         track: res.track,
         level: res.level,
         defs: res.competencies,
-        from,
-        to,
+        from: effFrom,
+        to: effTo,
       });
     });
   }
@@ -263,26 +281,48 @@ export function ReadinessTool({
               </>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            {cycleId && cycleScope ? (
               <Field>
-                <FieldLabel htmlFor="from">From</FieldLabel>
-                <Input
-                  id="from"
-                  type="date"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
+                <FieldLabel>Scope</FieldLabel>
+                <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+                  <span className="flex items-center gap-1.5 truncate">
+                    <CalendarCheck className="size-3.5 shrink-0 text-muted-foreground" />
+                    <span className="truncate">
+                      Wins in &ldquo;{cycleScope.name}&rdquo;
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCycleId("")}
+                    className="shrink-0 text-muted-foreground hover:text-foreground"
+                    aria-label="Clear review-cycle scope"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="to">To</FieldLabel>
-                <Input
-                  id="to"
-                  type="date"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                />
-              </Field>
-            </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <Field>
+                  <FieldLabel htmlFor="from">From</FieldLabel>
+                  <Input
+                    id="from"
+                    type="date"
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="to">To</FieldLabel>
+                  <Input
+                    id="to"
+                    type="date"
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                  />
+                </Field>
+              </div>
+            )}
           </CardContent>
         </Card>
 

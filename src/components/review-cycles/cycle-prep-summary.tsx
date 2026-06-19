@@ -22,8 +22,7 @@ import {
 type PrepWin = Pick<Win, "id" | "strengthScore">;
 
 type CycleForPrep = {
-  startDate: string | null;
-  endDate: string | null;
+  id: string;
   reviewDate: string | null;
   wins: PrepWin[];
 };
@@ -73,10 +72,8 @@ export function CyclePrepSummary({ cycle }: { cycle: CycleForPrep }) {
   const needsWork = counts.early + counts.unrated;
   const days = daysLabel(cycle.reviewDate);
 
-  const range = new URLSearchParams();
-  if (cycle.startDate) range.set("from", cycle.startDate);
-  if (cycle.endDate) range.set("to", cycle.endDate);
-  const prepHref = `/prep${range.toString() ? `?${range}` : ""}`;
+  // Scope the analysis to this cycle's linked wins (not just its date range).
+  const prepHref = `/prep?cycle=${cycle.id}`;
 
   const winIds = cycle.wins.map((w) => w.id);
   const bragHref = winIds.length

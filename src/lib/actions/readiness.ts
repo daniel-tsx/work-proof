@@ -76,15 +76,21 @@ export async function runReadiness(input: ReadinessFormInput) {
     level = rubric.targetLevel;
   }
 
-  const rows = await listWins(user.id, {
-    from: data.from || undefined,
-    to: data.to || undefined,
-  });
+  // A review cycle scopes to its linked wins (owner-scoped by listWins);
+  // otherwise fall back to the date range. The two don't combine.
+  const rows = data.reviewCycleId
+    ? await listWins(user.id, { reviewCycleId: data.reviewCycleId })
+    : await listWins(user.id, {
+        from: data.from || undefined,
+        to: data.to || undefined,
+      });
 
   if (rows.length === 0) {
     return {
       ok: false as const,
-      error: "No wins in this range. Capture a few wins first.",
+      error: data.reviewCycleId
+        ? "This review cycle has no wins yet. Link a few wins to it first."
+        : "No wins in this range. Capture a few wins first.",
     };
   }
 

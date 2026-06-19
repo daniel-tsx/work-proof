@@ -14,6 +14,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { getEntitlements } from "@/lib/billing/queries";
+import { getReviewCycleScope } from "@/lib/queries/review-cycles";
 import { listRubricOptions } from "@/lib/queries/rubrics";
 import { listWins } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
@@ -23,7 +24,12 @@ export const metadata: Metadata = { title: "Promotion prep" };
 export default async function PrepPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rubric?: string; from?: string; to?: string }>;
+  searchParams: Promise<{
+    rubric?: string;
+    from?: string;
+    to?: string;
+    cycle?: string;
+  }>;
 }) {
   const user = await requireUser();
   const [wins, rubrics, { canUseCustomRubrics }, sp] = await Promise.all([
@@ -32,6 +38,11 @@ export default async function PrepPage({
     getEntitlements(user.id),
     searchParams,
   ]);
+
+  // Owner-scoped: a foreign/unknown cycle id resolves to null (no scope).
+  const cycle = sp.cycle
+    ? await getReviewCycleScope(sp.cycle, user.id)
+    : null;
 
   return (
     <div>
@@ -67,6 +78,16 @@ export default async function PrepPage({
           initialRubricId={sp.rubric ?? ""}
           initialFrom={sp.from ?? ""}
           initialTo={sp.to ?? ""}
+          cycleScope={
+            cycle
+              ? {
+                  id: cycle.id,
+                  name: cycle.name,
+                  from: cycle.startDate ?? "",
+                  to: cycle.endDate ?? "",
+                }
+              : undefined
+          }
         />
       )}
     </div>

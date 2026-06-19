@@ -7,7 +7,9 @@ const optionalText = z.string().optional().or(z.literal(""));
 /**
  * The promotion-prep form: target track + level, optional date scope, and an
  * optional custom rubric id. When `rubricId` is set, the analysis uses that
- * rubric's competencies + target instead of the default framework.
+ * rubric's competencies + target instead of the default framework. When
+ * `reviewCycleId` is set, the analysis is scoped to that cycle's linked wins
+ * (rather than a date range).
  */
 export const readinessSchema = z.object({
   track: z.enum(CAREER_TRACK_VALUES),
@@ -15,6 +17,7 @@ export const readinessSchema = z.object({
   from: optionalText,
   to: optionalText,
   rubricId: z.string().uuid().optional().or(z.literal("")),
+  reviewCycleId: z.string().uuid().optional().or(z.literal("")),
 });
 
 export type ReadinessFormInput = z.infer<typeof readinessSchema>;
