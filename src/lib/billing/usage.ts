@@ -13,25 +13,22 @@ export function aiQuotaError(check: Extract<QuotaCheck, { ok: false }>): string 
 }
 
 /**
- * Whether the user has AI-generation quota left this month. Pro (and any
- * unlimited plan) always passes. Call before running an AI feature.
+ * Reserves one AI generation for the current month, enforcing the Free plan's
+ * cap. Pro (unlimited) always passes without touching the counter. Call once at
+ * the start of an AI action: the credit is consumed on attempt, which is
+ * equivalent to "on success" here because every AI flow has a deterministic
+ * fallback and so always returns a result (nothing to refund).
+ *
+ * Reserving up front (rather than recording afterward) also avoids a second
+ * entitlements/subscription read per generation.
  */
-export async function checkAiQuota(userId: string): Promise<QuotaCheck> {
+export async function consumeAiCredit(userId: string): Promise<QuotaCheck> {
   const { aiMonthlyLimit } = await getEntitlements(userId);
   if (aiMonthlyLimit === null) return { ok: true };
+
   const used = await getUsage(userId);
   if (used >= aiMonthlyLimit) return { ok: false, limit: aiMonthlyLimit, used };
-  return { ok: true };
-}
 
-/**
- * Records one AI generation against the current month. No-op for unlimited
- * plans (nothing to enforce). Call after a successful generation so failed
- * attempts don't burn quota.
- */
-export async function recordAiUsage(userId: string): Promise<void> {
-  const { aiMonthlyLimit } = await getEntitlements(userId);
-  if (aiMonthlyLimit === null) return;
   await db
     .insert(usageCounters)
     .values({ userId, period: currentPeriod(), aiGenerations: 1 })
@@ -42,4 +39,6 @@ export async function recordAiUsage(userId: string): Promise<void> {
         updatedAt: new Date(),
       },
     });
+
+  return { ok: true };
 }

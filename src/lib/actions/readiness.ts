@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { generatedDocs } from "@/db/schema";
 import { analyzeReadiness, type ReadinessResult } from "@/lib/ai";
-import { aiQuotaError, checkAiQuota, recordAiUsage } from "@/lib/billing/usage";
+import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import {
   careerLevelLabel,
   careerTrackLabel,
@@ -47,7 +47,7 @@ export async function runReadiness(input: ReadinessFormInput) {
     };
   }
 
-  const quota = await checkAiQuota(user.id);
+  const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const wins = rows.map((w) => ({
@@ -66,7 +66,6 @@ export async function runReadiness(input: ReadinessFormInput) {
     level: data.level,
     wins,
   });
-  await recordAiUsage(user.id);
 
   const winList: ReadinessWin[] = rows.map((w) => ({
     id: w.id,

@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { wins } from "@/db/schema";
 import { coachWin, draftWinFromText } from "@/lib/ai";
-import { aiQuotaError, checkAiQuota, recordAiUsage } from "@/lib/billing/usage";
+import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import {
@@ -86,11 +86,10 @@ export async function draftWin(input: QuickCaptureInput) {
   const user = await requireUser();
   const { text } = quickCaptureSchema.parse(input);
 
-  const quota = await checkAiQuota(user.id);
+  const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const { draft, source } = await draftWinFromText(text);
-  await recordAiUsage(user.id);
 
   const values: Partial<WinInput> = {
     title: draft.title,
@@ -116,7 +115,7 @@ export async function coachWinAction(id: string) {
   });
   if (!win) return { ok: false as const, error: "Win not found." };
 
-  const quota = await checkAiQuota(user.id);
+  const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const { coaching, source } = await coachWin({
@@ -130,7 +129,6 @@ export async function coachWinAction(id: string) {
     skills: win.skills,
     peopleInvolved: win.peopleInvolved,
   });
-  await recordAiUsage(user.id);
 
   return { ok: true as const, coaching, source };
 }
