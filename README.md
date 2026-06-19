@@ -66,6 +66,10 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ANTHROPIC_API_KEY`   | no          | Enables AI brag-doc generation; falls back to templates. |
 | `ANTHROPIC_MODEL`     | no          | Overrides the default Claude model (`claude-sonnet-4-6`). |
+| `LEMONSQUEEZY_API_KEY` | no         | Turns on Free/Pro billing. Unset → no plan limits, billing UI hidden. |
+| `LEMONSQUEEZY_STORE_ID` | no        | Lemon Squeezy store id (required with the API key). |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | no  | Verifies webhook requests at `/api/billing/webhook`. |
+| `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | Pro variant ids (the upgrade/downgrade paths). |
 
 ## Scripts
 
@@ -88,9 +92,16 @@ Project docs live in [`docs/`](docs/README.md). Start with
 what to read first, and how to verify each system. Architecture and design-system
 guides are in [`docs/features/`](docs/features).
 
+## Billing
+
+Optional **Free/Pro billing via Lemon Squeezy** (monthly + annual Pro, with
+upgrade/downgrade, cancel/resume, and a customer portal). It's off until the
+`LEMONSQUEEZY_*` env vars are set — until then the app runs with no plan limits.
+See [`docs/features/BILLING.md`](docs/features/BILLING.md).
+
 ## Future work
 
 Capture integrations (Slack, Jira, GitHub, Google Calendar, Notion), team
-workspaces, billing/plans, and email/push reminder delivery are intentionally
-**not** in the MVP. The data model and AI layer are structured so they can be
-added later without a rewrite — see [`docs/strategy/ROADMAP.md`](docs/strategy/ROADMAP.md).
+workspaces, and email/push reminder delivery are intentionally **not** in the
+MVP. The data model and AI layer are structured so they can be added later
+without a rewrite — see [`docs/strategy/ROADMAP.md`](docs/strategy/ROADMAP.md).

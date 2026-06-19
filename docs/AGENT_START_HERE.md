@@ -36,8 +36,13 @@ themes/streak), **Promotion prep** (`/prep`, competency gap analysis), **Weekly
 reflection** (`/reflect`, recent wins → one-click status update), and brag-doc
 **live preview + PDF/formatted export**.
 
-**No** teams, sharing, billing, notifications/email delivery, or third-party
-capture integrations — out of MVP scope by design.
+Optional **Free/Pro billing via Lemon Squeezy** (off until the `LEMONSQUEEZY_*`
+env vars are set) — checkout, upgrade/downgrade, cancel/resume, customer portal,
+a signature-verified webhook, and plan gating. See
+[`features/BILLING.md`](features/BILLING.md).
+
+**No** teams, sharing, notifications/email delivery, or third-party capture
+integrations — out of MVP scope by design.
 
 ## Stack truth (verified from config/code)
 
@@ -54,7 +59,8 @@ capture integrations — out of MVP scope by design.
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
-| Analytics / billing | **None.** | (absence) |
+| Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook, plan gating; tables in migration `0003` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
+| Analytics | **None.** | (absence) |
 
 ## Known documentation drift / conflicts
 
@@ -84,6 +90,7 @@ As of last-verified date:
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
+| Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migration `0003`. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
 
@@ -154,6 +161,8 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
 | `ANTHROPIC_API_KEY` | no | `src/lib/ai/{index,claude}.ts` | Enables Claude generation; unset → template fallback. |
 | `ANTHROPIC_MODEL` | no | `src/lib/ai/claude.ts` | Overrides default `claude-sonnet-4-6`. |
+| `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | no | `src/lib/billing/*` | All required together to turn billing on; unset → no plan limits, billing UI hidden. |
+| `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | `src/lib/billing/plans.ts` | Pro variant ids (upgrade/downgrade paths). |
 
 ## Before ending a task — checklist
 

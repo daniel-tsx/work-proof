@@ -26,10 +26,16 @@ grounded in the user's own wins and degrading gracefully without an API key:
 See [`features/AI.md`](../features/AI.md) and
 [`features/ARCHITECTURE.md`](../features/ARCHITECTURE.md) for how these are built.
 
+## Shipped — Monetization (2026-06)
+
+**Free/Pro billing via Lemon Squeezy** (not Stripe). Optional and
+flag-by-env: monthly + annual Pro, checkout, upgrade/downgrade, cancel/resume,
+customer portal, a signature-verified webhook, and plan gating (Free monthly AI
+cap + Pro-only premium exports). With the `LEMONSQUEEZY_*` vars unset the app
+runs with no limits. See [`features/BILLING.md`](../features/BILLING.md).
+
 ## Deferred (intentionally out of scope, structured to slot in later)
 
-- **Monetization** — Free/Pro plans, usage limits, Stripe billing. The value is
-  built; pricing mechanics are a separate, dedicated effort.
 - **Capture integrations** — GitHub/Jira/Linear/Slack/Calendar/Notion auto-import
   (the manual analogue is Quick Capture). Add an `imports` table + per-source
   adapters under `lib/integrations/`.

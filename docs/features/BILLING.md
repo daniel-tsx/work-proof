@@ -1,0 +1,119 @@
+# Billing (Lemon Squeezy)
+
+Status: **current** · Last updated: **2026-06-19**
+
+How Cookd's Free/Pro billing works. Billing is **optional**: with no Lemon
+Squeezy env vars set, the app runs with no plan limits and the billing UI is
+hidden — exactly like the AI and email features degrade without their keys.
+
+## Plans & entitlements
+
+Two plans. Free is the default (no subscription row); Pro is one Lemon Squeezy
+product with two variants (monthly + annual). Entitlements live in
+[`src/lib/billing/plans.ts`](../../src/lib/billing/plans.ts):
+
+| | Free | Pro |
+| --- | --- | --- |
+| AI generations / month | `FREE_AI_MONTHLY_LIMIT` (10) | Unlimited |
+| Premium exports (PDF + formatted copy) | — | ✓ |
+| Plain Markdown copy / download | ✓ | ✓ |
+
+"AI generations" covers Quick Capture, Strengthen-a-win, Promotion prep, and
+brag-doc generation. The effective plan is derived from the subscription's
+Lemon Squeezy status (`planFromSubscription`): `active` / `on_trial` /
+`past_due` → Pro; `cancelled` keeps Pro until `ends_at`; everything else → Free.
+
+## Graceful degradation
+
+`isBillingConfigured()` is true only when **all** `LEMONSQUEEZY_*` vars are set.
+When false, `getEntitlements()` returns Pro-equivalent access (no gating), the
+`/billing` page shows a "not set up" notice, the account-menu Billing link is
+hidden, and the webhook + checkout actions refuse to run.
+
+## Environment variables
+
+| Variable | Notes |
+| --- | --- |
+| `LEMONSQUEEZY_API_KEY` | API key (Settings → API). Use a test-mode key while developing. |
+| `LEMONSQUEEZY_STORE_ID` | Store id (number). |
+| `LEMONSQUEEZY_WEBHOOK_SECRET` | Signing secret of the webhook; verifies incoming requests. |
+| `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` | Pro monthly variant id. |
+| `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | Pro annual variant id. |
+
+`NEXT_PUBLIC_APP_URL` is reused for the checkout redirect, so set it when
+billing is on.
+
+## Data model
+
+Migration `0003`, schema in
+[`src/db/schema/billing.ts`](../../src/db/schema/billing.ts):
+
+- **`subscriptions`** — 1:1 with `user`. Mirrors the Lemon Squeezy subscription
+  object (`lemon_squeezy_id`, `variant_id`, `status`, `renews_at` / `ends_at` /
+  `trial_ends_at`, card brand/last4). Plan + interval are derived from
+  `variant_id`; there is no separate plans table.
+- **`usage_counters`** — `(user_id, period)` PK, `period` is a UTC `YYYY-MM`
+  bucket. Enforces the Free monthly AI cap.
+- **`billing_events`** — append-only audit log of every verified webhook.
+
+## Webhook — `POST /api/billing/webhook`
+
+[`route.ts`](../../src/app/api/billing/webhook/route.ts) +
+[`webhook.ts`](../../src/lib/billing/webhook.ts). Node runtime. Security:
+
+1. Reject if billing isn't configured (503).
+2. Read the **raw body**, HMAC-SHA256 it with the webhook secret, and compare to
+   the `X-Signature` header with `crypto.timingSafeEqual` (401 on mismatch).
+3. Parse + validate shape (400 on bad payload).
+4. Resolve the owner from `meta.custom_data.user_id` (set at checkout), falling
+   back to the existing row's user. Upsert the subscription keyed by user — an
+   **idempotent, absolute-state** write, so retries/duplicates are safe.
+5. Record the event to `billing_events`. Processing failure → 500 so Lemon
+   Squeezy retries.
+
+Subscribe the webhook to the `subscription_*` events.
+
+## Flows — server actions
+
+[`src/lib/billing/actions.ts`](../../src/lib/billing/actions.ts). Each action is
+scoped to the signed-in user's **own** subscription (no IDOR):
+
+- **Checkout** — `createCheckoutUrl(interval)` creates a hosted checkout with
+  `custom_data.user_id` and returns its URL.
+- **Upgrade / downgrade** — `changePlan(interval)` switches the subscription's
+  variant (monthly ↔ annual). Lemon Squeezy prorates by default.
+- **Cancel / resume** — `cancelMySubscription()` (access continues until
+  `ends_at`) and `resumeMySubscription()` (un-cancels before expiry).
+- **Manage payment** — `getCustomerPortalUrl()` returns a fresh Customer Portal
+  URL.
+
+The webhook is the source of truth; actions also write the returned state
+immediately for a responsive UI.
+
+## UI
+
+- [`/billing`](../../src/app/(app)/billing/page.tsx) — plan + status, AI usage
+  meter, and either Pro pricing cards (Free) or manage controls (Pro).
+- [`billing-panel.tsx`](../../src/components/billing/billing-panel.tsx) — the
+  client panel wiring the actions.
+- Account menu links to `/billing` when billing is configured.
+
+## Gating points
+
+- AI actions call `checkAiQuota()` before running and `recordAiUsage()` on
+  success ([`usage.ts`](../../src/lib/billing/usage.ts)).
+- Brag-doc PDF + formatted-copy exports are gated by `canExport`
+  ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
+
+## Setup & testing
+
+1. In Lemon Squeezy (test mode): create a Pro product with monthly + annual
+   variants; create an API key and a webhook pointing at
+   `<NEXT_PUBLIC_APP_URL>/api/billing/webhook` subscribed to `subscription_*`.
+2. Fill the `LEMONSQUEEZY_*` vars + `NEXT_PUBLIC_APP_URL`; run `pnpm db:migrate`
+   (or `db:push`) to create the tables.
+3. Use a test-mode card to subscribe; expose the webhook locally with a tunnel.
+   Verify rows land in `subscriptions` / `billing_events` and that gating flips.
+
+No automated tests exist (see ROADMAP); verify with typecheck + lint + build +
+manual run.
