@@ -64,6 +64,18 @@ export function SiteFooter() {
         <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
           <p className="ledger-label">© {year} · Cookd</p>
           <p className="ledger-label">A private record of your impact</p>
+          {/* Studio credit. Plain external anchor (not next/link); keeps the
+              referrer so Eastbase can see the referral. ledger-label is unlayered
+              CSS, so its color would beat a hover utility — match its look with
+              utilities instead to get a reliable hover/focus state. */}
+          <a
+            href="https://eastbase.studio"
+            target="_blank"
+            rel="noopener"
+            className="rounded-xs font-mono text-[0.6875rem] leading-none tracking-[0.16em] uppercase text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            An Eastbase product
+          </a>
         </div>
       </div>
     </footer>
