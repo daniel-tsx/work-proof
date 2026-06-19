@@ -59,7 +59,7 @@ integrations — out of MVP scope by design.
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
-| Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook, plan gating; tables in migration `0003` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
+| Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
 | Analytics | **None.** | (absence) |
 
 ## Known documentation drift / conflicts
@@ -90,7 +90,7 @@ As of last-verified date:
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
-| Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migration `0003`. |
+| Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
 

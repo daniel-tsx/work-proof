@@ -50,7 +50,8 @@ Migration `0003`, schema in
 
 - **`subscriptions`** — 1:1 with `user`. Mirrors the Lemon Squeezy subscription
   object (`lemon_squeezy_id`, `variant_id`, `status`, `renews_at` / `ends_at` /
-  `trial_ends_at`, card brand/last4). Plan + interval are derived from
+  `trial_ends_at`, card brand/last4, and `lemon_squeezy_updated_at` for the
+  ordering guard — migration `0004`). Plan + interval are derived from
   `variant_id`; there is no separate plans table.
 - **`usage_counters`** — `(user_id, period)` PK, `period` is a UTC `YYYY-MM`
   bucket. Enforces the Free monthly AI cap.
@@ -67,9 +68,11 @@ Migration `0003`, schema in
 3. Parse + validate shape (400 on bad payload).
 4. Resolve the owner from `meta.custom_data.user_id` (set at checkout), falling
    back to the existing row's user. Upsert the subscription keyed by user — an
-   **idempotent, absolute-state** write, so retries/duplicates are safe.
-5. Record the event to `billing_events`. Processing failure → 500 so Lemon
-   Squeezy retries.
+   **idempotent, absolute-state** write, so retries/duplicates are safe. A
+   monotonic guard on `lemon_squeezy_updated_at` skips provably-stale events, so
+   a late/out-of-order delivery can't overwrite newer state with older state.
+5. Record the event (and resolved owner) to `billing_events`. Processing
+   failure → 500 so Lemon Squeezy retries.
 
 Subscribe the webhook to the `subscription_*` events.
 
@@ -100,8 +103,9 @@ immediately for a responsive UI.
 
 ## Gating points
 
-- AI actions call `checkAiQuota()` before running and `recordAiUsage()` on
-  success ([`usage.ts`](../../src/lib/billing/usage.ts)).
+- AI actions call `consumeAiCredit()` once up front
+  ([`usage.ts`](../../src/lib/billing/usage.ts)): it checks the Free monthly cap
+  and reserves the credit in a single read. Pro is unlimited and untracked.
 - Brag-doc PDF + formatted-copy exports are gated by `canExport`
   ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
 
