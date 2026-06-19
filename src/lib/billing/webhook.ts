@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { billingEvents, subscriptions, type NewSubscription } from "@/db/schema";
@@ -39,6 +39,7 @@ type SubscriptionAttributes = {
   renews_at?: string | null;
   ends_at?: string | null;
   trial_ends_at?: string | null;
+  updated_at?: string | null;
   first_subscription_item?: { id?: number | string } | null;
 };
 
@@ -83,13 +84,15 @@ export function verifyWebhookSignature(
 const toStr = (v: unknown): string | null => (v == null ? null : String(v));
 
 /**
- * Upserts the subscription described by a webhook payload into our DB. Keyed by
- * user (1:1), so processing the same event twice is idempotent — it always
- * writes the absolute state Lemon Squeezy reports.
+ * Upserts the subscription described by a webhook payload into our DB and
+ * returns the resolved owner's user id. Keyed by user (1:1), so processing the
+ * same event twice is idempotent. A monotonic guard on Lemon Squeezy's
+ * `updated_at` ensures a late/out-of-order event can't overwrite newer state
+ * with older state.
  */
 async function upsertSubscriptionFromPayload(
   payload: LemonWebhook,
-): Promise<void> {
+): Promise<string> {
   const lemonSqueezyId = payload.data.id;
 
   // Resolve the owner: trust checkout custom_data first; otherwise match an
@@ -127,13 +130,26 @@ async function upsertSubscriptionFromPayload(
     renewsAt: a.renews_at ?? null,
     endsAt: a.ends_at ?? null,
     trialEndsAt: a.trial_ends_at ?? null,
+    lemonSqueezyUpdatedAt: a.updated_at ?? null,
     updatedAt: new Date(),
   };
 
   await db
     .insert(subscriptions)
     .values(values)
-    .onConflictDoUpdate({ target: subscriptions.userId, set: values });
+    .onConflictDoUpdate({
+      target: subscriptions.userId,
+      set: values,
+      // Skip provably-stale events: only apply when we have no stored timestamp,
+      // the incoming one is missing, or it is newer (ISO 8601 sorts lexically).
+      setWhere: sql`
+        ${subscriptions.lemonSqueezyUpdatedAt} is null
+        or excluded.lemon_squeezy_updated_at is null
+        or excluded.lemon_squeezy_updated_at > ${subscriptions.lemonSqueezyUpdatedAt}
+      `,
+    });
+
+  return userId;
 }
 
 /**
@@ -144,12 +160,13 @@ async function upsertSubscriptionFromPayload(
 export async function processWebhook(payload: LemonWebhook): Promise<void> {
   const eventName = payload.meta.event_name;
   const lemonSqueezyId = payload.data.id;
-  const userId = payload.meta.custom_data?.user_id ?? null;
+  // Prefer the owner resolved during processing; fall back to checkout metadata.
+  let userId = payload.meta.custom_data?.user_id ?? null;
 
   let processingError: string | null = null;
   try {
     if (SUBSCRIPTION_EVENTS.has(eventName)) {
-      await upsertSubscriptionFromPayload(payload);
+      userId = await upsertSubscriptionFromPayload(payload);
     }
   } catch (error) {
     processingError = error instanceof Error ? error.message : String(error);

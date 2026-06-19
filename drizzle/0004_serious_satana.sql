@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ADD COLUMN "lemon_squeezy_updated_at" text;

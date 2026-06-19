@@ -42,6 +42,9 @@ export const subscriptions = pgTable("subscriptions", {
   renewsAt: text("renews_at"),
   endsAt: text("ends_at"),
   trialEndsAt: text("trial_ends_at"),
+  // Lemon Squeezy's own `updated_at` (ISO 8601). Used as a monotonic guard so a
+  // late/out-of-order webhook can't overwrite newer state with older state.
+  lemonSqueezyUpdatedAt: text("lemon_squeezy_updated_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
