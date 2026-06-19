@@ -5,6 +5,7 @@ import { Pencil, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { ConfirmDelete } from "@/components/app/confirm-delete";
+import { CyclePrepSummary } from "@/components/review-cycles/cycle-prep-summary";
 import { WinListItem } from "@/components/wins/win-list-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,10 @@ export default async function ReviewCycleDetailPage({
           redirectTo="/review-cycles"
         />
       </PageHeader>
+
+      <div className="mb-6">
+        <CyclePrepSummary cycle={cycle} />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
