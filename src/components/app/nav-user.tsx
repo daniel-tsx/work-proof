@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import { ChevronsUpDown, CreditCard, LogOut, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
@@ -24,6 +24,7 @@ import {
 
 type Props = {
   user: { name: string; email: string; image?: string | null };
+  billingEnabled?: boolean;
 };
 
 function initials(name: string) {
@@ -36,7 +37,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function NavUser({ user }: Props) {
+export function NavUser({ user, billingEnabled }: Props) {
   const router = useRouter();
   const { isMobile } = useSidebar();
 
@@ -92,6 +93,12 @@ export function NavUser({ user }: Props) {
               <Settings />
               Settings
             </DropdownMenuItem>
+            {billingEnabled && (
+              <DropdownMenuItem render={<Link href="/billing" />}>
+                <CreditCard />
+                Billing
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
               <LogOut />

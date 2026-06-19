@@ -10,6 +10,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { isBillingConfigured } from "@/lib/billing/config";
 import { getSession } from "@/lib/session";
 
 export default async function AppLayout({
@@ -31,7 +32,7 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
-      <AppSidebar user={user} />
+      <AppSidebar user={user} billingEnabled={isBillingConfigured()} />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/70 px-4 backdrop-blur-xl">
           <SidebarTrigger className="-ml-1" />
