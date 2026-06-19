@@ -6,6 +6,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { generatedDocs, profiles, wins } from "@/db/schema";
 import { generateBragDoc, type WinForDoc } from "@/lib/ai";
+import { aiQuotaError, checkAiQuota, recordAiUsage } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import {
@@ -32,6 +33,9 @@ export async function createGeneratedDoc(input: CreateDocInput) {
   if (rows.length === 0) {
     return { ok: false as const, error: "No matching wins were found." };
   }
+
+  const quota = await checkAiQuota(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const profile = await db.query.profiles.findFirst({
     where: eq(profiles.userId, user.id),
@@ -65,6 +69,7 @@ export async function createGeneratedDoc(input: CreateDocInput) {
     dateRange: { from: data.dateRangeStart, to: data.dateRangeEnd },
     wins: winsForDoc,
   });
+  await recordAiUsage(user.id);
 
   const [row] = await db
     .insert(generatedDocs)

@@ -6,6 +6,7 @@ import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { BragDocEditor } from "@/components/brag-docs/brag-doc-editor";
 import { Badge } from "@/components/ui/badge";
 import { deleteGeneratedDoc } from "@/lib/actions/generated-docs";
+import { getEntitlements } from "@/lib/billing/queries";
 import { docFormatLabel } from "@/lib/constants";
 import { getGeneratedDoc } from "@/lib/queries/generated-docs";
 import { requireUser } from "@/lib/session";
@@ -21,6 +22,8 @@ export default async function BragDocDetailPage({
   const { id } = await params;
   const doc = await getGeneratedDoc(id, user.id);
   if (!doc) notFound();
+
+  const { canExport } = await getEntitlements(user.id);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -40,6 +43,7 @@ export default async function BragDocDetailPage({
 
       <BragDocEditor
         doc={{ id: doc.id, title: doc.title, content: doc.content }}
+        canExport={canExport}
       />
     </div>
   );

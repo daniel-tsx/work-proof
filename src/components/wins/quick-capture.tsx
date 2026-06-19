@@ -37,7 +37,9 @@ export function QuickCapture({
     startTransition(async () => {
       const res = await draftWin({ text });
       if (!res.ok) {
-        toast.error("Couldn't draft from that. Try editing the text.");
+        toast.error(
+          res.error ?? "Couldn't draft from that. Try editing the text.",
+        );
         return;
       }
       setDraft(res.draft);

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import {
   Check,
@@ -8,6 +9,7 @@ import {
   Eye,
   FileText,
   Loader2,
+  Lock,
   Pencil,
   Printer,
   Save,
@@ -35,8 +37,10 @@ function slugify(value: string): string {
 
 export function BragDocEditor({
   doc,
+  canExport = true,
 }: {
   doc: { id: string; title: string; content: string };
+  canExport?: boolean;
 }) {
   const [title, setTitle] = useState(doc.title);
   const [content, setContent] = useState(doc.content);
@@ -119,18 +123,27 @@ export function BragDocEditor({
           )}
           Copy
         </Button>
-        <Button variant="outline" onClick={handleCopyFormatted}>
-          <FileText data-icon="inline-start" />
-          Copy formatted
-        </Button>
         <Button variant="outline" onClick={handleDownload}>
           <Download data-icon="inline-start" />
           Markdown
         </Button>
-        <Button variant="outline" onClick={handlePrint}>
-          <Printer data-icon="inline-start" />
-          Download PDF
-        </Button>
+        {canExport ? (
+          <>
+            <Button variant="outline" onClick={handleCopyFormatted}>
+              <FileText data-icon="inline-start" />
+              Copy formatted
+            </Button>
+            <Button variant="outline" onClick={handlePrint}>
+              <Printer data-icon="inline-start" />
+              Download PDF
+            </Button>
+          </>
+        ) : (
+          <Button variant="outline" render={<Link href="/billing" />}>
+            <Lock data-icon="inline-start" />
+            Unlock PDF &amp; formatted
+          </Button>
+        )}
         <Button onClick={handleSave} disabled={!dirty || saving}>
           {saving ? (
             <Loader2 className="animate-spin" data-icon="inline-start" />

@@ -7,6 +7,11 @@ import { currentPeriod, getEntitlements, getUsage } from "./queries";
 
 export type QuotaCheck = { ok: true } | { ok: false; limit: number; used: number };
 
+/** User-facing message when the Free plan's monthly AI limit is reached. */
+export function aiQuotaError(check: Extract<QuotaCheck, { ok: false }>): string {
+  return `You've used all ${check.limit} AI generations on the Free plan this month. Upgrade to Pro for unlimited — see Billing.`;
+}
+
 /**
  * Whether the user has AI-generation quota left this month. Pro (and any
  * unlimited plan) always passes. Call before running an AI feature.
