@@ -54,6 +54,10 @@ type ResultMeta = {
   track: string;
   level: string;
   defs: CompetencyDef[];
+  /** The date range actually analyzed — snapshot so saving can't use newer,
+   * un-analyzed input values. */
+  from: string;
+  to: string;
 };
 
 const COVERAGE: Record<string, { label: string; pct: number; strong: boolean }> = {
@@ -168,6 +172,8 @@ export function ReadinessTool({
         track: res.track,
         level: res.level,
         defs: res.competencies,
+        from,
+        to,
       });
     });
   }
@@ -186,8 +192,8 @@ export function ReadinessTool({
       const res = await saveReadinessReport({
         title,
         content: markdown,
-        dateRangeStart: from,
-        dateRangeEnd: to,
+        dateRangeStart: meta.from,
+        dateRangeEnd: meta.to,
         selectedWinIds,
       });
       if (!res.ok) {
