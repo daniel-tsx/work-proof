@@ -45,6 +45,10 @@ export async function createCheckoutUrl(
 
   configureLemonSqueezy();
 
+  // Only redirect back if we have a base URL; an undefined NEXT_PUBLIC_APP_URL
+  // would otherwise produce a broken "undefined/billing..." redirect.
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+
   const checkout = await createCheckout(billingEnv.storeId!, variantId, {
     checkoutOptions: { embed: false, media: false, logo: true },
     checkoutData: {
@@ -54,7 +58,9 @@ export async function createCheckoutUrl(
     },
     productOptions: {
       enabledVariants: [Number(variantId)],
-      redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL}/billing?checkout=success`,
+      ...(appUrl
+        ? { redirectUrl: `${appUrl}/billing?checkout=success` }
+        : {}),
       receiptButtonText: "Back to Cookd",
       receiptThankYouNote: "Thanks for upgrading to Cookd Pro!",
     },
