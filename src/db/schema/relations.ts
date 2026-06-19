@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 
 import { user } from "./auth";
+import { subscriptions } from "./billing";
 import { generatedDocs } from "./generated-docs";
 import { profiles } from "./profiles";
 import { projects } from "./projects";
@@ -12,10 +13,18 @@ export const userRelations = relations(user, ({ one, many }) => ({
     fields: [user.id],
     references: [profiles.userId],
   }),
+  subscription: one(subscriptions, {
+    fields: [user.id],
+    references: [subscriptions.userId],
+  }),
   projects: many(projects),
   wins: many(wins),
   reviewCycles: many(reviewCycles),
   generatedDocs: many(generatedDocs),
+}));
+
+export const subscriptionsRelations = relations(subscriptions, ({ one }) => ({
+  user: one(user, { fields: [subscriptions.userId], references: [user.id] }),
 }));
 
 export const profilesRelations = relations(profiles, ({ one }) => ({
