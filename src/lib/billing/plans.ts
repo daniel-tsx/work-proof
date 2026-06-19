@@ -9,6 +9,8 @@ export type Entitlements = {
   aiMonthlyLimit: number | null;
   /** Whether premium brag-doc exports (PDF / formatted copy) are allowed. */
   canExport: boolean;
+  /** Whether saving and analyzing against custom promotion rubrics is allowed. */
+  canUseCustomRubrics: boolean;
 };
 
 /** Free plan's monthly cap on AI generations (Quick Capture, Strengthen, etc.). */
@@ -19,8 +21,14 @@ const ENTITLEMENTS: Record<Plan, Entitlements> = {
     plan: "free",
     aiMonthlyLimit: FREE_AI_MONTHLY_LIMIT,
     canExport: false,
+    canUseCustomRubrics: false,
   },
-  pro: { plan: "pro", aiMonthlyLimit: null, canExport: true },
+  pro: {
+    plan: "pro",
+    aiMonthlyLimit: null,
+    canExport: true,
+    canUseCustomRubrics: true,
+  },
 };
 
 export function entitlementsFor(plan: Plan): Entitlements {

@@ -6,6 +6,7 @@ import { generatedDocs } from "./generated-docs";
 import { profiles } from "./profiles";
 import { projects } from "./projects";
 import { reviewCycles } from "./review-cycles";
+import { rubrics } from "./rubrics";
 import { wins } from "./wins";
 
 export const userRelations = relations(user, ({ one, many }) => ({
@@ -20,7 +21,12 @@ export const userRelations = relations(user, ({ one, many }) => ({
   projects: many(projects),
   wins: many(wins),
   reviewCycles: many(reviewCycles),
+  rubrics: many(rubrics),
   generatedDocs: many(generatedDocs),
+}));
+
+export const rubricsRelations = relations(rubrics, ({ one }) => ({
+  user: one(user, { fields: [rubrics.userId], references: [user.id] }),
 }));
 
 export const subscriptionsRelations = relations(subscriptions, ({ one }) => ({
