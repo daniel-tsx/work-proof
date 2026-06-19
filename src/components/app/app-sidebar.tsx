@@ -7,6 +7,7 @@ import {
   FileText,
   FolderKanban,
   LayoutDashboard,
+  ListChecks,
   Plus,
   Target,
   TrendingUp,
@@ -44,6 +45,7 @@ const NAV_GROUPS = [
     items: [
       { title: "Insights", href: "/insights", icon: TrendingUp },
       { title: "Promotion prep", href: "/prep", icon: Target },
+      { title: "Rubrics", href: "/rubrics", icon: ListChecks },
       { title: "Brag docs", href: "/brag-docs", icon: FileText },
     ],
   },
