@@ -32,9 +32,11 @@ plus generated **brag docs**.
 AI-assisted capabilities (Claude when keyed, deterministic fallback otherwise):
 **Quick Capture** (`/wins/quick`, text → structured win draft), **Strengthen a
 win** (AI coaching on the win detail page), **Insights** (`/insights`, trends/
-themes/streak), **Promotion prep** (`/prep`, competency gap analysis), **Weekly
-reflection** (`/reflect`, recent wins → one-click status update), and brag-doc
-**live preview + PDF/formatted export**.
+themes/streak), **Promotion prep** (`/prep`, competency gap analysis against the
+default Cookd rubric or a saved **custom rubric** managed at `/rubrics`),
+**Weekly reflection** (`/reflect`, recent wins → one-click status update), and
+brag-doc **live preview + PDF/formatted export**. Review-cycle detail doubles as
+a prep command center (readiness + review-draft CTAs).
 
 Optional **Free/Pro billing via Lemon Squeezy** (off until the `LEMONSQUEEZY_*`
 env vars are set) — checkout, upgrade/downgrade, cancel/resume, customer portal,
@@ -86,7 +88,7 @@ As of last-verified date:
 | Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
-| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002` (`pnpm db:push` or `db:migrate` to apply). |
+| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005` (`pnpm db:push` or `db:migrate` to apply). |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |

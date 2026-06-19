@@ -22,8 +22,9 @@ Route groups under `src/app`:
 - `(app)` — authenticated product. The group `layout.tsx` calls `requireUser()`
   and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
   `dashboard`, `wins` (+ `wins/new`, `wins/quick`, `wins/[id]`), `insights`,
-  `projects`, `review-cycles`, `prep` (promotion readiness), `reflect` (weekly
-  reflection), `brag-docs`, `settings`.
+  `projects`, `review-cycles`, `prep` (promotion readiness), `rubrics`
+  (+ `rubrics/new`, `rubrics/[id]/edit` — saved custom promotion rubrics),
+  `reflect` (weekly reflection), `brag-docs`, `billing`, `settings`.
 - `api/auth/[...all]` — BetterAuth handler.
 
 ## Layers
@@ -65,7 +66,10 @@ src/
 back to a deterministic path otherwise, returning a `source` tag. All paths are
 grounded **only** in the user's own data — no invented metrics. The Claude
 client/model and JSON parsing live in `lib/ai/provider.ts`; each flow has its own
-provider + fallback file. See [`AI.md`](AI.md) for the full map and rules.
+provider + fallback file. `analyzeReadiness` accepts an optional custom
+competency framework (from a saved rubric in the `rubrics` table) plus the
+rubric's pasted text, which only *interprets* the competencies and is never
+treated as evidence. See [`AI.md`](AI.md) for the full map and rules.
 
 ## Future integrations (not in MVP)
 

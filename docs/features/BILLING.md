@@ -17,6 +17,10 @@ product with two variants (monthly + annual). Entitlements live in
 | AI generations / month | `FREE_AI_MONTHLY_LIMIT` (10) | Unlimited |
 | Premium exports (PDF + formatted copy) | — | ✓ |
 | Plain Markdown copy / download | ✓ | ✓ |
+| Custom promotion rubrics (`canUseCustomRubrics`) | — | ✓ |
+
+Free users keep readiness analysis against the **default** Cookd rubric; saving
+and analyzing against **custom** rubrics is Pro-only.
 
 "AI generations" covers Quick Capture, Strengthen-a-win, Promotion prep, and
 brag-doc generation. The effective plan is derived from the subscription's
@@ -108,6 +112,15 @@ immediately for a responsive UI.
   and reserves the credit in a single read. Pro is unlimited and untracked.
 - Brag-doc PDF + formatted-copy exports are gated by `canExport`
   ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
+- Custom rubrics are gated by `canUseCustomRubrics`: the rubric create/update
+  actions ([`actions/rubrics.ts`](../../src/lib/actions/rubrics.ts)) and the
+  custom-rubric path of `runReadiness`
+  ([`actions/readiness.ts`](../../src/lib/actions/readiness.ts)) refuse for Free
+  users and return an upgrade prompt; the UI shows a `ProUpgradeCard` /
+  upgrade CTA. The default rubric path is never gated.
+
+Every gate derives from `getEntitlements()`, so when billing is unconfigured all
+of these stay open (Pro-equivalent access).
 
 ## Setup & testing
 

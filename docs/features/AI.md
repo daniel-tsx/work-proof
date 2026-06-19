@@ -42,10 +42,17 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 - **`coachWin`** — returns `{ suggestedSummary, starRewrite, missing[],
   questions[] }`. Suggestions only; the user applies them via
   `applyWinSuggestion`.
-- **`analyzeReadiness`** — maps wins onto the generic competency framework
-  (`COMPETENCIES` in `constants.ts`) for a target track + level; returns per-
-  competency coverage (`strong|some|thin|none`), evidence win ids, gaps, and
-  suggestions. The fallback maps `impactCategory → competency`.
+- **`analyzeReadiness`** — maps wins onto a competency framework for a target
+  track + level; returns per-competency coverage (`strong|some|thin|none`),
+  evidence win ids, gaps, and suggestions. The framework is the generic
+  `COMPETENCIES` (in `constants.ts`) by default, or a user's **custom rubric**
+  competencies when supplied (via `input.competencies`), plus the rubric's
+  optional pasted text (`input.rubricText`) used **only** to interpret each
+  competency — never as evidence. The default fallback maps `impactCategory →
+  competency`; for a custom rubric the fallback instead keyword-matches each win
+  against the competency label/description (still only ever referencing real win
+  ids). Custom rubrics are Pro-gated at the action layer (see
+  [`BILLING.md`](BILLING.md)).
 
 ## Adding a new flow
 

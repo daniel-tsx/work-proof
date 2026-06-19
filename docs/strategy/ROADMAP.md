@@ -34,6 +34,25 @@ customer portal, a signature-verified webhook, and plan gating (Free monthly AI
 cap + Pro-only premium exports). With the `LEMONSQUEEZY_*` vars unset the app
 runs with no limits. See [`features/BILLING.md`](../features/BILLING.md).
 
+## Shipped — Review Cycle Command Center + Custom Rubrics (2026-06)
+
+Turns review-cycle and promotion prep from static evidence lists into a paid,
+high-stakes preparation workflow:
+
+1. **Custom promotion rubrics** — owner-scoped `rubrics` table (migration
+   `0005`) with a `/rubrics` list/create/edit/delete area. Save a company's
+   competency framework for a target level (name, track, target level, optional
+   pasted rubric text, editable competency rows). **Pro-only** when billing is
+   configured (`canUseCustomRubrics`); open when it isn't.
+2. **Readiness against a chosen rubric** — `/prep` lets you analyze against the
+   default Cookd rubric or any saved rubric; the AI flow accepts custom
+   competencies + rubric text (grounding only), with a keyword-match fallback,
+   and saved reports record which rubric was used.
+3. **Review-cycle command center** — the cycle detail page adds a Preparation
+   summary (days to review, win count, evidence-strength mix, what needs
+   strengthening) and CTAs to analyze the cycle (scoped `/prep` deep link) or
+   generate a review draft from its wins.
+
 ## Deferred (intentionally out of scope, structured to slot in later)
 
 - **Capture integrations** — GitHub/Jira/Linear/Slack/Calendar/Notion auto-import
@@ -45,9 +64,11 @@ runs with no limits. See [`features/BILLING.md`](../features/BILLING.md).
 - **Automated tests** — no runner exists yet; verification is typecheck + lint +
   build + manual.
 
-## Near-term candidates (next, if monetization isn't started)
+## Near-term candidates (next)
 
 - Resume-bullet polishing as a dedicated per-win flow.
-- Richer readiness: per-level rubric text, saved targets on review cycles.
+- AI-assisted rubric parsing: turn pasted rubric text into competency rows
+  (following the existing provider/fallback pattern; never inventing policy).
+- Pin a default rubric per review cycle so "Analyze this cycle" pre-selects it.
 - DOCX export alongside PDF/Markdown.
 - Evidence-link previews / attachments.
