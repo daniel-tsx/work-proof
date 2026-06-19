@@ -125,8 +125,8 @@ export function BillingPanel(view: BillingView) {
               </CardTitle>
               <CardDescription>
                 {isPro
-                  ? "Unlimited AI and premium exports."
-                  : "AI features are capped each month and exports are Pro-only."}
+                  ? "Unlimited AI, custom company rubrics, and premium exports."
+                  : "AI is capped each month; custom rubrics and premium exports are Pro-only."}
               </CardDescription>
             </div>
             {view.statusLabel && (
