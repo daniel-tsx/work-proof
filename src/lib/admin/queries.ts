@@ -1,9 +1,21 @@
-import { count, gt, gte, sql } from "drizzle-orm";
+import {
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  or,
+  sql,
+} from "drizzle-orm";
 import { format, startOfDay, subDays } from "date-fns";
 
 import { db } from "@/db";
 import {
+  account,
   generatedDocs,
+  profiles,
   projects,
   reviewCycles,
   session,
@@ -12,7 +24,11 @@ import {
   wins,
 } from "@/db/schema";
 import { isBillingConfigured } from "@/lib/billing/config";
-import { intervalForVariant, planFromSubscription } from "@/lib/billing/plans";
+import {
+  intervalForVariant,
+  planFromSubscription,
+  type Plan,
+} from "@/lib/billing/plans";
 
 export type AdminOverview = Awaited<ReturnType<typeof getAdminOverview>>;
 export type TimePoint = { date: string; value: number };
@@ -140,5 +156,171 @@ export async function getAdminOverview() {
     },
     signupSeries: bucketByDay(userSeriesRows, seriesDays),
     winSeries: bucketByDay(winSeriesRows, seriesDays),
+  };
+}
+
+export const USERS_PAGE_SIZE = 25;
+
+export type AdminUserRow = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image: string | null;
+  createdAt: Date;
+  winCount: number;
+  plan: Plan;
+  subscriptionStatus: string | null;
+};
+
+export type AdminUserList = Awaited<ReturnType<typeof listUsers>>;
+
+/**
+ * A searchable, paginated slice of all accounts with their win count and
+ * derived plan. Admin-only (cross-account). Search matches name or email.
+ */
+export async function listUsers(opts: { search?: string; page?: number }) {
+  const search = opts.search?.trim();
+  const page = Math.max(1, opts.page ?? 1);
+  const where = search
+    ? or(ilike(user.name, `%${search}%`), ilike(user.email, `%${search}%`))
+    : undefined;
+
+  const [[{ total }], rows] = await Promise.all([
+    db.select({ total: count() }).from(user).where(where),
+    db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        image: user.image,
+        createdAt: user.createdAt,
+      })
+      .from(user)
+      .where(where)
+      .orderBy(desc(user.createdAt))
+      .limit(USERS_PAGE_SIZE)
+      .offset((page - 1) * USERS_PAGE_SIZE),
+  ]);
+
+  const ids = rows.map((r) => r.id);
+  const [winCounts, subs] = await Promise.all([
+    ids.length
+      ? db
+          .select({ userId: wins.userId, c: count() })
+          .from(wins)
+          .where(inArray(wins.userId, ids))
+          .groupBy(wins.userId)
+      : Promise.resolve([] as { userId: string; c: number }[]),
+    ids.length && isBillingConfigured()
+      ? db.select().from(subscriptions).where(inArray(subscriptions.userId, ids))
+      : Promise.resolve([] as (typeof subscriptions.$inferSelect)[]),
+  ]);
+
+  const winByUser = new Map(winCounts.map((w) => [w.userId, w.c]));
+  const subByUser = new Map(subs.map((s) => [s.userId, s]));
+
+  const items: AdminUserRow[] = rows.map((r) => {
+    const sub = subByUser.get(r.id);
+    return {
+      ...r,
+      winCount: winByUser.get(r.id) ?? 0,
+      plan: planFromSubscription(sub),
+      subscriptionStatus: sub?.status ?? null,
+    };
+  });
+
+  return {
+    items,
+    total,
+    page,
+    pageSize: USERS_PAGE_SIZE,
+    pageCount: Math.max(1, Math.ceil(total / USERS_PAGE_SIZE)),
+  };
+}
+
+export type AdminUserDetail = NonNullable<
+  Awaited<ReturnType<typeof getUserDetail>>
+>;
+
+/** Full picture of one account for the admin user-detail page. */
+export async function getUserDetail(userId: string) {
+  const [row] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+  if (!row) return null;
+
+  const [
+    [profile],
+    [sub],
+    [winAgg],
+    [projectAgg],
+    [cycleAgg],
+    [docAgg],
+    recentWins,
+    sessions,
+    accounts,
+  ] = await Promise.all([
+    db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1),
+    isBillingConfigured()
+      ? db
+          .select()
+          .from(subscriptions)
+          .where(eq(subscriptions.userId, userId))
+          .limit(1)
+      : Promise.resolve([] as (typeof subscriptions.$inferSelect)[]),
+    db.select({ c: count() }).from(wins).where(eq(wins.userId, userId)),
+    db.select({ c: count() }).from(projects).where(eq(projects.userId, userId)),
+    db
+      .select({ c: count() })
+      .from(reviewCycles)
+      .where(eq(reviewCycles.userId, userId)),
+    db
+      .select({ c: count() })
+      .from(generatedDocs)
+      .where(eq(generatedDocs.userId, userId)),
+    db
+      .select({
+        id: wins.id,
+        title: wins.title,
+        winDate: wins.winDate,
+        impactCategory: wins.impactCategory,
+      })
+      .from(wins)
+      .where(eq(wins.userId, userId))
+      .orderBy(desc(wins.winDate), desc(wins.createdAt))
+      .limit(5),
+    db
+      .select({
+        id: session.id,
+        createdAt: session.createdAt,
+        expiresAt: session.expiresAt,
+        ipAddress: session.ipAddress,
+        userAgent: session.userAgent,
+      })
+      .from(session)
+      .where(eq(session.userId, userId))
+      .orderBy(desc(session.createdAt))
+      .limit(20),
+    db
+      .select({ providerId: account.providerId, createdAt: account.createdAt })
+      .from(account)
+      .where(eq(account.userId, userId)),
+  ]);
+
+  const now = new Date();
+  return {
+    user: row,
+    profile: profile ?? null,
+    subscription: sub ?? null,
+    plan: planFromSubscription(sub),
+    counts: {
+      wins: winAgg.c,
+      projects: projectAgg.c,
+      reviewCycles: cycleAgg.c,
+      generatedDocs: docAgg.c,
+    },
+    recentWins,
+    sessions: sessions.map((s) => ({ ...s, active: s.expiresAt > now })),
+    accounts,
   };
 }
