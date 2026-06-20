@@ -57,9 +57,10 @@ const ACTIVE_INDICATOR = "data-active:shadow-[inset_2px_0_0_0_var(--brass)]";
 type Props = {
   user: { name: string; email: string; image?: string | null };
   billingEnabled?: boolean;
+  isAdmin?: boolean;
 };
 
-export function AppSidebar({ user, billingEnabled }: Props) {
+export function AppSidebar({ user, billingEnabled, isAdmin }: Props) {
   const pathname = usePathname();
 
   return (
@@ -108,7 +109,7 @@ export function AppSidebar({ user, billingEnabled }: Props) {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={user} billingEnabled={billingEnabled} />
+        <NavUser user={user} billingEnabled={billingEnabled} isAdmin={isAdmin} />
       </SidebarFooter>
     </Sidebar>
   );

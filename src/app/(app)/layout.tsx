@@ -11,6 +11,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { isAdminEmail } from "@/lib/admin/config";
 import { isBillingConfigured } from "@/lib/billing/config";
 import { getSession } from "@/lib/session";
 
@@ -34,7 +35,11 @@ export default async function AppLayout({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <IdentifyUser id={session.user.id} email={session.user.email} />
-      <AppSidebar user={user} billingEnabled={isBillingConfigured()} />
+      <AppSidebar
+        user={user}
+        billingEnabled={isBillingConfigured()}
+        isAdmin={isAdminEmail(session.user.email)}
+      />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/70 px-4 backdrop-blur-xl">
           <SidebarTrigger className="-ml-1" />

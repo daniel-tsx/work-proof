@@ -43,6 +43,11 @@ env vars are set) — checkout, upgrade/downgrade, cancel/resume, customer porta
 a signature-verified webhook, and plan gating. See
 [`features/BILLING.md`](features/BILLING.md).
 
+An internal **admin dashboard** at `/admin`, gated to a single `ADMIN_EMAIL`
+(no DB role), provides cross-account analytics, user + subscriber management,
+and ops tools (billing-events log, system/config health). See
+[`features/ADMIN.md`](features/ADMIN.md).
+
 **No** teams, sharing, notifications/email delivery, or third-party capture
 integrations — out of MVP scope by design.
 
@@ -93,6 +98,7 @@ As of last-verified date:
 | AI generation | `src/lib/ai/{index,provider,claude,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Provider isolated in `provider.ts`/`claude.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. |
+| Admin | `src/lib/admin/*`, `src/app/(admin)/admin/**` | [`features/ADMIN.md`](features/ADMIN.md) | Gated by `requireAdmin()` (env `ADMIN_EMAIL`, no DB role; non-admins 404). Queries are **cross-account, not owner-scoped** — admin-only by design. Safe actions only (no deletes). |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
 
@@ -161,6 +167,7 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
+| `ADMIN_EMAIL` | no | `src/lib/admin/config.ts` | Single email that unlocks the `/admin` dashboard. Unset → `/admin` 404s for everyone. |
 | `ANTHROPIC_API_KEY` | no | `src/lib/ai/{index,claude}.ts` | Enables Claude generation; unset → template fallback. |
 | `ANTHROPIC_MODEL` | no | `src/lib/ai/claude.ts` | Overrides default `claude-sonnet-4-6`. |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | no | `src/lib/billing/*` | All required together to turn billing on; unset → no plan limits, billing UI hidden. |
