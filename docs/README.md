@@ -13,7 +13,7 @@ verify each system against the code.
 | `./` (root) | Onboarding + this index | `AGENT_START_HERE.md`, `README.md` |
 | `architecture/` | Standalone HTML architecture reference (open in a browser) | `index.html` + 15 topic pages + `assets/style.css` |
 | `features/` | Current feature / system guides — the canonical "how it works now" | `ADMIN.md`, `ARCHITECTURE.md`, `AI.md`, `BILLING.md`, `DESIGN_SYSTEM.md`, `OBSERVABILITY.md` |
-| `operations/` | Runbooks: setup, testing, observability, deploy, security ops | *(empty)* |
+| `operations/` | Runbooks: setup, testing, observability, deploy, security ops | `DEPLOY.md` |
 | `strategy/` | Roadmap / product / growth planning that still guides decisions | `ROADMAP.md` |
 | `archive/implementation/` | Completed implementation plans | *(empty)* |
 | `archive/reviews/` | Old audits, code/security reviews | *(empty)* |
@@ -39,6 +39,8 @@ next agent. Remove it when you add the first real doc.
   Vercel logging strategy, event taxonomy, and privacy posture.
 - [`features/ADMIN.md`](features/ADMIN.md) — the `/admin` dashboard: access
   gating, routes, cross-account queries, and safe management actions.
+- [`operations/DEPLOY.md`](operations/DEPLOY.md) — production deployment runbook
+  (Vercel + Neon): runtime constraints, env vars, migrations, gotchas.
 - [`strategy/ROADMAP.md`](strategy/ROADMAP.md) — what shipped and what's deferred.
 
 ## Archived docs

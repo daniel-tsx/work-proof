@@ -64,7 +64,7 @@ integrations — out of MVP scope by design.
 | Auth | **BetterAuth** 1.6.19, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
 | AI | `@anthropic-ai/sdk` 0.105 → **Claude** (`claude-sonnet-4-6` default, override `ANTHROPIC_MODEL`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
-| Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
+| Hosting / deploy | No `vercel.json` / CI in-repo, but the target is **Vercel + Neon** and there's now a runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `operations/DEPLOY.md` |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
 | Rate limiting / cache | **Upstash** (optional, env-flagged, **fails open**): `src/proxy.ts` IP-limits sensitive auth POSTs; AI actions + billing actions + the billing webhook are limited; `getAdminOverview` is cached 60s. All no-op without `UPSTASH_*`. | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts`, [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) |
 | Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
@@ -109,7 +109,7 @@ As of last-verified date:
 - **Current feature/system docs** → `docs/features/` (`ARCHITECTURE.md`,
   `DESIGN_SYSTEM.md`). The canonical "how it works now" docs.
 - **Operational docs** → `docs/operations/` (runbooks, setup, testing,
-  observability, deploy, security ops). *Empty today.*
+  observability, deploy, security ops). Has [`DEPLOY.md`](operations/DEPLOY.md).
 - **Strategy docs** → `docs/strategy/` (roadmap, product/growth planning that
   still guides decisions). *Empty today.*
 - **Archived / historical** → `docs/archive/{implementation,reviews,ui}/`
