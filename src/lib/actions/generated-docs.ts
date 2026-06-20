@@ -10,6 +10,7 @@ import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import {
   createDocSchema,
@@ -35,6 +36,9 @@ export async function createGeneratedDoc(input: CreateDocInput) {
   if (rows.length === 0) {
     return { ok: false as const, error: "No matching wins were found." };
   }
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
 
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };

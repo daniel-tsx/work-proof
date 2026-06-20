@@ -30,6 +30,7 @@ import {
   planFromSubscription,
   type Plan,
 } from "@/lib/billing/plans";
+import { cached } from "@/lib/cache";
 
 export type AdminOverview = Awaited<ReturnType<typeof getAdminOverview>>;
 export type TimePoint = { date: string; value: number };
@@ -52,11 +53,24 @@ function bucketByDay(rows: { createdAt: Date }[], days: string[]): TimePoint[] {
   return days.map((date) => ({ date, value: counts.get(date) ?? 0 }));
 }
 
+/** How long the platform overview may be served stale from Upstash (seconds). */
+const OVERVIEW_CACHE_TTL = 60;
+
 /**
  * Platform-wide metrics for the admin overview. Not owner-scoped — these are
  * cross-account aggregates that only `requireAdmin()` callers should reach.
+ *
+ * This fans out into ~9 aggregates (two of them full-table scans), so it's
+ * cached for a short TTL in Upstash when configured. The data is platform-wide
+ * (not user-specific) and an ops dashboard tolerates a few seconds of staleness;
+ * the key is global, never per-user. Fails through to a live query when Upstash
+ * isn't set up.
  */
 export async function getAdminOverview() {
+  return cached("admin:overview", OVERVIEW_CACHE_TTL, computeAdminOverview);
+}
+
+async function computeAdminOverview() {
   const now = new Date();
   const since7 = subDays(now, 7);
   const since30 = subDays(now, 30);

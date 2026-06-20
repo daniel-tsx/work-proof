@@ -10,6 +10,7 @@ import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import {
   applySuggestionSchema,
@@ -90,6 +91,9 @@ export async function draftWin(input: QuickCaptureInput) {
   const user = await requireUser();
   const { text } = quickCaptureSchema.parse(input);
 
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
@@ -120,6 +124,9 @@ export async function coachWinAction(id: string) {
     where: and(eq(wins.id, id), eq(wins.userId, user.id)),
   });
   if (!win) return { ok: false as const, error: "Win not found." };
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
 
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };

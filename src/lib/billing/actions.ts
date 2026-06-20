@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { subscriptions } from "@/db/schema";
+import { rateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 
 import { billingEnv, configureLemonSqueezy, isBillingConfigured } from "./config";
@@ -21,6 +22,10 @@ type ActionResult<T = unknown> =
   | { ok: false; error: string };
 
 const NOT_AVAILABLE = { ok: false as const, error: "Billing is not available." };
+const TOO_MANY = {
+  ok: false as const,
+  error: "Too many billing requests. Please wait a moment and try again.",
+};
 
 /** Loads the signed-in user's subscription row, or null. */
 async function ownSubscription(userId: string) {
@@ -39,6 +44,9 @@ export async function createCheckoutUrl(
 ): Promise<ActionResult<{ url: string }>> {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
+
+  const limited = await rateLimit("billing", user.id);
+  if (!limited.success) return TOO_MANY;
 
   const variantId = variantIdForInterval(interval);
   if (!variantId) return { ok: false, error: "That plan isn't available." };
@@ -84,6 +92,9 @@ export async function changePlan(
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
 
+  const limited = await rateLimit("billing", user.id);
+  if (!limited.success) return TOO_MANY;
+
   const variantId = variantIdForInterval(interval);
   if (!variantId) return { ok: false, error: "That plan isn't available." };
 
@@ -121,6 +132,9 @@ export async function cancelMySubscription(): Promise<ActionResult> {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
 
+  const limited = await rateLimit("billing", user.id);
+  if (!limited.success) return TOO_MANY;
+
   const sub = await ownSubscription(user.id);
   if (!sub) return { ok: false, error: "No subscription to cancel." };
 
@@ -147,6 +161,9 @@ export async function cancelMySubscription(): Promise<ActionResult> {
 export async function resumeMySubscription(): Promise<ActionResult> {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
+
+  const limited = await rateLimit("billing", user.id);
+  if (!limited.success) return TOO_MANY;
 
   const sub = await ownSubscription(user.id);
   if (!sub) return { ok: false, error: "No subscription to resume." };
@@ -182,6 +199,9 @@ export async function getCustomerPortalUrl(): Promise<
 > {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
+
+  const limited = await rateLimit("billing", user.id);
+  if (!limited.success) return TOO_MANY;
 
   const sub = await ownSubscription(user.id);
   if (!sub) return { ok: false, error: "No subscription found." };

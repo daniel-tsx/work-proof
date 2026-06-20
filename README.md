@@ -75,6 +75,7 @@ Open http://localhost:3000.
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | Source-map upload at build (CI). Only used when the auth token is set. |
 | `NEXT_PUBLIC_POSTHOG_KEY`  | no          | Turns on PostHog product analytics (client + server). Unset → no events. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | no          | PostHog ingest host; default US (`https://us.i.posthog.com`). |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | Turns on rate limiting (auth, AI bursts, billing, webhook) + admin-overview caching. Unset → limiters fail open, cache passes through. Recommended in production. |
 
 ## Scripts
 
