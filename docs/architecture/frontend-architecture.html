@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frontend Architecture · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Frontend Architecture</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Client</div>
+        <h1>Frontend Architecture</h1>
+        <p class="summary">
+          Routing, layouts, component organization, forms, data fetching, and the
+          "Editorial Archive" design system — Tailwind v4 + shadcn/ui on
+          <code>@base-ui/react</code>, with GSAP motion and an optional 3D hero.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">See also: <b><a href="../features/DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a></b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#routing">Routing &amp; layouts</a></li>
+          <li><a href="#components">Component organization</a></li>
+          <li><a href="#rsc">Server vs client components</a></li>
+          <li><a href="#state">State management</a></li>
+          <li><a href="#forms">Form handling</a></li>
+          <li><a href="#fetching">Data fetching</a></li>
+          <li><a href="#styling">Styling &amp; design system</a></li>
+          <li><a href="#motion">Motion &amp; 3D</a></li>
+          <li><a href="#patterns">Key UI patterns</a></li>
+          <li><a href="#a11y">Accessibility</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="routing">Routing &amp; layouts</h2>
+      <p>App Router with three route-group layouts plus the root layout:</p>
+      <ul>
+        <li><a href="../../src/app/layout.tsx" class="path">app/layout.tsx</a> — loads fonts (Geist, Geist Mono, Fraunces via <code>next/font</code>), wraps in <code>&lt;Providers&gt;</code> (theme + tooltips), mounts the <code>&lt;Toaster&gt;</code>, sets metadata.</li>
+        <li><span class="path">(marketing)/layout.tsx</span> — <code>SiteHeader</code> + <code>SiteFooter</code> around static content.</li>
+        <li><span class="path">(auth)/layout.tsx</span> — the evergreen auth panel shell.</li>
+        <li><span class="path">(app)/layout.tsx</span> — <code>requireUser()</code> gate, <code>SidebarProvider</code> + <code>AppSidebar</code> + sticky header + email-verify banner. Restores collapse state from the <code>sidebar_state</code> cookie.</li>
+      </ul>
+
+      <h2 id="components">Component organization</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">components/ui/</span></td><td>shadcn primitives (button, card, dialog, select, sidebar, tabs, sonner, …) — base-nova style, built on base-ui.</td></tr>
+            <tr><td><span class="path">components/app/</span></td><td>Shell + shared helpers: <code>app-sidebar</code>, <code>nav-user</code>, <code>page-header</code>, <code>theme-toggle</code>, <code>form-select</code>, <code>confirm-delete</code>.</td></tr>
+            <tr><td><span class="path">components/&lt;feature&gt;/</span></td><td>Feature UIs: <code>wins/</code>, <code>projects/</code>, <code>review-cycles/</code>, <code>insights/</code>, <code>prep/</code>, <code>reflect/</code>, <code>rubrics/</code>, <code>brag-docs/</code>, <code>billing/</code>, <code>settings/</code>, <code>auth/</code>.</td></tr>
+            <tr><td><span class="path">components/marketing/</span></td><td>Landing set-pieces: <code>hero-seal</code> (+ <code>-3d</code>, <code>-stage</code>), <code>product-preview</code>, <code>site-header/footer</code>.</td></tr>
+            <tr><td><span class="path">components/motion/</span></td><td>GSAP primitives: <code>&lt;Reveal&gt;</code>, <code>&lt;Counter&gt;</code>.</td></tr>
+            <tr><td><span class="path">components/brand.tsx</span></td><td>The engraved <code>Seal</code> / <code>Logo</code> brand mark.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="rsc">Server vs client components</h2>
+      <ul>
+        <li><strong>Default = Server Component.</strong> Pages are async server components that read data and render.</li>
+        <li><strong><code>"use client"</code></strong> only where there's interactivity: forms, tabs, dialogs, the AI panels, the editor, charts, motion, theme toggle.</li>
+        <li>Client components never query the DB — they call Server Actions and receive typed results.</li>
+        <li>Compose pattern: a server page fetches data and passes it as props into a client island (e.g. <code>BillingPanel</code>, <code>ReadinessTool</code>, <code>BragDocEditor</code>).</li>
+      </ul>
+
+      <h2 id="state">State management</h2>
+      <p>
+        No global client state library (no Redux/Zustand/Jotai). State is:
+      </p>
+      <ul>
+        <li><strong>Server state</strong> — the database, surfaced through Server Components; no client cache.</li>
+        <li><strong>Form state</strong> — React Hook Form, local to each form.</li>
+        <li><strong>Transient UI state</strong> — <code>useState</code>/<code>useTransition</code> within a component (loading flags, tabs, dialog open).</li>
+        <li><strong>Theme</strong> — <code>next-themes</code> (<code>attribute="class"</code>, system default).</li>
+        <li><strong>Auth session (client)</strong> — <code>authClient.useSession()</code> where a client component needs it; servers use <code>getSession()</code>.</li>
+      </ul>
+
+      <h2 id="forms">Form handling</h2>
+      <p>
+        React Hook Form + <code>@hookform/resolvers/zod</code> with the same Zod
+        schema used by the action. The <code>auth-form</code> shares one form for
+        login/signup and swaps the resolver by mode. Form values are
+        <strong>form-shaped</strong> (selects use a <code>"none"</code> sentinel,
+        strength is a string, list fields are comma/newline text) and normalized
+        server-side in the action's <code>toValues()</code>.
+      </p>
+      <pre><code>const form = useForm&lt;WinInput&gt;({ resolver: zodResolver(winSchema), … });
+const onSubmit = (values) =&gt; startTransition(async () =&gt; {
+  const res = await createWin(values);
+  if (!res.ok) return toast.error(res.error);
+  toast.success("Saved"); router.push(`/wins/${res.id}`);
+});</code></pre>
+
+      <h2 id="fetching">Data fetching</h2>
+      <ul>
+        <li><strong>Reads:</strong> Server Components call <span class="path">src/lib/queries/*</span> directly. No <code>fetch</code> to an own API, no SWR/React Query.</li>
+        <li><strong>Writes &amp; AI calls:</strong> Server Actions invoked from client components.</li>
+        <li><strong>External browser fetches:</strong> only Google sign-in (BetterAuth client) and Lemon Squeezy checkout redirects leave the app — both via redirects, not in-page fetches.</li>
+      </ul>
+
+      <h2 id="styling">Styling &amp; design system</h2>
+      <p>
+        <strong>Tailwind CSS v4</strong>, configured entirely in
+        <a href="../../src/app/globals.css" class="path">src/app/globals.css</a>
+        via <code>@theme inline</code> — there is <em>no</em> <code>tailwind.config</code>
+        file. shadcn/ui uses style <code>base-nova</code>
+        (<a href="../../components.json" class="path">components.json</a>) on
+        <code>@base-ui/react</code>, so primitives use the <strong><code>render</code>
+        prop</strong>, not Radix <code>asChild</code>.
+      </p>
+      <h4>The "Editorial Archive" signature</h4>
+      <ul>
+        <li><strong>Type:</strong> Fraunces serif for display/headings, Geist for body, Geist Mono for "ledger" labels.</li>
+        <li><strong>Color:</strong> warm-paper background, deep evergreen primary, brass-gold accent (<code>--brass</code>) used sparingly for achievement moments. <strong>No gradient backgrounds.</strong></li>
+        <li><strong>Tokens:</strong> CSS variables for <code>:root</code> (light) and <code>.dark</code>; reference tokens (<code>bg-primary</code>, <code>text-muted-foreground</code>, <code>text-brass</code>), never ad-hoc hex.</li>
+        <li><strong>Signature utilities:</strong> <code>.ledger-label</code>, <code>.wp-grain</code>, <code>.text-letterpress</code>, <code>.shadow-archive</code>, <code>.rule-brass</code>.</li>
+        <li>Merge classes with <code>cn()</code> from <span class="path">@/lib/utils</span>; add new primitives with the shadcn CLI so they match <code>base-nova</code>.</li>
+      </ul>
+      <div class="callout note">
+        <div class="ctitle">Editing UI?</div>
+        <p>
+          Read <a href="../features/DESIGN_SYSTEM.md">docs/features/DESIGN_SYSTEM.md</a>
+          first — it's the source of truth for tokens, base-ui conventions, and
+          the brand seal. Code (<code>globals.css</code>, <code>components.json</code>)
+          wins over any summary.
+        </p>
+      </div>
+
+      <h2 id="motion">Motion &amp; 3D</h2>
+      <ul>
+        <li><strong>GSAP</strong> (<code>gsap</code> + <code>@gsap/react</code>) drives landing motion via reusable <code>&lt;Reveal&gt;</code> (scroll rise+fade) and <code>&lt;Counter&gt;</code> (ticking numbers). All <code>prefers-reduced-motion</code>-aware.</li>
+        <li><strong>Optional 3D hero seal:</strong> <code>HeroSealStage</code> renders the SVG seal and swaps in <code>HeroSeal3D</code> (React-Three-Fiber + drei, loads <span class="path">public/models/seal.glb</span>) when <code>HERO_3D_ENABLED</code> is true. A <code>SealErrorBoundary</code> guards WebGL failure.</li>
+      </ul>
+
+      <h2 id="patterns">Key UI patterns</h2>
+      <ul>
+        <li><strong>Page header</strong> — shared <code>&lt;PageHeader&gt;</code> for title + actions across app pages.</li>
+        <li><strong>Confirm-delete</strong> — shared <code>&lt;ConfirmDelete&gt;</code> dialog wrapping destructive actions.</li>
+        <li><strong>Form select</strong> — <code>&lt;FormSelect&gt;</code> wrapper standardizing the <code>"none"</code> sentinel for optional relations.</li>
+        <li><strong>AI panels</strong> — Quick Capture, Strengthen panel, Readiness tool, Reflection tool: client islands that call an AI action, show a <code>source</code> badge (AI vs. heuristic), and let the user apply results.</li>
+        <li><strong>Brag-doc editor</strong> — tabbed edit/preview with Markdown render, print-to-PDF and formatted copy gated by <code>canExport</code>.</li>
+        <li><strong>Empty states</strong> — <code>&lt;Empty&gt;</code> primitive for zero-data screens.</li>
+      </ul>
+
+      <h2 id="a11y">Accessibility</h2>
+      <ul>
+        <li>base-ui primitives bring focus management, roles, and keyboard handling for dialogs, menus, tabs, tooltips.</li>
+        <li>Forms use <code>&lt;Field&gt;</code>/<code>&lt;FieldLabel&gt;</code>/<code>&lt;FieldError&gt;</code> with <code>aria-invalid</code> wiring and <code>autoComplete</code> hints.</li>
+        <li>Decorative layers (grain, seal) are <code>aria-hidden</code>; motion respects reduced-motion.</li>
+        <li>Dark mode is first-class via <code>next-themes</code> + the <code>.dark</code> token set.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="ctitle">Not formally audited</div>
+        <p>
+          There is no automated accessibility testing or formal WCAG audit. Treat
+          a11y as "good defaults from primitives," not a guarantee.
+        </p>
+      </div>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Hydration mismatch → a client-only value rendered on the server; check theme/date code. Root <code>&lt;html&gt;</code> uses <code>suppressHydrationWarning</code> for theming.</li>
+        <li>A primitive ignores <code>asChild</code> → this is base-ui; use the <code>render</code> prop instead.</li>
+        <li>Color looks off in dark mode → a hard-coded color slipped in; use a token.</li>
+        <li>Sidebar collapse not persisting → the <code>sidebar_state</code> cookie isn't being read in <code>(app)/layout.tsx</code>.</li>
+        <li>Export buttons disabled → <code>canExport</code> is false (Free plan with billing on). Expected.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Frontend Architecture · Cookd architecture</span>
+      <span><a href="backend-architecture.html">← Backend</a> · <a href="database.html">Database →</a></span>
+    </footer>
+  </body>
+</html>

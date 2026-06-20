@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Flow · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Data Flow</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Lifecycle</div>
+        <h1>Data Flow</h1>
+        <p class="summary">
+          How data moves from a user action through validation, the database, and
+          back to the UI — the read path (Server Components) and the write path
+          (Server Actions), plus where caching/revalidation happens.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#shape">Two paths</a></li>
+          <li><a href="#read">Read path</a></li>
+          <li><a href="#write">Write path</a></li>
+          <li><a href="#validation">Validation</a></li>
+          <li><a href="#errors">Error handling</a></li>
+          <li><a href="#cache">Caching &amp; revalidation</a></li>
+          <li><a href="#ai">AI-assisted flows</a></li>
+          <li><a href="#example">Worked example: create a win</a></li>
+          <li><a href="#files">Important files</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="shape">Two paths</h2>
+      <p>
+        Almost everything is one of two shapes. <strong>Reads</strong> run inside
+        async Server Components calling owner-scoped query helpers.
+        <strong>Writes</strong> run through Server Actions called from client form
+        components. There is no client-side data-fetching layer for the app's own
+        data, and no REST/GraphQL API for it either.
+      </p>
+
+      <h2 id="read">Read path</h2>
+      <pre class="diagram"><code>Request to /wins
+   ▶ (app)/layout.tsx              <span class="accent">requireUser()</span> → redirect /login if no session
+   ▶ (app)/wins/page.tsx           async Server Component
+       ▶ listWins(user.id, filters)        src/lib/queries/wins.ts
+           ▶ db.query.wins.findMany({ where: eq(userId) … })   Drizzle
+               ▶ PostgreSQL
+   ◀ rows returned, rendered to HTML on the server
+   ◀ streamed to the browser (no client fetch)</code></pre>
+      <p>
+        Query helpers always take an explicit <code>userId</code> and filter on
+        it. The session is read once per request and memoized with React
+        <code>cache()</code> in <a href="../../src/lib/session.ts" class="path">src/lib/session.ts</a>,
+        so multiple <code>getSession()</code> calls in one render don't re-hit the
+        auth layer.
+      </p>
+
+      <h2 id="write">Write path</h2>
+      <pre class="diagram"><code>User submits form (client component, "use client")
+   ▶ React Hook Form + zodResolver         client-side validation
+   ▶ await createWin(values)               Server Action (src/lib/actions/wins.ts)
+       ▶ requireUser()                     re-checks auth on the server
+       ▶ winSchema.parse(input)            server-side Zod validation (authoritative)
+       ▶ [consumeAiCredit()]               only on AI actions — Free-plan quota
+       ▶ db.insert(wins).values({ userId, … })   owner-stamped write
+       ▶ revalidatePath("/wins"), revalidatePath("/dashboard")
+   ◀ { ok: true, id }  (or { ok: false, error })
+   ▶ client shows toast (sonner), router.push / refresh</code></pre>
+      <div class="callout note">
+        <div class="ctitle">Actions return a result object, they don't throw for expected failures</div>
+        <p>
+          Mutations return a discriminated union like
+          <code>{ ok: true, id } | { ok: false, error }</code>. Zod
+          <code>.parse()</code> still throws on malformed input (a programming/
+          tampering error), but business outcomes ("not found", "quota reached",
+          "upgrade required") come back as <code>ok: false</code> so the client can
+          render them.
+        </p>
+      </div>
+
+      <h2 id="validation">Validation</h2>
+      <ul>
+        <li><strong>Client:</strong> React Hook Form with <code>zodResolver</code> for instant field feedback. Same Zod schemas as the server.</li>
+        <li><strong>Server (authoritative):</strong> every action re-parses input with its Zod schema (<span class="path">src/lib/validators/*</span>) before writing. Never trust the client.</li>
+        <li><strong>Normalization:</strong> form-shaped values are coerced in the action — empty strings → <code>null</code> (<code>emptyToNull</code>), comma/newline lists → arrays (<code>parseList</code>), select sentinels (<code>"none"</code>) → <code>null</code>. See <a href="../../src/lib/format.ts" class="path">src/lib/format.ts</a>.</li>
+      </ul>
+
+      <h2 id="errors">Error handling</h2>
+      <ul>
+        <li><strong>Expected failures</strong> → <code>{ ok: false, error }</code>, surfaced as a toast or inline message.</li>
+        <li><strong>Auth failures</strong> → <code>requireUser()</code> calls <code>redirect("/login")</code>.</li>
+        <li><strong>Unexpected errors</strong> in a page bubble to <a href="../../src/app/(app)/error.tsx" class="path">src/app/(app)/error.tsx</a> (group-level error boundary) and <code>loading.tsx</code> covers suspense.</li>
+        <li><strong>AI / external failures</strong> are caught and logged; AI flows fall back to a deterministic path (see <a href="#ai">below</a>), billing actions return the provider's error message.</li>
+      </ul>
+
+      <h2 id="cache">Caching &amp; revalidation</h2>
+      <p>
+        The app relies on Next.js's default caching for Server Components and
+        invalidates explicitly after writes. There is <strong>no</strong> external
+        cache (no Redis), and no client query cache.
+      </p>
+      <ul>
+        <li>Mutations call <code>revalidatePath()</code> for each affected route — e.g. creating a win revalidates <code>/wins</code> and <code>/dashboard</code>; updating one also revalidates <code>/wins/[id]</code>.</li>
+        <li>Updating settings calls <code>revalidatePath("/", "layout")</code> to refresh the shell (name/avatar) everywhere.</li>
+        <li>The billing webhook writes directly to the DB; the <code>/billing</code> page reads fresh on next load. Billing actions also <code>revalidatePath("/billing")</code>.</li>
+        <li>The webhook route is <code>export const dynamic = "force-dynamic"</code> and <code>runtime = "nodejs"</code>.</li>
+      </ul>
+
+      <h2 id="ai">AI-assisted flows</h2>
+      <p>
+        AI actions add two steps to the write path: a quota check and a
+        provider-or-fallback call. They are grounded only in the user's own data.
+      </p>
+      <pre class="diagram"><code>draftWin(text)                       src/lib/actions/wins.ts
+   ▶ requireUser()
+   ▶ quickCaptureSchema.parse(input)
+   ▶ consumeAiCredit(user.id)         Free plan: reserve 1 of N monthly creds
+       └─ if over limit → { ok:false, error: aiQuotaError() }
+   ▶ draftWinFromText(text)           src/lib/ai/index.ts
+       ├─ ANTHROPIC_API_KEY set?  → extractWinFromText (Claude)   source:"ai"
+       └─ else / on error         → heuristicExtract            source:"heuristic"
+   ◀ { ok:true, draft, source }       draft pre-fills the form; nothing persisted</code></pre>
+      <p>
+        Quick Capture and Strengthen-a-win return drafts/suggestions and persist
+        nothing until the user saves/applies. Brag-doc generation and readiness
+        analysis do persist a row. Every AI result carries a <code>source</code>
+        tag so the UI can be honest about how it was produced. See
+        <a href="ai-architecture.html">AI Architecture</a>.
+      </p>
+
+      <h2 id="example">Worked example: create a win</h2>
+      <pre class="diagram"><code>1. /wins/new renders WinForm (client component)
+2. User fills fields → RHF validates with winSchema on change/submit
+3. onSubmit → createWin(values)            Server Action
+4. requireUser() → winSchema.parse() → toValues() normalizes
+5. db.insert(wins).values({ userId: user.id, ...values }).returning({ id })
+6. revalidatePath("/wins"); revalidatePath("/dashboard")
+7. return { ok: true, id }
+8. client: toast.success(), router.push(`/wins/${id}`)
+9. /wins/[id] Server Component re-reads via getWin(id, user.id)</code></pre>
+
+      <h2 id="files">Important files</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">src/lib/session.ts</span></td><td><code>getSession()</code> (cached), <code>requireUser()</code></td></tr>
+            <tr><td><span class="path">src/lib/queries/*</span></td><td>Owner-scoped reads (wins, dashboard, insights, projects, …)</td></tr>
+            <tr><td><span class="path">src/lib/actions/*</span></td><td>Server Actions: validate → quota → write → revalidate</td></tr>
+            <tr><td><span class="path">src/lib/validators/*</span></td><td>Zod schemas shared by client + server</td></tr>
+            <tr><td><span class="path">src/lib/format.ts</span></td><td><code>emptyToNull</code>, <code>parseList</code>, <code>joinList</code>, date helpers</td></tr>
+            <tr><td><span class="path">src/lib/billing/usage.ts</span></td><td><code>consumeAiCredit()</code> quota gate</td></tr>
+            <tr><td><span class="path">src/db/index.ts</span></td><td>Drizzle client</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Saved but UI stale → missing/incorrect <code>revalidatePath()</code> target in the action.</li>
+        <li>Action silently does nothing → it returned <code>{ ok: false }</code> and the client ignored it; check the toast wiring.</li>
+        <li>"Win not found" on update → the <code>(id, userId)</code> match failed (wrong user or wrong id).</li>
+        <li>AI returns a heuristic/template result unexpectedly → <code>ANTHROPIC_API_KEY</code> unset, or the Claude call threw and was caught (check server logs for <code>[ai]</code>).</li>
+        <li>Quota error on Free plan → expected once monthly AI cap is hit; verify <code>usage_counters</code> row for the current <code>YYYY-MM</code>.</li>
+        <li>Validation passes on client but fails on server → schemas drifted; they should be the exact same Zod object.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Data Flow · Cookd architecture</span>
+      <span><a href="system-overview.html">← System Overview</a> · <a href="database.html">Database →</a></span>
+    </footer>
+  </body>
+</html>
