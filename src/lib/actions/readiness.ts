@@ -19,6 +19,8 @@ import {
   competencyLabel,
 } from "@/lib/constants";
 import { emptyToNull } from "@/lib/format";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 import { getRubric } from "@/lib/queries/rubrics";
 import { listWins } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
@@ -114,6 +116,12 @@ export async function runReadiness(input: ReadinessFormInput) {
     wins,
     competencies,
     rubricText,
+  });
+
+  captureServer(ANALYTICS_EVENTS.prepReadinessRun, user.id, {
+    source,
+    track,
+    level,
   });
 
   const winList: ReadinessWin[] = rows.map((w) => ({

@@ -8,6 +8,8 @@ import { wins } from "@/db/schema";
 import { coachWin, draftWinFromText } from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 import { requireUser } from "@/lib/session";
 import {
   applySuggestionSchema,
@@ -55,6 +57,8 @@ export async function createWin(input: WinInput) {
     .values({ userId: user.id, ...toValues(data) })
     .returning({ id: wins.id });
 
+  captureServer(ANALYTICS_EVENTS.winCreated, user.id);
+
   revalidatePath("/wins");
   revalidatePath("/dashboard");
   return { ok: true as const, id: row.id };
@@ -90,6 +94,8 @@ export async function draftWin(input: QuickCaptureInput) {
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const { draft, source } = await draftWinFromText(text);
+
+  captureServer(ANALYTICS_EVENTS.quickCaptureUsed, user.id, { source });
 
   const values: Partial<WinInput> = {
     title: draft.title,
@@ -129,6 +135,8 @@ export async function coachWinAction(id: string) {
     skills: win.skills,
     peopleInvolved: win.peopleInvolved,
   });
+
+  captureServer(ANALYTICS_EVENTS.winCoached, user.id, { source });
 
   return { ok: true as const, coaching, source };
 }

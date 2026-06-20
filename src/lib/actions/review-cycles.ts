@@ -6,6 +6,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { reviewCycles } from "@/db/schema";
 import { emptyToNull } from "@/lib/format";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 import { requireUser } from "@/lib/session";
 import {
   reviewCycleSchema,
@@ -31,6 +33,8 @@ export async function createReviewCycle(input: ReviewCycleInput) {
     .insert(reviewCycles)
     .values({ userId: user.id, ...toValues(data) })
     .returning({ id: reviewCycles.id });
+
+  captureServer(ANALYTICS_EVENTS.reviewCycleCreated, user.id);
 
   revalidatePath("/review-cycles");
   revalidatePath("/dashboard");

@@ -6,6 +6,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { emptyToNull, parseList } from "@/lib/format";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 import { requireUser } from "@/lib/session";
 import { projectSchema, type ProjectInput } from "@/lib/validators/project";
 
@@ -29,6 +31,8 @@ export async function createProject(input: ProjectInput) {
     .insert(projects)
     .values({ userId: user.id, ...toValues(data) })
     .returning({ id: projects.id });
+
+  captureServer(ANALYTICS_EVENTS.projectCreated, user.id);
 
   revalidatePath("/projects");
   revalidatePath("/dashboard");

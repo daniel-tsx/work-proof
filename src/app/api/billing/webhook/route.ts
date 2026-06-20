@@ -1,3 +1,5 @@
+import * as Sentry from "@sentry/nextjs";
+
 import { isBillingConfigured } from "@/lib/billing/config";
 import {
   processWebhook,
@@ -37,6 +39,7 @@ export async function POST(request: Request) {
   } catch (error) {
     // Already logged + recorded. Non-2xx so Lemon Squeezy retries delivery.
     console.error("[billing] webhook error:", error);
+    Sentry.captureException(error);
     return new Response("Webhook processing failed.", { status: 500 });
   }
 
