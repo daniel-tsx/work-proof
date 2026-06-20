@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Billing · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Billing</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Monetization</div>
+        <h1>Billing</h1>
+        <p class="summary">
+          Optional Free/Pro billing via <strong>Lemon Squeezy</strong> (not
+          Stripe): monthly + annual Pro, checkout, upgrade/downgrade, cancel/
+          resume, customer portal, a signature-verified webhook, and plan gating.
+          Off until the <code>LEMONSQUEEZY_*</code> env vars are set.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current · implemented (env-flagged)</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">See also: <b><a href="../features/BILLING.md">BILLING.md</a></b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#provider">Provider &amp; flag</a></li>
+          <li><a href="#plans">Plans &amp; entitlements</a></li>
+          <li><a href="#model">Product / price model</a></li>
+          <li><a href="#data">Data model</a></li>
+          <li><a href="#lifecycle">Subscription lifecycle</a></li>
+          <li><a href="#checkout">Checkout flow</a></li>
+          <li><a href="#webhook">Webhook handling</a></li>
+          <li><a href="#gating">Entitlement / gating logic</a></li>
+          <li><a href="#degrade">Graceful degradation</a></li>
+          <li><a href="#files">Important files</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="provider">Provider &amp; flag</h2>
+      <p>
+        <strong>Lemon Squeezy</strong> via <code>@lemonsqueezy/lemonsqueezy.js</code>.
+        <a href="../../src/lib/billing/config.ts" class="path">billing/config.ts</a>
+        reads the env once and exposes <code>isBillingConfigured()</code>, true
+        <em>only</em> when <strong>all five</strong> required vars are present
+        (<code>API_KEY</code>, <code>STORE_ID</code>, <code>WEBHOOK_SECRET</code>,
+        <code>VARIANT_PRO_MONTHLY</code>, <code>VARIANT_PRO_ANNUAL</code>). When
+        false, the app behaves as if billing doesn't exist.
+      </p>
+
+      <h2 id="plans">Plans &amp; entitlements</h2>
+      <p>Two plans. Entitlements in <a href="../../src/lib/billing/plans.ts" class="path">billing/plans.ts</a>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Capability</th><th>Free</th><th>Pro</th></tr></thead>
+          <tbody>
+            <tr><td>AI generations / month</td><td><code>FREE_AI_MONTHLY_LIMIT</code> = <b>10</b></td><td>Unlimited (<code>null</code>)</td></tr>
+            <tr><td>Premium exports (PDF + formatted copy) — <code>canExport</code></td><td><span class="badge no">no</span></td><td><span class="badge ok">yes</span></td></tr>
+            <tr><td>Plain Markdown copy / download</td><td><span class="badge ok">yes</span></td><td><span class="badge ok">yes</span></td></tr>
+            <tr><td>Custom promotion rubrics — <code>canUseCustomRubrics</code></td><td><span class="badge no">no</span></td><td><span class="badge ok">yes</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        "AI generations" covers Quick Capture, Strengthen-a-win, Promotion prep,
+        and brag-doc generation. Free users keep readiness analysis against the
+        <strong>default</strong> Cookd rubric; only <em>custom</em> rubrics are
+        Pro-gated.
+      </p>
+
+      <h2 id="model">Product / price model</h2>
+      <ul>
+        <li>One Lemon Squeezy product, <strong>two variants</strong> (monthly + annual). There is <strong>no plans table</strong> — plan + interval derive from <code>variantId</code> via <code>intervalForVariant()</code> / <code>variantIdForInterval()</code>.</li>
+        <li>Display pricing (<code>PRO_PRICING</code>: $9/mo, $90/yr "2 months free") is informational; the real charge is whatever the variant is configured to in Lemon Squeezy.</li>
+        <li>Effective plan from status (<code>planFromSubscription</code>): <code>active</code> / <code>on_trial</code> / <code>past_due</code> → Pro; <code>cancelled</code> keeps Pro until <code>endsAt</code>; everything else → Free.</li>
+      </ul>
+
+      <h2 id="data">Data model</h2>
+      <p>Schema in <a href="../../src/db/schema/billing.ts" class="path">schema/billing.ts</a> (migrations <code>0003</code>–<code>0004</code>):</p>
+      <ul>
+        <li><strong><code>subscriptions</code></strong> — 1:1 with user (no row = Free). Mirrors the LS subscription object: <code>lemonSqueezyId</code>, <code>variantId</code>, <code>status</code>, <code>renewsAt/endsAt/trialEndsAt</code>, card brand/last4, and <code>lemonSqueezyUpdatedAt</code> (the ordering guard).</li>
+        <li><strong><code>usage_counters</code></strong> — PK <code>(userId, period)</code>, <code>period</code> is a UTC <code>YYYY-MM</code> bucket; enforces the Free AI cap.</li>
+        <li><strong><code>billing_events</code></strong> — append-only audit log of every verified webhook (no user FK, so it survives account deletion).</li>
+      </ul>
+
+      <h2 id="lifecycle">Subscription lifecycle</h2>
+      <pre class="diagram"><code>Free (no row) ──checkout──▶ on_trial / active ──▶ Pro entitlements
+       ▲                          │  │
+       │                  cancel  │  │ upgrade/downgrade (variant swap, prorated)
+       │                          ▼  ▼
+   expired/past_due◀──── cancelled (Pro until endsAt) ──resume──▶ active
+       │
+   past_due (dunning) still grants Pro as a grace window</code></pre>
+
+      <h2 id="checkout">Checkout flow</h2>
+      <pre class="diagram"><code>/billing (Free) → BillingPanel → createCheckoutUrl(interval)   billing/actions.ts
+   ▶ requireUser(); isBillingConfigured() guard
+   ▶ createCheckout(storeId, variantId, { custom: { user_id }, redirectUrl })
+   ◀ hosted checkout URL → browser redirected to Lemon Squeezy
+   ▶ user pays → LS fires subscription_created webhook (carries custom_data.user_id)
+   ▶ webhook upserts subscriptions row → /billing now shows Pro</code></pre>
+      <p>
+        <code>custom_data.user_id</code> is the link that lets the webhook map a
+        subscription back to the account. The redirect back to
+        <code>/billing?checkout=success</code> only happens if
+        <code>NEXT_PUBLIC_APP_URL</code> is set.
+      </p>
+
+      <h2 id="webhook">Webhook handling — <code>POST /api/billing/webhook</code></h2>
+      <p>
+        Node runtime. <a href="../../src/app/api/billing/webhook/route.ts" class="path">route.ts</a>
+        + <a href="../../src/lib/billing/webhook.ts" class="path">webhook.ts</a>:
+      </p>
+      <ol>
+        <li>503 if billing not configured.</li>
+        <li>HMAC-SHA256 the <strong>raw body</strong> with the webhook secret; constant-time compare to <code>X-Signature</code> (401 on mismatch).</li>
+        <li>Parse + shape-validate the payload (400 on bad shape).</li>
+        <li>Resolve owner from <code>custom_data.user_id</code>, else the existing row's user.</li>
+        <li>Idempotent absolute-state upsert keyed by user, with a monotonic <code>updated_at</code> guard against out-of-order deliveries.</li>
+        <li>Record to <code>billing_events</code>; processing failure → 500 so LS retries.</li>
+      </ol>
+      <p>Subscribe the webhook to the <code>subscription_*</code> events. The webhook is the source of truth; actions also write returned state immediately for a responsive UI.</p>
+
+      <h2 id="gating">Entitlement / gating logic</h2>
+      <p>Everything derives from <code>getEntitlements(userId)</code> in <a href="../../src/lib/billing/queries.ts" class="path">billing/queries.ts</a>:</p>
+      <ul>
+        <li><strong>AI cap</strong> — actions call <code>consumeAiCredit()</code> (<a href="../../src/lib/billing/usage.ts" class="path">usage.ts</a>) once up front: checks the Free monthly cap and reserves the credit in one write. Reserved on attempt (every AI flow always returns a result via fallback, so there's nothing to refund). Pro is unlimited and untracked.</li>
+        <li><strong>Exports</strong> — PDF + formatted copy gated by <code>canExport</code> in <a href="../../src/components/brag-docs/brag-doc-editor.tsx" class="path">brag-doc-editor.tsx</a>.</li>
+        <li><strong>Custom rubrics</strong> — gated by <code>canUseCustomRubrics</code>: the rubric create/update actions and the custom-rubric path of <code>runReadiness</code> refuse for Free users and return <code>{ upgrade: true }</code>; the default rubric path is never gated.</li>
+      </ul>
+
+      <h2 id="degrade">Graceful degradation</h2>
+      <div class="callout tip">
+        <div class="ctitle">Unconfigured = full access</div>
+        <p>
+          When <code>isBillingConfigured()</code> is false,
+          <code>getEntitlements()</code> returns <strong>Pro-equivalent</strong>
+          access (no gating), the <code>/billing</code> page shows a "not set up"
+          notice, the account-menu Billing link is hidden, and the webhook +
+          checkout actions refuse to run. The app is fully usable with no billing.
+        </p>
+      </div>
+
+      <h2 id="files">Important files</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">billing/config.ts</span></td><td>Env read, <code>isBillingConfigured()</code>, SDK setup</td></tr>
+            <tr><td><span class="path">billing/plans.ts</span></td><td>Entitlements, pricing, variant↔interval, <code>planFromSubscription</code></td></tr>
+            <tr><td><span class="path">billing/queries.ts</span></td><td><code>getEntitlements</code>, <code>getUsage</code>, <code>getBillingStatus</code>, <code>currentPeriod</code></td></tr>
+            <tr><td><span class="path">billing/usage.ts</span></td><td><code>consumeAiCredit</code>, <code>aiQuotaError</code></td></tr>
+            <tr><td><span class="path">billing/webhook.ts</span></td><td>Signature verify + idempotent upsert + audit</td></tr>
+            <tr><td><span class="path">billing/actions.ts</span></td><td>Checkout, changePlan, cancel/resume, customer portal</td></tr>
+            <tr><td><span class="path">app/api/billing/webhook/route.ts</span></td><td>HTTP entry (node runtime)</td></tr>
+            <tr><td><span class="path">app/(app)/billing/page.tsx</span></td><td>Billing page (plan, usage meter, pricing/manage)</td></tr>
+            <tr><td><span class="path">components/billing/billing-panel.tsx</span></td><td>Client panel wiring the actions</td></tr>
+            <tr><td><span class="path">components/billing/pro-upgrade-card.tsx</span></td><td>Upgrade CTA shown at gates</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Billing UI hidden / "not set up" → one of the five <code>LEMONSQUEEZY_*</code> vars is missing (all required together).</li>
+        <li>Paid but still Free → webhook never landed: check it's subscribed to <code>subscription_*</code>, the URL is reachable (tunnel in dev), and the secret matches. Inspect <code>billing_events</code>.</li>
+        <li>Webhook 401 → signature mismatch (wrong secret or re-serialized body).</li>
+        <li>Webhook 500 → see <code>billing_events.processingError</code>; LS will retry.</li>
+        <li>Plan flips back after a later event → check the <code>lemonSqueezyUpdatedAt</code> ordering guard isn't being bypassed.</li>
+        <li>Quota error on Free → expected at 10/month; inspect the <code>usage_counters</code> row for the current <code>YYYY-MM</code>.</li>
+        <li>Checkout redirect broken → <code>NEXT_PUBLIC_APP_URL</code> unset.</li>
+        <li>Use a Lemon Squeezy <strong>test-mode</strong> key while developing.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Billing · Cookd architecture</span>
+      <span><a href="security.html">← Security</a> · <a href="api.html">API →</a></span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Architecture · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">AI Architecture</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Intelligence</div>
+        <h1>AI Architecture</h1>
+        <p class="summary">
+          Four AI flows powered by Anthropic Claude, each isolated behind a small
+          provider layer and backed by a deterministic, no-network fallback.
+          Everything is grounded strictly in the user's own wins — the app is
+          fully usable with no API key.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current · optional feature</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">See also: <b><a href="../features/AI.md">AI.md</a></b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#provider">Provider &amp; model</a></li>
+          <li><a href="#grounding">Grounding rules</a></li>
+          <li><a href="#flows">The four flows</a></li>
+          <li><a href="#prompt">Prompt flow</a></li>
+          <li><a href="#io">Input / output shape</a></li>
+          <li><a href="#fallback">Fallbacks</a></li>
+          <li><a href="#streaming">Streaming &amp; tools</a></li>
+          <li><a href="#cost">Cost &amp; rate limits</a></li>
+          <li><a href="#safety">Safety / validation</a></li>
+          <li><a href="#observability">Observability</a></li>
+          <li><a href="#add">Adding a new flow</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="provider">Provider &amp; model</h2>
+      <ul>
+        <li><code>@anthropic-ai/sdk</code> → <strong>Claude</strong>. Default model <code>claude-sonnet-4-6</code>, overridable via <code>ANTHROPIC_MODEL</code>.</li>
+        <li>Enabled by the presence of <code>ANTHROPIC_API_KEY</code>. Unset → every flow uses its deterministic fallback (no network).</li>
+        <li>Provider helpers are isolated in <a href="../../src/lib/ai/provider.ts" class="path">ai/provider.ts</a>: <code>AI_MODEL</code>, <code>createAnthropic()</code>, <code>textFromMessage()</code>, <code>parseJsonObject()</code> (tolerates code fences / stray prose).</li>
+        <li>The legacy brag-doc flow (<a href="../../src/lib/ai/claude.ts" class="path">claude.ts</a>) keeps its own inline client for historical reasons; new flows use the <code>provider.ts</code> helpers.</li>
+      </ul>
+
+      <h2 id="grounding">Grounding rules (apply to every flow)</h2>
+      <div class="callout tip">
+        <div class="ctitle">Only the user's own data — never invent</div>
+        <p>
+          Flows are grounded strictly in the wins (and profile) the user provides.
+          They never invent metrics, numbers, names, dates, job titles, or
+          outcomes. Where a figure is missing, the prompt instructs the model to
+          nudge (<code>[add exact figure if available]</code>) rather than
+          fabricate. Rubric "source text" is used only to <em>interpret</em>
+          competencies — never treated as evidence.
+        </p>
+      </div>
+
+      <h2 id="flows">The four flows</h2>
+      <p>All surfaced through <a href="../../src/lib/ai/index.ts" class="path">ai/index.ts</a>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flow</th><th>Entry</th><th>Provider impl</th><th>Fallback</th><th>Used by</th></tr></thead>
+          <tbody>
+            <tr><td>Brag-doc generation</td><td><code>generateBragDoc</code></td><td><code>claude.ts</code></td><td><code>templates.ts</code></td><td><code>actions/generated-docs.ts</code> → /brag-docs/new, /reflect</td></tr>
+            <tr><td>Quick Capture (text→win)</td><td><code>draftWinFromText</code></td><td><code>extract.ts</code></td><td><code>heuristicExtract</code></td><td><code>actions/wins.ts</code> <code>draftWin</code> → /wins/quick</td></tr>
+            <tr><td>Strengthen a win</td><td><code>coachWin</code></td><td><code>strengthen.ts</code></td><td><code>rulesCoach</code></td><td><code>actions/wins.ts</code> <code>coachWinAction</code> → win detail</td></tr>
+            <tr><td>Promotion readiness</td><td><code>analyzeReadiness</code></td><td><code>readiness.ts</code></td><td><code>rulesReadiness</code></td><td><code>actions/readiness.ts</code> → /prep</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="prompt">Prompt flow</h2>
+      <pre class="diagram"><code>action → entry (index.ts)
+   ├─ ANTHROPIC_API_KEY set?
+   │     ├─ yes → providerImpl(input)
+   │     │          ▶ createAnthropic().messages.create({ model, system, messages, max_tokens })
+   │     │          ▶ textFromMessage()  (+ parseJsonObject() for JSON flows)
+   │     │          ▶ normalize() → typed result        source: "ai"
+   │     │          └─ on throw → caught, logged "[ai] …", fall through ▼
+   │     └─ no  → fallback(input)                        source: "heuristic"/"template"/"rules"
+   ◀ { result, source }</code></pre>
+      <p>
+        Each provider impl builds a strict <strong>system prompt</strong> (rules:
+        use only provided wins, never invent, first person, output format) and a
+        <strong>user prompt</strong> that serializes the wins. JSON flows
+        (extract, strengthen, readiness) demand a single JSON object and parse it
+        defensively; the brag-doc flow returns GitHub-flavored Markdown.
+      </p>
+
+      <h2 id="io">Input / output shape</h2>
+      <p>Types live in <a href="../../src/lib/ai/types.ts" class="path">ai/types.ts</a>:</p>
+      <ul>
+        <li><strong>Brag doc</strong> — in: format, tone, title, author, dateRange, <code>WinForDoc[]</code>. out: Markdown string + <code>source</code>.</li>
+        <li><strong>Quick Capture</strong> — in: freeform text. out: <code>ExtractedWin</code> (form-shaped; <code>""</code> for unknowns, metric never fabricated).</li>
+        <li><strong>Strengthen</strong> — in: <code>WinForCoach</code>. out: <code>{ suggestedSummary, starRewrite{situation,action,result}, missing[], questions[] }</code>.</li>
+        <li><strong>Readiness</strong> — in: track, level, <code>WinForReadiness[]</code>, optional custom <code>competencies[]</code> + <code>rubricText</code>. out: <code>{ summary, competencies[]{key,coverage,evidenceWinIds[],gap,suggestion} }</code>; <code>coverage ∈ strong|some|thin|none</code>.</li>
+      </ul>
+
+      <h2 id="fallback">Fallbacks (no-API-key path)</h2>
+      <ul>
+        <li><strong>Brag doc</strong> → <code>renderTemplate()</code> builds the doc from wins deterministically.</li>
+        <li><strong>Quick Capture</strong> → <code>heuristicExtract()</code> keeps the note as the situation, derives a title, leaves structure for the user.</li>
+        <li><strong>Strengthen</strong> → <code>rulesCoach()</code> rule-based gap detection.</li>
+        <li><strong>Readiness</strong> → <code>rulesReadiness()</code>: default rubric maps <code>impactCategory → competency</code>; a <strong>custom</strong> rubric instead keyword-matches each win against the competency label/description. Both only ever reference real win ids.</li>
+      </ul>
+      <div class="callout note">
+        <div class="ctitle">Why fallbacks matter architecturally</div>
+        <p>
+          Because every flow always returns a result, AI actions can
+          <strong>reserve the usage credit up front</strong> (nothing to refund)
+          and the product never hard-depends on a network call or a configured key.
+        </p>
+      </div>
+
+      <h2 id="streaming">Streaming &amp; tool calling</h2>
+      <p>
+        <strong>Neither is used.</strong> All flows are single, non-streaming
+        <code>messages.create</code> calls (<code>max_tokens</code> 1024–2048) and
+        return the full result to the action. There is no tool/function calling and
+        no agentic loop. Results render after the action resolves (the UI shows a
+        loading state via <code>useTransition</code>).
+      </p>
+
+      <h2 id="cost">Cost &amp; rate limits</h2>
+      <ul>
+        <li><strong>Cost-sensitive surfaces:</strong> every AI flow is one Claude call per invocation. Brag-doc + readiness use the larger <code>max_tokens</code> (2048).</li>
+        <li><strong>Spend control:</strong> the Free-plan monthly cap (<code>FREE_AI_MONTHLY_LIMIT = 10</code>) is the only built-in throttle, enforced by <code>consumeAiCredit()</code> before the call. Pro is unlimited and untracked.</li>
+        <li><strong>Provider rate limits:</strong> Anthropic's own limits apply; the app does not implement retry/backoff for AI calls — a failure falls back deterministically instead.</li>
+        <li>No prompt caching, batching, or token accounting beyond the monthly generation count.</li>
+      </ul>
+
+      <h2 id="safety">Safety / validation boundaries</h2>
+      <ul>
+        <li>Model output is never trusted raw: <code>parseJsonObject()</code> extracts the object; <code>normalize()</code> clamps strings, validates <code>impactCategory</code> against the allowed set, coerces coverage to a valid enum, and filters <code>evidenceWinIds</code> to the provided win ids.</li>
+        <li>Custom-rubric readiness is Pro-gated at the action layer.</li>
+        <li>All AI calls happen server-side; the API key never reaches the client.</li>
+        <li>Win content <em>is</em> sent to Anthropic when keyed — a privacy consideration for sensitive notes (see <a href="security.html#thirdparty">Security → third-party risks</a>).</li>
+      </ul>
+
+      <h2 id="observability">Logging / observability needs</h2>
+      <ul>
+        <li>Failures are logged with a <code>[ai]</code> prefix and silently fall back — so a degraded experience (template instead of AI) is <strong>invisible to monitoring</strong> today beyond stdout and the UI <code>source</code> badge.</li>
+        <li>No request/latency/token metrics are recorded. Adding lightweight logging of <code>source</code> + latency would help spot silent fallbacks in production.</li>
+      </ul>
+
+      <h2 id="add">Adding a new flow</h2>
+      <ol>
+        <li>Add a provider impl under <span class="path">src/lib/ai/</span> using <code>provider.ts</code> helpers, plus a deterministic fallback in the same file.</li>
+        <li>Expose a selector in <code>index.ts</code> that tries Claude when keyed and falls back otherwise, returning a <code>source</code> tag.</li>
+        <li>Add types to <code>types.ts</code>; call it from an owner-scoped Server Action; gate AI cost with <code>consumeAiCredit()</code>; keep the grounding rules.</li>
+      </ol>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Always getting template/heuristic output → <code>ANTHROPIC_API_KEY</code> unset, or the Claude call is throwing (check server logs for <code>[ai]</code>).</li>
+        <li><code>source: "ai"</code> but content looks fabricated → tighten the system prompt; verify <code>normalize()</code> is filtering ids/values.</li>
+        <li>JSON parse failures → model wrapped output in prose/fences; <code>parseJsonObject()</code> handles most, but a malformed object falls back.</li>
+        <li>Quota error before any call → expected on Free at 10/month (the credit is reserved <em>before</em> the model call).</li>
+        <li>Readiness references a win not in range → it shouldn't; ids are filtered to the provided set in <code>normalize()</code>.</li>
+        <li>Wrong model in use → check <code>ANTHROPIC_MODEL</code> override.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>AI Architecture · Cookd architecture</span>
+      <span><a href="api.html">← API</a> · <a href="integrations.html">Integrations →</a></span>
+    </footer>
+  </body>
+</html>

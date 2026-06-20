@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API &amp; Server Actions · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">API &amp; Actions</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Endpoints</div>
+        <h1>API &amp; Server Actions</h1>
+        <p class="summary">
+          Cookd exposes almost no HTTP API. Its "API" is the Server Action
+          surface, plus two route handlers (BetterAuth + the billing webhook).
+          This page is the catalogue: every action, its input/output, and its auth
+          requirement.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#shape">Shape of the surface</a></li>
+          <li><a href="#handlers">HTTP route handlers</a></li>
+          <li><a href="#wins">Wins actions</a></li>
+          <li><a href="#containers">Projects, cycles, rubrics</a></li>
+          <li><a href="#docs">Docs &amp; readiness actions</a></li>
+          <li><a href="#settings">Settings actions</a></li>
+          <li><a href="#billing">Billing actions</a></li>
+          <li><a href="#contract">Common contract</a></li>
+          <li><a href="#auth">Auth &amp; rate limiting</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="shape">Shape of the surface</h2>
+      <p>
+        Mutations are <strong>Server Actions</strong> (<code>"use server"</code>
+        modules in <span class="path">src/lib/actions/</span> and
+        <span class="path">src/lib/billing/actions.ts</span>), invoked directly
+        from client components — no fetch, no REST routes. Reads are query helpers
+        called from Server Components (see <a href="backend-architecture.html#queries">Backend → query layer</a>),
+        not endpoints. The only actual HTTP endpoints are the two route handlers
+        below.
+      </p>
+
+      <h2 id="handlers">HTTP route handlers</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Route</th><th>Methods</th><th>Auth</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/auth/[...all]</code></td><td>GET, POST</td><td>BetterAuth</td><td>All auth endpoints (sign-in/up/out, reset, verify, OAuth callback) via <code>toNextJsHandler(auth.handler)</code></td></tr>
+            <tr><td><code>/api/billing/webhook</code></td><td>POST</td><td>HMAC signature</td><td>Lemon Squeezy <code>subscription_*</code> events; node runtime, <code>force-dynamic</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Webhook responses: <code>200</code> OK · <code>400</code> bad payload · <code>401</code> bad signature · <code>503</code> billing off · <code>500</code> processing failed (triggers retry). Full detail in <a href="billing.html#webhook">Billing → Webhook</a>.</p>
+
+      <h2 id="wins">Wins actions <span class="path">src/lib/actions/wins.ts</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Input</th><th>Output</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>createWin</code></td><td><code>WinInput</code> (Zod)</td><td><code>{ ok, id }</code></td><td>Owner-stamped insert; revalidates /wins + /dashboard</td></tr>
+            <tr><td><code>updateWin</code></td><td><code>id</code>, <code>WinInput</code></td><td><code>{ ok, id } | { ok:false }</code></td><td>Match <code>(id, userId)</code>; "not found" if not yours</td></tr>
+            <tr><td><code>deleteWin</code></td><td><code>id</code></td><td><code>{ ok }</code></td><td>Owner-scoped delete</td></tr>
+            <tr><td><code>draftWin</code> <span class="badge opt">AI</span></td><td><code>{ text }</code></td><td><code>{ ok, draft, source }</code></td><td>Quick Capture; consumes 1 AI credit; persists nothing</td></tr>
+            <tr><td><code>coachWinAction</code> <span class="badge opt">AI</span></td><td><code>id</code></td><td><code>{ ok, coaching, source }</code></td><td>Reads one own win; consumes 1 AI credit; read-only</td></tr>
+            <tr><td><code>applyWinSuggestion</code></td><td><code>id</code>, patch</td><td><code>{ ok } | { ok:false }</code></td><td>Writes accepted summary/STAR fields back</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="containers">Projects, review cycles, rubrics</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Actions</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">actions/projects.ts</span></td><td>create / update / delete</td><td>Owner-scoped; deleting nulls wins' <code>projectId</code></td></tr>
+            <tr><td><span class="path">actions/review-cycles.ts</span></td><td>create / update / delete</td><td>Owner-scoped; deleting nulls wins' <code>reviewCycleId</code></td></tr>
+            <tr><td><span class="path">actions/rubrics.ts</span></td><td><code>createRubric</code>, <code>updateRubric</code>, <code>deleteRubric</code></td><td>create/update <strong>Pro-gated</strong> (<code>canUseCustomRubrics</code>) → <code>{ upgrade:true }</code> for Free; stabilizes competency keys</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="docs">Docs &amp; readiness actions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Input → Output</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>createGeneratedDoc</code> <span class="badge opt">AI</span></td><td><code>CreateDocInput</code> → <code>{ ok, id, source }</code></td><td>Reads only the user's own selected wins (<code>inArray</code> + <code>userId</code>); 1 AI credit; writes a <code>generated_docs</code> row</td></tr>
+            <tr><td><code>updateGeneratedDoc</code></td><td><code>id</code>, <code>{title,content}</code> → <code>{ ok, id }</code></td><td>Owner-scoped edit of saved doc</td></tr>
+            <tr><td><code>deleteGeneratedDoc</code></td><td><code>id</code> → <code>{ ok }</code></td><td>Owner-scoped</td></tr>
+            <tr><td><code>runReadiness</code> <span class="badge opt">AI</span></td><td><code>ReadinessFormInput</code> → <code>{ ok, readiness, source, markdown, … }</code></td><td>Default or custom rubric (custom = Pro); scopes to a review cycle's wins or a date range; 1 AI credit; persists nothing</td></tr>
+            <tr><td><code>saveReadinessReport</code></td><td><code>SaveReadinessInput</code> → <code>{ ok, id }</code></td><td>Saves report as a <code>generated_docs</code> row (<code>format: "promotion-readiness"</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="settings">Settings <span class="path">src/lib/actions/settings.ts</span></h2>
+      <ul>
+        <li><code>updateSettings(SettingsInput)</code> → writes <code>user.name</code> and upserts the <code>profiles</code> row (role, company, preferred tone, capture cadence, default review cycle). Revalidates <code>/settings</code> and the root layout.</li>
+        <li>Change password is handled client-side via <code>authClient.changePassword</code>, not a custom action.</li>
+      </ul>
+
+      <h2 id="billing">Billing <span class="path">src/lib/billing/actions.ts</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action</th><th>Output</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>createCheckoutUrl(interval)</code></td><td><code>{ ok, url } | { ok:false }</code></td><td>Hosted checkout with <code>custom_data.user_id</code></td></tr>
+            <tr><td><code>changePlan(interval)</code></td><td><code>{ ok } | { ok:false }</code></td><td>Variant swap (monthly↔annual), prorated</td></tr>
+            <tr><td><code>cancelMySubscription()</code></td><td><code>{ ok }</code></td><td>Access continues until <code>endsAt</code></td></tr>
+            <tr><td><code>resumeMySubscription()</code></td><td><code>{ ok }</code></td><td>Un-cancels before expiry</td></tr>
+            <tr><td><code>getCustomerPortalUrl()</code></td><td><code>{ ok, url }</code></td><td>Fresh portal URL</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Every billing action: <code>requireUser()</code> → <code>isBillingConfigured()</code> guard → loads <strong>the caller's own</strong> subscription (no id from client) → LS SDK call → write returned state → revalidate.</p>
+
+      <h2 id="contract">Common contract</h2>
+      <ul>
+        <li><strong>Input validation:</strong> Zod <code>.parse()</code> at the top (throws on malformed input).</li>
+        <li><strong>Output:</strong> a discriminated union — <code>{ ok: true, ... }</code> or <code>{ ok: false, error, [upgrade] }</code>.</li>
+        <li><strong>Side effects:</strong> <code>revalidatePath()</code> for affected routes after writes.</li>
+        <li><strong>AI source tag:</strong> AI actions return <code>source</code> (<code>"ai"</code> vs <code>"heuristic"/"template"/"rules"</code>).</li>
+      </ul>
+
+      <h2 id="auth">Auth requirements &amp; rate limiting</h2>
+      <ul>
+        <li>Every action calls <code>requireUser()</code> first → redirects to <code>/login</code> if unauthenticated. There is no unauthenticated action.</li>
+        <li>AI actions additionally enforce the Free-plan monthly cap via <code>consumeAiCredit()</code>.</li>
+        <li>Pro-gated actions (rubric create/update, custom-rubric readiness) check <code>getEntitlements()</code>.</li>
+        <li><strong>No per-request rate limiting</strong> on actions or the route handlers — see <a href="security.html#api">Security → API protection</a>.</li>
+      </ul>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Action "does nothing" → it returned <code>{ ok: false }</code>; check the client handles the error branch.</li>
+        <li>Action throws a Zod error → input didn't match the validator (often a form-shape mismatch).</li>
+        <li><code>{ upgrade: true }</code> returned → a Pro gate (custom rubrics) on the Free plan with billing on. Expected.</li>
+        <li>Stale UI after a write → wrong/missing <code>revalidatePath()</code>.</li>
+        <li>Need a real HTTP API for an external client → there isn't one; you'd add a route handler under <span class="path">src/app/api/</span> with its own auth.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>API &amp; Server Actions · Cookd architecture</span>
+      <span><a href="billing.html">← Billing</a> · <a href="ai-architecture.html">AI Architecture →</a></span>
+    </footer>
+  </body>
+</html>

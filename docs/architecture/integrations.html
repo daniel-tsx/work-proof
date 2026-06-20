@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Integrations · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Integrations</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Third-party</div>
+        <h1>Integrations</h1>
+        <p class="summary">
+          Every external service Cookd talks to, what it's for, the env vars that
+          turn it on, and how it fails. The defining trait: all integrations
+          except the database are <strong>optional and degrade gracefully</strong>.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#summary">At a glance</a></li>
+          <li><a href="#db">PostgreSQL / Neon</a></li>
+          <li><a href="#anthropic">Anthropic Claude</a></li>
+          <li><a href="#lemon">Lemon Squeezy</a></li>
+          <li><a href="#resend">Resend (email)</a></li>
+          <li><a href="#google">Google OAuth</a></li>
+          <li><a href="#none">Not integrated</a></li>
+          <li><a href="#future">Future integrations</a></li>
+          <li><a href="#debug">Debugging notes</a></li>
+        </ol>
+      </div>
+
+      <h2 id="summary">At a glance</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service</th><th>Category</th><th>Used for</th><th>Env</th><th>Fallback when off</th></tr></thead>
+          <tbody>
+            <tr><td>PostgreSQL / Neon</td><td>Database</td><td>All persistence</td><td><code>DATABASE_URL</code> <span class="badge">required</span></td><td>App can't run</td></tr>
+            <tr><td>Anthropic Claude</td><td>AI</td><td>4 AI flows</td><td><code>ANTHROPIC_API_KEY</code> <span class="badge opt">opt</span></td><td>Deterministic generation</td></tr>
+            <tr><td>Lemon Squeezy</td><td>Payments</td><td>Free/Pro billing</td><td><code>LEMONSQUEEZY_*</code> <span class="badge opt">opt</span></td><td>No gating, UI hidden</td></tr>
+            <tr><td>Resend</td><td>Email</td><td>Auth email</td><td><code>RESEND_API_KEY</code> <span class="badge opt">opt</span></td><td>Links logged to console</td></tr>
+            <tr><td>Google</td><td>OAuth</td><td>Social sign-in</td><td><code>GOOGLE_CLIENT_*</code> <span class="badge opt">opt</span></td><td>Button hidden</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>No analytics, error-tracking, object storage, queue, or search service is integrated.</p>
+
+      <h2 id="db">PostgreSQL / Neon</h2>
+      <ul>
+        <li><strong>Client:</strong> <code>postgres</code> (postgres-js) + Drizzle ORM in <a href="../../src/db/index.ts" class="path">src/db/index.ts</a>.</li>
+        <li><strong>Config:</strong> <code>prepare: false</code> for Neon's pooled (pgbouncer) endpoint; cached on <code>globalThis</code> in dev.</li>
+        <li><strong>Env:</strong> <code>DATABASE_URL</code> (also used by <code>drizzle.config.ts</code> and the seed).</li>
+        <li><strong>Failure mode:</strong> the only hard dependency. Connects lazily, so build works without it, but every query fails at runtime if unreachable. See <a href="database.html">Database</a>.</li>
+      </ul>
+
+      <h2 id="anthropic">Anthropic Claude</h2>
+      <ul>
+        <li><strong>Used for:</strong> brag-doc generation, Quick Capture, Strengthen-a-win, promotion readiness.</li>
+        <li><strong>Where:</strong> <span class="path">src/lib/ai/</span> — provider isolated in <code>provider.ts</code>/<code>claude.ts</code>; <code>index.ts</code> selects Claude vs. fallback.</li>
+        <li><strong>Env:</strong> <code>ANTHROPIC_API_KEY</code> (enables), <code>ANTHROPIC_MODEL</code> (override default <code>claude-sonnet-4-6</code>).</li>
+        <li><strong>Failure mode:</strong> any error is caught, logged <code>[ai]</code>, and the flow returns a deterministic fallback with <code>source ≠ "ai"</code>. The user still gets a result. Full detail: <a href="ai-architecture.html">AI Architecture</a>.</li>
+      </ul>
+
+      <h2 id="lemon">Lemon Squeezy</h2>
+      <ul>
+        <li><strong>Used for:</strong> Free/Pro subscriptions — checkout, plan changes, cancel/resume, customer portal, and the subscription webhook.</li>
+        <li><strong>Where:</strong> <span class="path">src/lib/billing/</span> (SDK calls in <code>actions.ts</code>; verification + upsert in <code>webhook.ts</code>); webhook route at <span class="path">app/api/billing/webhook</span>.</li>
+        <li><strong>Env:</strong> <code>LEMONSQUEEZY_API_KEY</code>, <code>LEMONSQUEEZY_STORE_ID</code>, <code>LEMONSQUEEZY_WEBHOOK_SECRET</code>, <code>LEMONSQUEEZY_VARIANT_PRO_MONTHLY</code>, <code>LEMONSQUEEZY_VARIANT_PRO_ANNUAL</code> (all five required together); reuses <code>NEXT_PUBLIC_APP_URL</code> for the checkout redirect.</li>
+        <li><strong>SDK errors:</strong> the SDK returns <code>{ data, error }</code>; actions surface <code>error.message</code> rather than throwing (<code>onError</code> only logs).</li>
+        <li><strong>Failure mode:</strong> unconfigured → Pro-equivalent access, UI hidden, webhook/checkout refuse. Full detail: <a href="billing.html">Billing</a>.</li>
+      </ul>
+
+      <h2 id="resend">Resend (email)</h2>
+      <ul>
+        <li><strong>Used for:</strong> transactional auth email only — password reset + email verification.</li>
+        <li><strong>Where:</strong> <a href="../../src/lib/email.ts" class="path">src/lib/email.ts</a> — a single <code>sendEmail()</code> that POSTs to Resend's HTTP API (<code>https://api.resend.com/emails</code>); no SDK dependency.</li>
+        <li><strong>Env:</strong> <code>RESEND_API_KEY</code> (enables sending), <code>EMAIL_FROM</code> (verified sender; defaults to the Resend sandbox <code>onboarding@resend.dev</code>).</li>
+        <li><strong>Failure mode:</strong> no key → the message (including the action link) is logged to the server console and <em>not</em> sent — flows stay testable locally. A non-OK Resend response throws (BetterAuth surfaces it).</li>
+      </ul>
+      <div class="callout warn">
+        <div class="ctitle">Production email</div>
+        <p>
+          The default sender is Resend's sandbox, which is fine for testing but
+          limited. Configure a <strong>verified domain</strong> sender via
+          <code>EMAIL_FROM</code> before relying on deliverability in production.
+        </p>
+      </div>
+
+      <h2 id="google">Google OAuth</h2>
+      <ul>
+        <li><strong>Used for:</strong> "Continue with Google" sign-in.</li>
+        <li><strong>Where:</strong> server registration in <a href="../../src/lib/auth.ts" class="path">auth.ts</a> <code>socialProviders</code>; button in <a href="../../src/components/auth/auth-form.tsx" class="path">auth-form.tsx</a>.</li>
+        <li><strong>Env:</strong> <code>GOOGLE_CLIENT_ID</code> + <code>GOOGLE_CLIENT_SECRET</code> (register the provider), <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED="true"</code> (show the button). Redirect URI: <code>&lt;BETTER_AUTH_URL&gt;/api/auth/callback/google</code>.</li>
+        <li><strong>Failure mode:</strong> creds unset → provider not registered; flag not <code>"true"</code> → button hidden. Common error: redirect-URI mismatch.</li>
+      </ul>
+
+      <h2 id="none">Not integrated (by design)</h2>
+      <ul>
+        <li><strong>Analytics</strong> — none (no GA, PostHog, etc.).</li>
+        <li><strong>Error tracking / APM</strong> — none (no Sentry, no tracing).</li>
+        <li><strong>Object storage / CDN</strong> — none; no file uploads. Only static assets in <span class="path">public/</span> (incl. the optional <code>seal.glb</code>).</li>
+        <li><strong>Capture sources</strong> — no Slack/Jira/GitHub/Calendar/Notion. Quick Capture (paste text) is the manual analogue.</li>
+        <li><strong>Queue / scheduler</strong> — none; reminder "delivery" is an in-app nudge only.</li>
+      </ul>
+
+      <h2 id="future">Future integrations (structured to slot in)</h2>
+      <ul>
+        <li><strong>More auth providers</strong> — add to <code>socialProviders</code> like Google (env-gated).</li>
+        <li><strong>Capture sources</strong> — an <code>imports</code> table + per-source adapters under <span class="path">lib/integrations/</span>, writing wins through the existing <code>actions/wins.ts</code> surface.</li>
+        <li><strong>Reminder delivery</strong> — a scheduler reusing <span class="path">src/lib/email.ts</span> and the <code>captureReminderCadence</code> preference.</li>
+      </ul>
+
+      <h2 id="debug">Debugging notes</h2>
+      <ul>
+        <li>Confirm <em>which</em> integrations are live in an environment before chasing a "missing feature" bug — most are env-gated and silently off.</li>
+        <li>AI degraded silently → check the <code>source</code> badge in the UI and <code>[ai]</code> logs.</li>
+        <li>Email "not arriving" in dev → it's in the server console (no key).</li>
+        <li>Billing not reflecting a payment → inspect <code>billing_events</code> and webhook reachability.</li>
+        <li>Google callback failing → redirect URI mismatch.</li>
+        <li>Each integration's keys are server-only except the two <code>NEXT_PUBLIC_*</code> flags — see <a href="environment.html">Environment</a>.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Integrations · Cookd architecture</span>
+      <span><a href="ai-architecture.html">← AI Architecture</a> · <a href="environment.html">Environment →</a></span>
+    </footer>
+  </body>
+</html>
