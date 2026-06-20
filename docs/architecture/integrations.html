@@ -41,6 +41,7 @@
           <li><a href="#lemon">Lemon Squeezy</a></li>
           <li><a href="#resend">Resend (email)</a></li>
           <li><a href="#google">Google OAuth</a></li>
+          <li><a href="#observability">Observability (Sentry / PostHog / Vercel)</a></li>
           <li><a href="#none">Not integrated</a></li>
           <li><a href="#future">Future integrations</a></li>
           <li><a href="#debug">Debugging notes</a></li>
@@ -57,10 +58,13 @@
             <tr><td>Lemon Squeezy</td><td>Payments</td><td>Free/Pro billing</td><td><code>LEMONSQUEEZY_*</code> <span class="badge opt">opt</span></td><td>No gating, UI hidden</td></tr>
             <tr><td>Resend</td><td>Email</td><td>Auth email</td><td><code>RESEND_API_KEY</code> <span class="badge opt">opt</span></td><td>Links logged to console</td></tr>
             <tr><td>Google</td><td>OAuth</td><td>Social sign-in</td><td><code>GOOGLE_CLIENT_*</code> <span class="badge opt">opt</span></td><td>Button hidden</td></tr>
+            <tr><td>Sentry</td><td>Error tracking</td><td>Errors + tracing</td><td><code>NEXT_PUBLIC_SENTRY_DSN</code> <span class="badge opt">opt</span></td><td>No monitoring</td></tr>
+            <tr><td>PostHog</td><td>Analytics</td><td>Product analytics</td><td><code>NEXT_PUBLIC_POSTHOG_KEY</code> <span class="badge opt">opt</span></td><td>No events</td></tr>
+            <tr><td>Vercel</td><td>Analytics</td><td>Traffic + Web Vitals</td><td>— (on Vercel) <span class="badge opt">opt</span></td><td>No-ops off Vercel</td></tr>
           </tbody>
         </table>
       </div>
-      <p>No analytics, error-tracking, object storage, queue, or search service is integrated.</p>
+      <p>No object storage, queue, or search service is integrated. Observability (Sentry / PostHog / Vercel) is wired but dormant until keys are set — see <a href="#observability">below</a>.</p>
 
       <h2 id="db">PostgreSQL / Neon</h2>
       <ul>
@@ -111,10 +115,17 @@
         <li><strong>Failure mode:</strong> creds unset → provider not registered; flag not <code>"true"</code> → button hidden. Common error: redirect-URI mismatch.</li>
       </ul>
 
+      <h2 id="observability">Observability (Sentry / PostHog / Vercel)</h2>
+      <ul>
+        <li><strong>Used for:</strong> Sentry — errors + light tracing (client/server/edge); PostHog — product analytics (pageviews, autocapture, server-side domain events); Vercel — traffic + Core Web Vitals.</li>
+        <li><strong>Where:</strong> <span class="path">src/instrumentation.ts</span> + <span class="path">instrumentation-client.ts</span> (init), <span class="path">src/lib/observability/</span> (config, event registry, <code>captureServer</code>), <span class="path">next.config.ts</span> (<code>withSentryConfig</code> + <code>/ingest</code> PostHog proxy), <span class="path">src/app/layout.tsx</span> (Vercel widgets).</li>
+        <li><strong>Env:</strong> <code>NEXT_PUBLIC_SENTRY_DSN</code> (Sentry), <code>NEXT_PUBLIC_POSTHOG_KEY</code> + <code>NEXT_PUBLIC_POSTHOG_HOST</code> (PostHog), <code>SENTRY_ORG/PROJECT/AUTH_TOKEN</code> (CI source maps). Vercel needs no key.</li>
+        <li><strong>Privacy:</strong> conservative — no session replay; identify by id + email only; Sentry <code>sendDefaultPii:false</code> with request body/cookies scrubbed; PostHog <code>identified_only</code> profiles.</li>
+        <li><strong>Failure mode:</strong> each layer no-ops entirely when its key is unset — no init, no events, no error capture. Full detail: <a href="../features/OBSERVABILITY.md">OBSERVABILITY.md</a>.</li>
+      </ul>
+
       <h2 id="none">Not integrated (by design)</h2>
       <ul>
-        <li><strong>Analytics</strong> — none (no GA, PostHog, etc.).</li>
-        <li><strong>Error tracking / APM</strong> — none (no Sentry, no tracing).</li>
         <li><strong>Object storage / CDN</strong> — none; no file uploads. Only static assets in <span class="path">public/</span> (incl. the optional <code>seal.glb</code>).</li>
         <li><strong>Capture sources</strong> — no Slack/Jira/GitHub/Calendar/Notion. Quick Capture (paste text) is the manual analogue.</li>
         <li><strong>Queue / scheduler</strong> — none; reminder "delivery" is an in-app nudge only.</li>

@@ -12,7 +12,7 @@ verify each system against the code.
 | --- | --- | --- |
 | `./` (root) | Onboarding + this index | `AGENT_START_HERE.md`, `README.md` |
 | `architecture/` | Standalone HTML architecture reference (open in a browser) | `index.html` + 15 topic pages + `assets/style.css` |
-| `features/` | Current feature / system guides — the canonical "how it works now" | `ARCHITECTURE.md`, `AI.md`, `DESIGN_SYSTEM.md` |
+| `features/` | Current feature / system guides — the canonical "how it works now" | `ARCHITECTURE.md`, `AI.md`, `BILLING.md`, `DESIGN_SYSTEM.md`, `OBSERVABILITY.md` |
 | `operations/` | Runbooks: setup, testing, observability, deploy, security ops | *(empty)* |
 | `strategy/` | Roadmap / product / growth planning that still guides decisions | `ROADMAP.md` |
 | `archive/implementation/` | Completed implementation plans | *(empty)* |
@@ -35,6 +35,8 @@ next agent. Remove it when you add the first real doc.
   add a new one.
 - [`features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — design tokens, shadcn
   config, base-ui conventions, styling rules.
+- [`features/OBSERVABILITY.md`](features/OBSERVABILITY.md) — Sentry + PostHog +
+  Vercel logging strategy, event taxonomy, and privacy posture.
 - [`strategy/ROADMAP.md`](strategy/ROADMAP.md) — what shipped and what's deferred.
 
 ## Archived docs

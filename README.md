@@ -70,6 +70,10 @@ Open http://localhost:3000.
 | `LEMONSQUEEZY_STORE_ID` | no        | Lemon Squeezy store id (required with the API key). |
 | `LEMONSQUEEZY_WEBHOOK_SECRET` | no  | Verifies webhook requests at `/api/billing/webhook`. |
 | `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | Pro variant ids (the upgrade/downgrade paths). |
+| `NEXT_PUBLIC_SENTRY_DSN`   | no          | Turns on Sentry error + performance monitoring. Unset → no monitoring. |
+| `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | Source-map upload at build (CI). Only used when the auth token is set. |
+| `NEXT_PUBLIC_POSTHOG_KEY`  | no          | Turns on PostHog product analytics (client + server). Unset → no events. |
+| `NEXT_PUBLIC_POSTHOG_HOST` | no          | PostHog ingest host; default US (`https://us.i.posthog.com`). |
 
 ## Scripts
 
@@ -98,6 +102,14 @@ Optional **Free/Pro billing via Lemon Squeezy** (monthly + annual Pro, with
 upgrade/downgrade, cancel/resume, and a customer portal). It's off until the
 `LEMONSQUEEZY_*` env vars are set — until then the app runs with no plan limits.
 See [`docs/features/BILLING.md`](docs/features/BILLING.md).
+
+## Observability
+
+Optional, env-flagged monitoring in three layers: **Sentry** (errors + tracing),
+**PostHog** (product analytics, reverse-proxied through `/ingest`), and **Vercel**
+Analytics + Speed Insights. All dormant until their keys are set, with a
+conservative privacy posture (no session replay; identify by id + email only).
+See [`docs/features/OBSERVABILITY.md`](docs/features/OBSERVABILITY.md).
 
 ## Future work
 
