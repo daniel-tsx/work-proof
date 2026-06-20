@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>System Overview · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">System Overview</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Overview</div>
+        <h1>System Overview</h1>
+        <p class="summary">
+          The shape of the whole application: route groups, the
+          server/client boundary, the main feature modules, and the key
+          technical decisions that make the rest of the codebase predictable.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Scope: <b>whole app</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#structure">App structure</a></li>
+          <li><a href="#routes">Route groups &amp; pages</a></li>
+          <li><a href="#boundary">Frontend / backend boundary</a></li>
+          <li><a href="#modules">Main feature modules</a></li>
+          <li><a href="#server">Server responsibilities</a></li>
+          <li><a href="#client">Client responsibilities</a></li>
+          <li><a href="#external">External services</a></li>
+          <li><a href="#decisions">Key technical decisions</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+          <li><a href="#future">Future improvements</a></li>
+        </ol>
+      </div>
+
+      <h2 id="overview">Overview</h2>
+      <p>
+        Cookd is a single Next.js 16 application using the App Router. There is no
+        separate backend service — the "backend" is Server Components, Server
+        Actions, and two route handlers, all running inside the same Next.js
+        process and talking to one PostgreSQL database through Drizzle ORM. It is
+        a <strong>single-user, owner-scoped</strong> product: every row belongs to
+        one user, and there are no teams, sharing, or multi-tenant concerns.
+      </p>
+
+      <h2 id="structure">App structure</h2>
+      <pre class="diagram"><code>src/
+  app/                      Next.js App Router
+    layout.tsx              root layout (fonts, Providers, Toaster)
+    globals.css             Tailwind v4 theme + design tokens
+    <span class="accent">(marketing)/</span>            public, static — landing + /example
+    <span class="accent">(auth)/</span>                 login / signup / forgot / reset
+    <span class="accent">(app)/</span>                  authenticated product (requireUser gate)
+    api/
+      auth/[...all]/        BetterAuth handler (GET/POST)
+      billing/webhook/      Lemon Squeezy webhook (POST, node runtime)
+  components/
+    ui/                     shadcn primitives (base-nova / base-ui)
+    app/                    shell: sidebar, header, nav-user, helpers
+    &lt;feature&gt;/              wins, projects, insights, prep, reflect, billing…
+    marketing/ motion/      landing set-pieces + GSAP primitives
+  db/
+    index.ts                Drizzle client (postgres-js)
+    schema/                 one file per entity + relations
+    seed.ts                 demo data
+  lib/
+    auth.ts auth-client.ts  BetterAuth server + React client
+    session.ts              getSession() / requireUser()
+    email.ts                transactional email (Resend / console)
+    constants.ts            domain vocabulary (categories, formats, tones…)
+    validators/             Zod schemas
+    queries/                owner-scoped reads
+    actions/                Server Actions (mutations)
+    ai/                     Claude flows + deterministic fallbacks
+    billing/                Lemon Squeezy: config, plans, usage, webhook
+  hooks/                    use-mobile</code></pre>
+
+      <h2 id="routes">Route groups &amp; pages</h2>
+      <p>
+        Route groups (parenthesized folders) don't affect the URL — they group
+        pages by access level and give each group its own layout.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Group</th><th>Access</th><th>Pages</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>(marketing)</code></td>
+              <td>Public</td>
+              <td><code>/</code> (landing), <code>/example</code></td>
+            </tr>
+            <tr>
+              <td><code>(auth)</code></td>
+              <td>Public; redirect to <code>/dashboard</code> if signed in</td>
+              <td><code>/login</code>, <code>/signup</code>, <code>/forgot-password</code>, <code>/reset-password</code></td>
+            </tr>
+            <tr>
+              <td><code>(app)</code></td>
+              <td>Authenticated — layout calls <code>requireUser()</code></td>
+              <td><code>/dashboard</code>, <code>/wins</code> (+ <code>/new</code>, <code>/quick</code>, <code>/[id]</code>, <code>/[id]/edit</code>), <code>/projects</code>, <code>/review-cycles</code>, <code>/insights</code>, <code>/prep</code>, <code>/rubrics</code>, <code>/reflect</code>, <code>/brag-docs</code>, <code>/billing</code>, <code>/settings</code></td>
+            </tr>
+            <tr>
+              <td><code>api/</code></td>
+              <td>Mixed</td>
+              <td><code>api/auth/[...all]</code> (BetterAuth), <code>api/billing/webhook</code> (signature-verified)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout note">
+        <div class="ctitle">The authenticated shell</div>
+        <p>
+          <a href="../../src/app/(app)/layout.tsx" class="path">src/app/(app)/layout.tsx</a>
+          gates the whole group: it reads the session, redirects to
+          <code>/login</code> when absent, and renders the sidebar shell
+          (<code>AppSidebar</code> + sticky header). It also surfaces the
+          email-verification banner and passes <code>billingEnabled</code> to the
+          sidebar so the Billing link only shows when billing is configured.
+        </p>
+      </div>
+
+      <h2 id="boundary">Frontend / backend boundary</h2>
+      <p>
+        The default is <strong>Server Components</strong>. Pages are async server
+        components that call owner-scoped query helpers directly and render the
+        result. The boundary is crossed only where interactivity is needed:
+      </p>
+      <ul>
+        <li><strong>Reads</strong> happen in Server Components via <span class="path">src/lib/queries/*</span> — no client fetching, no API layer for the app's own data.</li>
+        <li><strong>Writes</strong> happen through <strong>Server Actions</strong> in <span class="path">src/lib/actions/*</span> (and <span class="path">src/lib/billing/actions.ts</span>), called from <code>"use client"</code> form components.</li>
+        <li><strong>Client components</strong> (<code>"use client"</code>) handle forms, toasts, tabs, dialogs, the AI panels, and anything stateful. They never touch the database — they call actions.</li>
+        <li><strong>Route handlers</strong> exist only for things that can't be Server Actions: the BetterAuth catch-all and the external Lemon Squeezy webhook.</li>
+      </ul>
+
+      <h2 id="modules">Main feature modules</h2>
+      <div class="card-grid">
+        <div class="card"><h3>Wins</h3><p class="muted">The core object. CRUD, Quick Capture (AI draft from text), Strengthen-a-win coaching, filters/search.</p></div>
+        <div class="card"><h3>Projects &amp; Review cycles</h3><p class="muted">Grouping containers for wins. Review-cycle detail doubles as a prep command center.</p></div>
+        <div class="card"><h3>Insights</h3><p class="muted">Trends over time, category/skill distribution, evidence strength, capture streak.</p></div>
+        <div class="card"><h3>Promotion prep &amp; Rubrics</h3><p class="muted">Map wins onto a competency framework (default or saved custom rubric) and score coverage.</p></div>
+        <div class="card"><h3>Brag docs</h3><p class="muted">Generate review drafts / packets / resume bullets; live Markdown preview, PDF + formatted export.</p></div>
+        <div class="card"><h3>Reflect</h3><p class="muted">Weekly reflection over recent wins → one-click manager status update.</p></div>
+        <div class="card"><h3>Billing</h3><p class="muted">Optional Free/Pro plans, usage meter, checkout / manage controls.</p></div>
+        <div class="card"><h3>Settings</h3><p class="muted">Profile, preferred tone, capture cadence, default review cycle, change password.</p></div>
+      </div>
+
+      <h2 id="server">Server-side responsibilities</h2>
+      <ul>
+        <li>Resolve the session and enforce auth (<code>requireUser()</code>) at the top of every page/layout and inside every action.</li>
+        <li>Validate all mutation input with Zod before touching the database.</li>
+        <li>Run all database reads/writes through Drizzle, owner-scoped by <code>userId</code>.</li>
+        <li>Call AI flows and external billing/email APIs from the server only (API keys never reach the client).</li>
+        <li>Trigger cache invalidation with <code>revalidatePath()</code> after mutations.</li>
+      </ul>
+
+      <h2 id="client">Client-side responsibilities</h2>
+      <ul>
+        <li>Form state + client-side Zod validation via React Hook Form (<code>@hookform/resolvers</code>).</li>
+        <li>Calling Server Actions and rendering optimistic/loading states (<code>useTransition</code>).</li>
+        <li>Toasts (<code>sonner</code>), theming (<code>next-themes</code>), tooltips, dialogs, tabs.</li>
+        <li>Markdown preview + export (print-to-PDF, formatted copy) for brag docs.</li>
+        <li>Landing-page motion (GSAP) and the optional 3D hero seal (R3F).</li>
+      </ul>
+
+      <h2 id="external">External services</h2>
+      <p>All are <strong>optional</strong> and the app degrades gracefully when any is unconfigured. See <a href="integrations.html">Integrations</a>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service</th><th>Used for</th><th>Gate</th></tr></thead>
+          <tbody>
+            <tr><td>PostgreSQL / Neon</td><td>All persistence</td><td><span class="badge">required</span> <code>DATABASE_URL</code></td></tr>
+            <tr><td>Anthropic Claude</td><td>AI flows</td><td><span class="badge opt">optional</span> <code>ANTHROPIC_API_KEY</code></td></tr>
+            <tr><td>Lemon Squeezy</td><td>Billing</td><td><span class="badge opt">optional</span> <code>LEMONSQUEEZY_*</code></td></tr>
+            <tr><td>Resend</td><td>Auth email</td><td><span class="badge opt">optional</span> <code>RESEND_API_KEY</code></td></tr>
+            <tr><td>Google OAuth</td><td>Social sign-in</td><td><span class="badge opt">optional</span> <code>GOOGLE_CLIENT_ID/SECRET</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="decisions">Key technical decisions</h2>
+      <ul class="lead-list">
+        <li><strong>Server-first, no API layer for own data.</strong> Reads in Server Components, writes via Server Actions. Fewer moving parts, no client/server schema drift.</li>
+        <li><strong>Owner scoping everywhere.</strong> Every query/action filters by <code>userId</code>; mutations match on <code>(id, userId)</code>. This is the primary authorization model — there are no roles.</li>
+        <li><strong>Graceful degradation by env.</strong> AI, billing, email, and Google are all feature-flagged by the presence of their env vars. The product is fully usable with only <code>DATABASE_URL</code> + auth secret.</li>
+        <li><strong>Provider isolation for AI.</strong> Claude calls live behind <span class="path">src/lib/ai/provider.ts</span>; each flow has a deterministic fallback so output never depends on a network call.</li>
+        <li><strong>Webhook is the billing source of truth.</strong> Subscription state is reconciled from signature-verified Lemon Squeezy webhooks; actions also write returned state for snappy UI.</li>
+        <li><strong>Drizzle <code>snake_case</code> casing.</strong> JS keys are camelCase, SQL columns snake_case. BetterAuth table consts must stay named <code>user/session/account/verification</code>.</li>
+      </ul>
+
+      <h2 id="debug">Things to check when debugging</h2>
+      <ul>
+        <li>Unexpected redirect to <code>/login</code>? The <code>(app)</code> layout or a <code>requireUser()</code> call found no session — check cookies and <code>BETTER_AUTH_URL</code>.</li>
+        <li>Data not updating after a save? Confirm the action calls <code>revalidatePath()</code> for the affected route(s).</li>
+        <li>A page can read another user's data? It almost certainly dropped the <code>userId</code> filter — every query helper takes a <code>userId</code>.</li>
+        <li>A feature's UI is missing? Check whether it's env-gated (billing link, Google button, AI badges) before assuming a bug.</li>
+        <li>RSC/serialization errors on build? A Server Component likely imported a client-only module or vice-versa.</li>
+      </ul>
+
+      <h2 id="future">Future improvement ideas</h2>
+      <ul>
+        <li>Add an <code>imports</code> table + <span class="path">lib/integrations/</span> adapters for Slack/GitHub/Jira capture (Quick Capture is the manual analogue).</li>
+        <li>Introduce a thin service layer if any action grows beyond validate → query → write → revalidate.</li>
+        <li>Add automated tests around owner scoping and the billing webhook (highest-risk surfaces).</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>System Overview · Cookd architecture</span>
+      <span><a href="index.html">Index</a> · <a href="data-flow.html">Data Flow →</a></span>
+    </footer>
+  </body>
+</html>

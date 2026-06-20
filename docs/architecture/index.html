@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture · Cookd</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span>
+        <span class="here">Architecture docs</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="../AGENT_START_HERE.md">AGENT_START_HERE ↗</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Architecture Documentation</div>
+        <h1>Cookd — Architecture Reference</h1>
+        <p class="summary">
+          A practical, project-specific map of how Cookd actually works — for
+          maintenance, debugging, refactoring, onboarding, and decisions. Every
+          page is grounded in the real codebase at the commit it was written
+          against. When a doc and the code disagree, the code wins.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Project: <b>Cookd</b> (work-proof)</span>
+          <span class="pill">Stage: <b>MVP, active development</b></span>
+        </div>
+      </header>
+
+      <div class="callout note">
+        <div class="ctitle">How to read these docs</div>
+        <p>
+          Open any <code>.html</code> file directly in a browser — no build step.
+          These architecture docs <em>complement</em> the Markdown source-of-truth
+          docs in <span class="path">docs/features/</span>. For a session-by-session
+          working baseline, start at
+          <a href="../AGENT_START_HERE.md">docs/AGENT_START_HERE.md</a>.
+        </p>
+      </div>
+
+      <h2 id="what">What Cookd is</h2>
+      <p>
+        Cookd is a private, single-user web app for knowledge workers to capture
+        work <strong>wins</strong> continuously and turn them into structured
+        career evidence: performance-review drafts, promotion packets, resume
+        bullets, status updates, and more. Wins carry light
+        situation/action/result structure plus impact category, metric, skills,
+        people, and evidence links, organized by <strong>projects</strong> and
+        <strong>review cycles</strong>.
+      </p>
+      <p>
+        AI features (Quick Capture, Strengthen-a-win, Promotion prep, brag-doc
+        generation) use Claude when <code>ANTHROPIC_API_KEY</code> is set and fall
+        back to deterministic, no-network generation otherwise — the app is fully
+        usable with no key. Optional Free/Pro billing runs through Lemon Squeezy
+        and is off until its env vars are set.
+      </p>
+
+      <h2 id="stack">Tech stack overview</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Technology</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Framework</td><td>Next.js <b>16.2.9</b> (App Router)</td><td>Server Components + Server Actions; React <b>19.2.4</b></td></tr>
+            <tr><td>Language</td><td>TypeScript 5</td><td><code>strict</code>, <code>@/*</code> path alias → <code>src/*</code></td></tr>
+            <tr><td>Styling</td><td>Tailwind CSS v4 + shadcn/ui (<code>base-nova</code>)</td><td>Built on <code>@base-ui/react</code> (<code>render</code> prop, not Radix <code>asChild</code>)</td></tr>
+            <tr><td>Motion / 3D</td><td>GSAP + React-Three-Fiber</td><td>Flag-gated 3D hero seal</td></tr>
+            <tr><td>Forms</td><td>React Hook Form 7 + Zod 4</td><td>Validators in <span class="path">src/lib/validators/</span></td></tr>
+            <tr><td>Database</td><td>PostgreSQL (Neon-compatible) + Drizzle ORM 0.45</td><td><code>postgres</code> driver, <code>prepare: false</code>, snake_case casing</td></tr>
+            <tr><td>Auth</td><td>BetterAuth 1.6.19</td><td>Email/password + reset + verify + env-gated Google</td></tr>
+            <tr><td>AI</td><td><code>@anthropic-ai/sdk</code> → Claude</td><td>Default <code>claude-sonnet-4-6</code>; deterministic fallbacks</td></tr>
+            <tr><td>Billing</td><td>Lemon Squeezy</td><td>Optional Free/Pro; signature-verified webhook</td></tr>
+            <tr><td>Email</td><td>Resend (HTTP API)</td><td>Console fallback when unkeyed</td></tr>
+            <tr><td>Package manager</td><td>pnpm 10.26</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="docs">All architecture docs</h2>
+      <div class="card-grid">
+        <a class="card" href="system-overview.html">
+          <div class="card-kicker">Overview</div>
+          <h3>System Overview</h3>
+          <p class="muted">App structure, route groups, frontend/backend boundaries, key decisions.</p>
+        </a>
+        <a class="card" href="data-flow.html">
+          <div class="card-kicker">Lifecycle</div>
+          <h3>Data Flow</h3>
+          <p class="muted">How a user action travels through actions, validation, DB, and revalidation.</p>
+        </a>
+        <a class="card" href="database.html">
+          <div class="card-kicker">Persistence</div>
+          <h3>Database</h3>
+          <p class="muted">Drizzle schema, tables, relations, migrations, seed, query patterns.</p>
+        </a>
+        <a class="card" href="authentication.html">
+          <div class="card-kicker">Identity</div>
+          <h3>Authentication</h3>
+          <p class="muted">BetterAuth, sessions, route guards, login/reset/verify flows.</p>
+        </a>
+        <a class="card" href="security.html">
+          <div class="card-kicker">Hardening</div>
+          <h3>Security</h3>
+          <p class="muted">Owner scoping, headers, webhook verification, input validation, gaps.</p>
+        </a>
+        <a class="card" href="billing.html">
+          <div class="card-kicker">Monetization</div>
+          <h3>Billing</h3>
+          <p class="muted">Lemon Squeezy Free/Pro, entitlements, webhook, gating points.</p>
+        </a>
+        <a class="card" href="api.html">
+          <div class="card-kicker">Endpoints</div>
+          <h3>API &amp; Server Actions</h3>
+          <p class="muted">Route handlers and the Server Action surface, input/output, auth.</p>
+        </a>
+        <a class="card" href="ai-architecture.html">
+          <div class="card-kicker">Intelligence</div>
+          <h3>AI Architecture</h3>
+          <p class="muted">The four flows, provider isolation, grounding, fallbacks, cost.</p>
+        </a>
+        <a class="card" href="frontend-architecture.html">
+          <div class="card-kicker">Client</div>
+          <h3>Frontend Architecture</h3>
+          <p class="muted">Routing, layouts, components, forms, styling, design system.</p>
+        </a>
+        <a class="card" href="backend-architecture.html">
+          <div class="card-kicker">Server</div>
+          <h3>Backend Architecture</h3>
+          <p class="muted">Actions, queries, services, runtime constraints, error handling.</p>
+        </a>
+        <a class="card" href="integrations.html">
+          <div class="card-kicker">Third-party</div>
+          <h3>Integrations</h3>
+          <p class="muted">Anthropic, Lemon Squeezy, Resend, Postgres/Neon, Google OAuth.</p>
+        </a>
+        <a class="card" href="environment.html">
+          <div class="card-kicker">Config</div>
+          <h3>Environment</h3>
+          <p class="muted">Every env var, required vs optional, local + production setup.</p>
+        </a>
+        <a class="card" href="deployment.html">
+          <div class="card-kicker">Runtime</div>
+          <h3>Deployment</h3>
+          <p class="muted">Build/dev commands, runtime assumptions, migrations, prod checklist.</p>
+        </a>
+        <a class="card" href="testing.html">
+          <div class="card-kicker">Quality</div>
+          <h3>Testing &amp; QA</h3>
+          <p class="muted">Typecheck, lint, build, and the manual QA checklist (no test runner yet).</p>
+        </a>
+        <a class="card" href="maintenance.html">
+          <div class="card-kicker">Upkeep</div>
+          <h3>Maintenance</h3>
+          <p class="muted">Common tasks, risky files, dependency notes, tech debt, release checklist.</p>
+        </a>
+      </div>
+
+      <h2 id="map">High-level architecture map</h2>
+      <pre class="diagram"><code>                    ┌──────────────────────────────────────────┐
+   Browser           │              Next.js 16 (App Router)       │
+   (React 19) ◀────▶ │                                            │
+                     │  <span class="accent">(marketing)</span>  public landing + /example      │
+                     │  <span class="accent">(auth)</span>       login / signup / reset / verify│
+                     │  <span class="accent">(app)</span>        authed product — requireUser() │
+                     │      dashboard · wins · projects ·         │
+                     │      review-cycles · insights · prep ·     │
+                     │      rubrics · reflect · brag-docs ·       │
+                     │      billing · settings                    │
+                     └───────┬───────────────────────┬───────────┘
+                             │ Server Actions        │ Route handlers
+                             ▼                        ▼
+              src/lib/actions/*           src/app/api/auth/[...all]   (BetterAuth)
+              (mutations, Zod-validated)  src/app/api/billing/webhook (Lemon Squeezy)
+                             │
+            ┌────────────────┼─────────────────┬──────────────────┐
+            ▼                ▼                 ▼                  ▼
+     src/lib/queries/*  src/lib/ai/*    src/lib/billing/*   src/lib/email.ts
+     (owner-scoped      (Claude +       (entitlements,      (Resend / console)
+      reads)             fallbacks)      usage, webhook)
+            │                │                 │
+            ▼                ▼                 ▼
+     ┌──────────────────────────────────────────────┐    ┌───────────────┐
+     │   Drizzle ORM  ──▶  PostgreSQL (Neon)         │    │ External APIs │
+     │   src/db/schema/*                             │    │ Anthropic     │
+     └──────────────────────────────────────────────┘    │ Lemon Squeezy │
+                                                          │ Resend        │
+                                                          │ Google OAuth  │
+                                                          └───────────────┘</code></pre>
+
+      <h2 id="commands">Important commands</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>pnpm dev</code></td><td>Start the dev server at <code>http://localhost:3000</code></td></tr>
+            <tr><td><code>pnpm build</code></td><td>Production build (catches RSC / route errors)</td></tr>
+            <tr><td><code>pnpm typecheck</code></td><td><code>tsc --noEmit</code></td></tr>
+            <tr><td><code>pnpm lint</code></td><td>ESLint (<code>eslint-config-next</code>)</td></tr>
+            <tr><td><code>pnpm db:push</code></td><td>Sync Drizzle schema directly to the database</td></tr>
+            <tr><td><code>pnpm db:generate</code></td><td>Generate SQL migration files from the schema</td></tr>
+            <tr><td><code>pnpm db:migrate</code></td><td>Apply generated migrations</td></tr>
+            <tr><td><code>pnpm db:studio</code></td><td>Open Drizzle Studio</td></tr>
+            <tr><td><code>pnpm db:seed</code></td><td>Load demo data (<code>demo@cookd.work</code> / <code>cookd-demo</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="ctitle">No test runner</div>
+        <p>
+          There is no automated test suite. "Verification" means
+          <code>typecheck</code> + <code>lint</code> + <code>build</code> + a
+          manual run. Don't claim tests pass — there are none. See
+          <a href="testing.html">Testing &amp; QA</a>.
+        </p>
+      </div>
+
+      <h2 id="dirs">Important directories</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Path</th><th>What lives here</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">src/app/(marketing|auth|app)/</span></td><td>Route groups: public, auth, and authenticated product</td></tr>
+            <tr><td><span class="path">src/app/api/</span></td><td>Route handlers: BetterAuth catch-all + billing webhook</td></tr>
+            <tr><td><span class="path">src/db/schema/</span></td><td>Drizzle tables (one file per entity) + relations</td></tr>
+            <tr><td><span class="path">src/lib/actions/</span></td><td>Server Actions (mutations; auth-guarded, revalidate)</td></tr>
+            <tr><td><span class="path">src/lib/queries/</span></td><td>Owner-scoped read helpers</td></tr>
+            <tr><td><span class="path">src/lib/ai/</span></td><td>AI flows: provider isolation + per-flow files + fallbacks</td></tr>
+            <tr><td><span class="path">src/lib/billing/</span></td><td>Lemon Squeezy config, plans, usage, webhook, actions</td></tr>
+            <tr><td><span class="path">src/lib/validators/</span></td><td>Zod schemas (one per entity)</td></tr>
+            <tr><td><span class="path">src/components/</span></td><td><code>ui/</code> primitives, <code>app/</code> shell, feature components</td></tr>
+            <tr><td><span class="path">drizzle/</span></td><td>Generated SQL migrations + snapshots (<code>0000</code>–<code>0005</code>)</td></tr>
+            <tr><td><span class="path">docs/</span></td><td>Markdown source-of-truth + this <code>architecture/</code> set</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="status">Documented vs. needs review</h2>
+      <p>Honest status of what these docs cover and where the codebase has gaps:</p>
+      <ul class="lead-list">
+        <li><span class="badge ok">documented</span> Architecture layering, routing, data model, auth, AI, billing, security headers, env vars — all verified against code.</li>
+        <li><span class="badge opt">optional/flagged</span> Billing (Lemon Squeezy), AI (Anthropic), email (Resend), and Google sign-in are all <strong>off by default</strong> and degrade gracefully when unconfigured.</li>
+        <li><span class="badge no">not implemented</span> No deployment/CI config in-repo, no Content-Security-Policy, no automated tests, no rate limiting, no analytics, no teams/sharing, no third-party capture integrations.</li>
+        <li><span class="badge no">needs review</span> Local email/password sign-in 500s have been observed in dev — see <a href="authentication.html#debug">Authentication → debugging</a>.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Cookd architecture docs · generated from code review</span>
+      <span><a href="../README.md">../README.md</a> · <a href="../features/ARCHITECTURE.md">features/ARCHITECTURE.md</a></span>
+    </footer>
+  </body>
+</html>
