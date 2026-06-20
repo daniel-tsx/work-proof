@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 import { Providers } from "@/components/providers";
@@ -46,6 +48,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
         <Toaster position="top-center" />
+        {/* Traffic + Web Vitals. No-ops off Vercel and in dev. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
