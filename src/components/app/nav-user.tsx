@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronsUpDown, CreditCard, LogOut, Settings } from "lucide-react";
+import { ChevronsUpDown, CreditCard, LogOut, Settings, Shield } from "lucide-react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
 
@@ -27,6 +27,7 @@ import {
 type Props = {
   user: { name: string; email: string; image?: string | null };
   billingEnabled?: boolean;
+  isAdmin?: boolean;
 };
 
 function initials(name: string) {
@@ -39,7 +40,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function NavUser({ user, billingEnabled }: Props) {
+export function NavUser({ user, billingEnabled, isAdmin }: Props) {
   const router = useRouter();
   const { isMobile } = useSidebar();
 
@@ -101,6 +102,12 @@ export function NavUser({ user, billingEnabled }: Props) {
               <DropdownMenuItem render={<Link href="/billing" />}>
                 <CreditCard />
                 Billing
+              </DropdownMenuItem>
+            )}
+            {isAdmin && (
+              <DropdownMenuItem render={<Link href="/admin" />}>
+                <Shield />
+                Admin dashboard
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
