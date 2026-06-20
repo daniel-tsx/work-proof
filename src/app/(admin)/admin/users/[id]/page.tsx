@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 
+import { UserActions } from "@/components/admin/user-actions";
 import { PageHeader } from "@/components/app/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -159,6 +160,15 @@ export default async function AdminUserDetailPage({
             )}
           </CardContent>
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <UserActions
+          userId={user.id}
+          name={user.name}
+          role={profile?.role ?? ""}
+          emailVerified={user.emailVerified}
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
