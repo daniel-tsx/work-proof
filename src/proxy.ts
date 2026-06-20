@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
  * Proxy (Next.js 16's renamed Middleware). Its only job here is to IP rate-limit
@@ -28,13 +28,6 @@ const SENSITIVE_AUTH_PATHS = [
   "/send-verification-email",
 ];
 
-/** Best-effort client IP from proxy headers (NextRequest has no `.ip`). */
-function clientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
-}
-
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -44,7 +37,7 @@ export async function proxy(request: NextRequest) {
 
   if (!isSensitive) return NextResponse.next();
 
-  const { success, retryAfter } = await rateLimit("auth", clientIp(request));
+  const { success, retryAfter } = await rateLimit("auth", clientIp(request.headers));
   if (success) return NextResponse.next();
 
   return NextResponse.json(

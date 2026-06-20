@@ -16,15 +16,31 @@ export async function cached<T>(
 ): Promise<T> {
   if (!redis) return fn();
 
-  const hit = await redis.get<T>(key);
-  if (hit !== null && hit !== undefined) return hit;
+  // A cache outage must never break the underlying read: on any Redis error we
+  // fall through to a live computation (and best-effort repopulate).
+  try {
+    const hit = await redis.get<T>(key);
+    if (hit !== null && hit !== undefined) return hit;
+  } catch (error) {
+    console.error(`[cache] read failed for "${key}", computing live:`, error);
+    return fn();
+  }
 
   const fresh = await fn();
-  await redis.set(key, fresh, { ex: ttlSeconds });
+  try {
+    await redis.set(key, fresh, { ex: ttlSeconds });
+  } catch (error) {
+    console.error(`[cache] write failed for "${key}":`, error);
+  }
   return fresh;
 }
 
 /** Drops a cached entry so the next read recomputes. No-op when Upstash is off. */
 export async function invalidate(key: string): Promise<void> {
-  if (redis) await redis.del(key);
+  if (!redis) return;
+  try {
+    await redis.del(key);
+  } catch (error) {
+    console.error(`[cache] invalidate failed for "${key}":`, error);
+  }
 }

@@ -6,7 +6,7 @@ import {
   verifyWebhookSignature,
   webhookHasMeta,
 } from "@/lib/billing/webhook";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 // HMAC verification needs the raw body and node:crypto.
 export const runtime = "nodejs";
@@ -20,11 +20,7 @@ export async function POST(request: Request) {
   // Defense-in-depth flood guard only — the real security boundary is the HMAC
   // signature check below. Keyed by source IP and set well above Lemon Squeezy's
   // real delivery rate; no-ops when Upstash isn't configured.
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown";
-  const limited = await rateLimit("webhook", ip);
+  const limited = await rateLimit("webhook", clientIp(request.headers));
   if (!limited.success) {
     return new Response("Too many requests.", {
       status: 429,
