@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-20** (against code at this commit; observability layer added — Sentry + PostHog + Vercel, env-flagged)
+Status: **current** · Last verified: **2026-06-21** (against code at this commit; Upstash rate limiting + admin-overview cache added, env-flagged/fail-open)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -66,6 +66,7 @@ integrations — out of MVP scope by design.
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
+| Rate limiting / cache | **Upstash** (optional, env-flagged, **fails open**): `src/proxy.ts` IP-limits sensitive auth POSTs; AI actions + billing actions + the billing webhook are limited; `getAdminOverview` is cached 60s. All no-op without `UPSTASH_*`. | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts`, [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) |
 | Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
 | Observability | **Sentry** (errors + tracing), **PostHog** (product analytics, server-side domain events via `posthog-node`, `/ingest` reverse proxy), **Vercel** Analytics + Speed Insights. All env-flagged/dormant; conservative privacy (no replay, id+email, `sendDefaultPii:false`). | `src/instrumentation*.ts`, `src/lib/observability/*`, `next.config.ts`, [`OBSERVABILITY.md`](features/OBSERVABILITY.md) |
 
@@ -99,6 +100,7 @@ As of last-verified date:
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. |
 | Admin | `src/lib/admin/*`, `src/app/(admin)/admin/**` | [`features/ADMIN.md`](features/ADMIN.md) | Gated by `requireAdmin()` (env `ADMIN_EMAIL`, no DB role; non-admins 404). Queries are **cross-account, not owner-scoped** — admin-only by design. Safe actions only (no deletes). |
+| Rate limiting / cache | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts` | [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) | Optional Upstash; **fails open** when `UPSTASH_*` unset. Presets: `auth`/`ai`/`billing`/`webhook`. Only cache non-sensitive cross-account data. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
 
@@ -176,6 +178,7 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | `next.config.ts` (`withSentryConfig`) | Source-map upload at build; only runs when the auth token is set (CI). |
 | `NEXT_PUBLIC_POSTHOG_KEY` | no | `src/lib/observability/*` | Enables PostHog client + server analytics. Unset → no events. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | no | `src/lib/observability/config.ts` | Ingest host for server-side capture; default `https://us.i.posthog.com` (EU: `https://eu.i.posthog.com`). |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | `src/lib/upstash/redis.ts` | Enable Upstash rate limiting + admin-overview cache. Unset → limiters fail open, cache passes through. Recommended in production. |
 
 ## Before ending a task — checklist
 

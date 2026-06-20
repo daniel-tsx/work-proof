@@ -21,6 +21,7 @@ import {
 import { emptyToNull } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 import { getRubric } from "@/lib/queries/rubrics";
 import { listWins } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
@@ -95,6 +96,9 @@ export async function runReadiness(input: ReadinessFormInput) {
         : "No wins in this range. Capture a few wins first.",
     };
   }
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
 
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
