@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/app/app-sidebar";
+import { IdentifyUser } from "@/components/app/identify-user";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { VerifyEmailBanner } from "@/components/auth/verify-email-banner";
 import { Separator } from "@/components/ui/separator";
@@ -32,6 +33,7 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
+      <IdentifyUser id={session.user.id} email={session.user.email} />
       <AppSidebar user={user} billingEnabled={isBillingConfigured()} />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/70 px-4 backdrop-blur-xl">
