@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deployment · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Deployment</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Runtime</div>
+        <h1>Deployment &amp; Runtime</h1>
+        <p class="summary">
+          How Cookd builds and runs. There is no deployment config committed in the
+          repo yet — this page documents the runtime assumptions, the commands,
+          and a production checklist so a target platform can be wired up safely.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot review"></span> Status: <b>partly unspecified — needs review</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="callout warn">
+        <div class="ctitle">No deploy config in-repo</div>
+        <p>
+          There is <strong>no</strong> <code>vercel.json</code>, Dockerfile, CI
+          workflow, or other deploy/host config in the repository. Hosting is
+          <span class="badge no">not implemented / undecided</span>. The app is a
+          standard Next.js 16 App Router project, so any Next-capable host works;
+          the notes below are the assumptions to honor.
+        </p>
+      </div>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#commands">Build &amp; run commands</a></li>
+          <li><a href="#runtime">Runtime assumptions</a></li>
+          <li><a href="#node">Node / edge usage</a></li>
+          <li><a href="#db">Database deployment &amp; migrations</a></li>
+          <li><a href="#storage">Storage / CDN</a></li>
+          <li><a href="#cron">Cron / scheduled jobs</a></li>
+          <li><a href="#webhook">Webhook reachability</a></li>
+          <li><a href="#checklist">Production checklist</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="commands">Build &amp; run commands</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>pnpm install</code></td><td>Install deps (pnpm 10.26; <code>packageManager</code> pinned)</td></tr>
+            <tr><td><code>pnpm build</code></td><td>Production build (<code>next build</code>)</td></tr>
+            <tr><td><code>pnpm start</code></td><td>Serve the production build (<code>next start</code>)</td></tr>
+            <tr><td><code>pnpm dev</code></td><td>Dev server (<code>next dev</code>) at <code>:3000</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="runtime">Runtime assumptions</h2>
+      <ul>
+        <li>Next.js <strong>16.2.9</strong>, React <strong>19.2.4</strong>, Node-compatible runtime.</li>
+        <li>A reachable PostgreSQL (Neon-compatible). Use the <strong>pooled</strong> connection string — the Drizzle client sets <code>prepare: false</code> for pgbouncer.</li>
+        <li>Environment variables provided by the host (see <a href="environment.html">Environment</a>). Only <code>DATABASE_URL</code> + <code>BETTER_AUTH_SECRET</code> + the URLs are strictly required.</li>
+        <li><code>BETTER_AUTH_URL</code> / <code>NEXT_PUBLIC_APP_URL</code> must equal the deployed origin (HTTPS) for auth + OAuth + checkout redirects.</li>
+      </ul>
+
+      <h2 id="node">Node / edge usage</h2>
+      <ul>
+        <li>Most server code runs on the default Next.js server runtime.</li>
+        <li>The billing webhook <strong>pins Node</strong>: <code>export const runtime = "nodejs"</code> (+ <code>dynamic = "force-dynamic"</code>) because it uses <code>node:crypto</code> for HMAC. Don't move it to the edge.</li>
+        <li>No other route declares a runtime; there is no edge-specific code.</li>
+      </ul>
+
+      <h2 id="db">Database deployment &amp; migrations</h2>
+      <ul>
+        <li>Provision Postgres (Neon recommended for the pooled endpoint + serverless fit).</li>
+        <li>Apply schema before/at deploy: <code>pnpm db:migrate</code> (applies the committed <span class="path">drizzle/</span> migrations <code>0000</code>–<code>0005</code>) or <code>pnpm db:push</code> for a direct sync.</li>
+        <li>Migrations are <strong>not</strong> run automatically by the app — make them a deploy step.</li>
+        <li>Seeding (<code>pnpm db:seed</code>) is for demo/dev only; don't run it in production.</li>
+      </ul>
+      <div class="callout note">
+        <div class="ctitle">Migration ordering</div>
+        <p>
+          Run migrations <em>before</em> serving new code that depends on new
+          columns/tables (e.g. rubrics needs <code>0005</code>, billing needs
+          <code>0003</code>–<code>0004</code>). See <a href="database.html#migrations">Database → Migrations</a>.
+        </p>
+      </div>
+
+      <h2 id="storage">Storage / CDN</h2>
+      <ul>
+        <li>No object storage and no file uploads. The only binary asset is the optional 3D model <span class="path">public/models/seal.glb</span>, served as a static asset.</li>
+        <li>Static assets in <span class="path">public/</span> are served by Next.js / the host's CDN. No external CDN is configured.</li>
+        <li>Fonts are loaded via <code>next/font</code> (Geist, Geist Mono, Fraunces) — self-hosted at build, no runtime font CDN.</li>
+      </ul>
+
+      <h2 id="cron">Cron / scheduled jobs</h2>
+      <p>
+        <strong>None.</strong> No cron, queue, or scheduled task exists. The
+        capture-reminder cadence is an in-app nudge only. If reminder
+        <em>delivery</em> is added later, it needs a scheduler (host cron or an
+        external trigger) calling a route that reuses <span class="path">src/lib/email.ts</span>.
+      </p>
+
+      <h2 id="webhook">Webhook reachability</h2>
+      <ul>
+        <li>If billing is on, Lemon Squeezy must reach <code>&lt;APP_URL&gt;/api/billing/webhook</code> over the public internet.</li>
+        <li>In local dev, expose it with a tunnel (e.g. an HTTPS tunnel) and point the LS webhook there.</li>
+        <li>The endpoint must receive the <strong>raw body</strong> intact for HMAC verification — avoid any proxy that mutates the body.</li>
+      </ul>
+
+      <h2 id="checklist">Production checklist</h2>
+      <ul class="lead-list">
+        <li>☐ <code>DATABASE_URL</code> (pooled), <code>BETTER_AUTH_SECRET</code> (strong), <code>BETTER_AUTH_URL</code> + <code>NEXT_PUBLIC_APP_URL</code> = real HTTPS origin.</li>
+        <li>☐ Migrations applied (<code>db:migrate</code>) and verified.</li>
+        <li>☐ <code>pnpm build</code> passes; <code>pnpm typecheck</code> + <code>pnpm lint</code> clean.</li>
+        <li>☐ Optional integrations configured if used: Anthropic, Lemon Squeezy (+ webhook subscribed to <code>subscription_*</code>), Resend (verified sender), Google (redirect URI).</li>
+        <li>☐ Security headers verified live (the four from <code>next.config.ts</code>); consider adding a CSP.</li>
+        <li>☐ Webhook endpoint reachable and signature-verifying (test event → row in <code>billing_events</code>).</li>
+        <li>☐ Don't run <code>db:seed</code> against production.</li>
+        <li>☐ Plan for log/error visibility — there's no built-in error reporter (see <a href="backend-architecture.html#logging">Backend → Logging</a>).</li>
+      </ul>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Build fails on RSC boundary → a client-only import leaked into a Server Component (or vice-versa).</li>
+        <li>Auth broken in prod but fine locally → <code>BETTER_AUTH_URL</code>/<code>NEXT_PUBLIC_APP_URL</code> mismatch with the deployed origin.</li>
+        <li>Webhook 401 in prod → a proxy altered the raw body, or the secret differs from the LS dashboard.</li>
+        <li>"relation does not exist" after deploy → migrations weren't run as a deploy step.</li>
+        <li>Webhook works locally (tunnel) but not in prod → endpoint not publicly reachable or wrong URL registered.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Deployment · Cookd architecture</span>
+      <span><a href="environment.html">← Environment</a> · <a href="testing.html">Testing →</a></span>
+    </footer>
+  </body>
+</html>

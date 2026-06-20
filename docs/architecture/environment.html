@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Environment · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Environment</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Config</div>
+        <h1>Environment &amp; Configuration</h1>
+        <p class="summary">
+          Every environment variable Cookd reads, whether it's required, what uses
+          it, and how to set up local vs. production. Only two are truly required;
+          the rest feature-flag optional integrations.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Template: <b><a href="../../.env.example">.env.example</a></b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#required">Required variables</a></li>
+          <li><a href="#optional">Optional variables</a></li>
+          <li><a href="#public">Public vs. server-only</a></li>
+          <li><a href="#local">Local development setup</a></li>
+          <li><a href="#prod">Production setup</a></li>
+          <li><a href="#secrets">Secret handling</a></li>
+          <li><a href="#misconfig">Common misconfigurations</a></li>
+        </ol>
+      </div>
+
+      <div class="callout danger">
+        <div class="ctitle">No real secrets in docs</div>
+        <p>
+          This page documents variable <em>names and purpose</em> only. Never
+          commit real values — <code>.env</code> is gitignored; only
+          <code>.env.example</code> (placeholders) is committed.
+        </p>
+      </div>
+
+      <h2 id="required">Required variables</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>DATABASE_URL</code></td><td><span class="path">db/index.ts</span>, <span class="path">drizzle.config.ts</span>, <span class="path">db/seed.ts</span></td><td>Postgres / Neon connection string. Use the Neon pooled string for the app.</td></tr>
+            <tr><td><code>BETTER_AUTH_SECRET</code></td><td>BetterAuth (internal)</td><td>Long random secret for session signing. Generate with <code>openssl rand -base64 32</code>.</td></tr>
+            <tr><td><code>BETTER_AUTH_URL</code></td><td><span class="path">lib/auth.ts</span> (<code>baseURL</code>)</td><td>App base URL, e.g. <code>http://localhost:3000</code>. Used for auth callbacks.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted"><code>NEXT_PUBLIC_APP_URL</code> is "recommended" rather than strictly required, but auth-client and billing redirects need it — set it whenever you set <code>BETTER_AUTH_URL</code>.</p>
+
+      <h2 id="optional">Optional variables</h2>
+      <h4>App / client</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
+          <tbody>
+            <tr><td><code>NEXT_PUBLIC_APP_URL</code></td><td><span class="path">lib/auth-client.ts</span>, billing checkout</td><td>Client auth base URL + checkout redirect. Recommended.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Email (Resend)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
+          <tbody>
+            <tr><td><code>RESEND_API_KEY</code></td><td><span class="path">lib/email.ts</span></td><td>Sends auth mail via Resend. Unset → links logged to console.</td></tr>
+            <tr><td><code>EMAIL_FROM</code></td><td><span class="path">lib/email.ts</span></td><td>Verified sender. Default: <code>Cookd &lt;onboarding@resend.dev&gt;</code> (sandbox).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Google sign-in</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code></td><td><span class="path">lib/auth.ts</span></td><td>Registers the Google provider when <strong>both</strong> are set.</td></tr>
+            <tr><td><code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code></td><td><span class="path">components/auth/auth-form.tsx</span></td><td><code>"true"</code> shows the "Continue with Google" button.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>AI (Anthropic)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
+          <tbody>
+            <tr><td><code>ANTHROPIC_API_KEY</code></td><td><span class="path">lib/ai/{index,claude,provider,…}.ts</span></td><td>Enables Claude generation. Unset → deterministic fallback.</td></tr>
+            <tr><td><code>ANTHROPIC_MODEL</code></td><td><span class="path">lib/ai/provider.ts</span>, <span class="path">claude.ts</span></td><td>Overrides default <code>claude-sonnet-4-6</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Billing (Lemon Squeezy) — all five required together to turn billing on</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>LEMONSQUEEZY_API_KEY</code></td><td><span class="path">billing/config.ts</span></td><td>API key (use a test-mode key in dev).</td></tr>
+            <tr><td><code>LEMONSQUEEZY_STORE_ID</code></td><td><span class="path">billing/config.ts</span></td><td>Store id (number).</td></tr>
+            <tr><td><code>LEMONSQUEEZY_WEBHOOK_SECRET</code></td><td><span class="path">billing/webhook.ts</span></td><td>HMAC secret verifying webhook requests.</td></tr>
+            <tr><td><code>LEMONSQUEEZY_VARIANT_PRO_MONTHLY</code></td><td><span class="path">billing/plans.ts</span></td><td>Pro monthly variant id.</td></tr>
+            <tr><td><code>LEMONSQUEEZY_VARIANT_PRO_ANNUAL</code></td><td><span class="path">billing/plans.ts</span></td><td>Pro annual variant id.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Frontend flag (build-time)</h4>
+      <p><code>HERO_3D_ENABLED</code> toggles the optional 3D hero seal (loads <span class="path">public/models/seal.glb</span>). See <a href="frontend-architecture.html#motion">Frontend → Motion &amp; 3D</a> and <span class="path">public/models/README.md</span>.</p>
+
+      <h2 id="public">Public vs. server-only</h2>
+      <ul>
+        <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>.</li>
+        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="ctitle">Don't add NEXT_PUBLIC_ to a secret</div>
+        <p>
+          Any var prefixed <code>NEXT_PUBLIC_</code> is inlined into the client
+          bundle. Never prefix a key/secret that way.
+        </p>
+      </div>
+
+      <h2 id="local">Local development setup</h2>
+      <pre><code>pnpm install
+cp .env.example .env        # fill DATABASE_URL + BETTER_AUTH_SECRET (+ URL)
+pnpm db:push                # create tables
+pnpm db:seed                # optional: demo@cookd.work / cookd-demo
+pnpm dev                    # http://localhost:3000</code></pre>
+      <p>
+        With only <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, and
+        the URLs set, the app is fully functional: AI uses fallbacks, email logs to
+        the console, billing is off (full access), Google is hidden.
+      </p>
+
+      <h2 id="prod">Production setup</h2>
+      <ul>
+        <li>Set the three required vars + <code>NEXT_PUBLIC_APP_URL</code> to the production origin (HTTPS).</li>
+        <li><code>BETTER_AUTH_URL</code> and <code>NEXT_PUBLIC_APP_URL</code> must match the real origin (auth callbacks + OAuth redirect URIs depend on it).</li>
+        <li>Add optional integration vars as needed: Anthropic (AI), all five Lemon Squeezy (billing) + the webhook subscribed to <code>&lt;APP_URL&gt;/api/billing/webhook</code>, Resend with a verified <code>EMAIL_FROM</code>, Google creds + redirect URI.</li>
+        <li>Run migrations against the production DB (<code>db:migrate</code> or <code>db:push</code>) — see <a href="deployment.html">Deployment</a>.</li>
+      </ul>
+
+      <h2 id="secrets">Secret handling</h2>
+      <ul>
+        <li>Store secrets in the host's env/secret manager — never in the repo.</li>
+        <li><code>.env.example</code> is force-committed past the <code>.env*</code> gitignore via a <code>!.env.example</code> rule; it holds placeholders only.</li>
+        <li>Rotate <code>BETTER_AUTH_SECRET</code> only with intent — it invalidates existing sessions.</li>
+        <li>Use a Lemon Squeezy <strong>test-mode</strong> key in dev/staging.</li>
+      </ul>
+
+      <h2 id="misconfig">Common misconfiguration issues</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead>
+          <tbody>
+            <tr><td>Auth redirect loops / cookie not set</td><td><code>BETTER_AUTH_URL</code> ≠ actual origin</td></tr>
+            <tr><td>Google button missing</td><td><code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code> not <code>"true"</code> or creds unset</td></tr>
+            <tr><td>Google callback error</td><td>Redirect URI mismatch vs <code>&lt;BETTER_AUTH_URL&gt;/api/auth/callback/google</code></td></tr>
+            <tr><td>Billing UI hidden after setup</td><td>One of the five <code>LEMONSQUEEZY_*</code> missing (all required together)</td></tr>
+            <tr><td>Checkout redirect broken</td><td><code>NEXT_PUBLIC_APP_URL</code> unset</td></tr>
+            <tr><td>AI always returns templates</td><td><code>ANTHROPIC_API_KEY</code> unset / invalid</td></tr>
+            <tr><td>Emails never arrive</td><td>No <code>RESEND_API_KEY</code> (links in console) or unverified sender</td></tr>
+            <tr><td>"prepared statement" DB error</td><td>Pooled Neon URL expecting <code>prepare:false</code> (already set in code)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Environment · Cookd architecture</span>
+      <span><a href="integrations.html">← Integrations</a> · <a href="deployment.html">Deployment →</a></span>
+    </footer>
+  </body>
+</html>

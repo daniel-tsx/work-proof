@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testing &amp; QA · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Testing &amp; QA</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Quality</div>
+        <h1>Testing &amp; Quality Checks</h1>
+        <p class="summary">
+          The honest state of quality assurance: there is no automated test runner.
+          "Verification" is typecheck + lint + build + a manual run. This page is
+          the manual QA playbook and the flows to exercise before any release.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot review"></span> Status: <b>no automated tests — manual QA</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="callout danger">
+        <div class="ctitle">There are no tests</div>
+        <p>
+          No test runner (Vitest/Jest/Playwright) is configured and there are no
+          test files. <strong>Do not claim "tests pass"</strong> — there are none.
+          The roadmap lists automated tests as intentionally deferred.
+        </p>
+      </div>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#checks">Automated checks that exist</a></li>
+          <li><a href="#types">Type checking</a></li>
+          <li><a href="#lint">Linting</a></li>
+          <li><a href="#build">Build validation</a></li>
+          <li><a href="#manual">Manual QA checklist</a></li>
+          <li><a href="#flows">Critical flows to test</a></li>
+          <li><a href="#data">Test data</a></li>
+          <li><a href="#future">If you add a test runner</a></li>
+        </ol>
+      </div>
+
+      <h2 id="checks">Automated checks that exist</h2>
+      <pre><code>pnpm typecheck   # tsc --noEmit
+pnpm lint        # eslint (eslint-config-next)
+pnpm build       # next build — catches RSC / route / server-action errors</code></pre>
+      <p>These three are the CI-equivalent gate today. Run all three before merging or releasing.</p>
+
+      <h2 id="types">Type checking</h2>
+      <ul>
+        <li>TypeScript 5, <code>strict: true</code>, <code>noEmit</code> (<a href="../../tsconfig.json" class="path">tsconfig.json</a>).</li>
+        <li>Drizzle gives end-to-end types from schema → query → action; Zod <code>infer</code> ties validators to action inputs. A schema/validator mismatch usually surfaces as a type error.</li>
+        <li>Run <code>pnpm typecheck</code> after any schema, action, or validator change.</li>
+      </ul>
+
+      <h2 id="lint">Linting</h2>
+      <ul>
+        <li>ESLint flat config (<a href="../../eslint.config.mjs" class="path">eslint.config.mjs</a>) extending <code>eslint-config-next</code>.</li>
+        <li>No Prettier config is committed; match existing formatting (2-space, double quotes) when editing.</li>
+        <li>There is no design/visual lint — UI consistency is verified by eye in light + dark mode.</li>
+      </ul>
+
+      <h2 id="build">Build validation</h2>
+      <p>
+        <code>pnpm build</code> is the strongest automated signal: it compiles every
+        route, validates the Server Component / client boundary, and fails on
+        serialization or RSC errors that typecheck alone won't catch. Always build
+        after route, layout, or <code>"use server"</code>/<code>"use client"</code>
+        changes.
+      </p>
+
+      <h2 id="manual">Manual QA checklist</h2>
+      <ul class="lead-list">
+        <li>☐ App boots with only <code>DATABASE_URL</code> + auth secret (no AI/billing/email keys) — fallbacks engage.</li>
+        <li>☐ Sign up → land on dashboard; verify-email banner shows; reset-password link appears in console (no Resend key).</li>
+        <li>☐ Create / edit / delete a win; confirm it appears on /wins and /dashboard (revalidation works).</li>
+        <li>☐ Filters + search on /wins (category, skill, date range, text).</li>
+        <li>☐ Quick Capture drafts a win from pasted text; nothing persists until saved.</li>
+        <li>☐ Strengthen-a-win returns suggestions; "apply" writes them back.</li>
+        <li>☐ Insights renders without errors on a seeded account.</li>
+        <li>☐ Promotion prep against the default rubric; save as report (appears under brag docs).</li>
+        <li>☐ Brag-doc generation → live preview; export buttons reflect <code>canExport</code>.</li>
+        <li>☐ Weekly reflection → status update.</li>
+        <li>☐ Settings save updates the shell (name) everywhere; change password works.</li>
+        <li>☐ Light + dark mode look correct; sidebar collapse persists.</li>
+        <li>☐ Owner scoping: a second account can't see the first's data.</li>
+      </ul>
+
+      <h2 id="flows">Critical flows to test before release</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Surface</th><th>Why it's high-risk</th><th>What to verify</th></tr></thead>
+          <tbody>
+            <tr><td>Owner scoping</td><td>Data-leak / IDOR class</td><td>Every read/write filters by <code>userId</code>; second account is isolated</td></tr>
+            <tr><td>Auth (signup/login/reset/verify)</td><td>Local 500s have been seen</td><td>All four flows end-to-end; console links work with no Resend key</td></tr>
+            <tr><td>Billing webhook</td><td>Money + entitlements</td><td>Signature verify, idempotency, ordering guard; <code>billing_events</code> rows</td></tr>
+            <tr><td>Plan gating</td><td>Paid-feature correctness</td><td>Free AI cap, export gate, custom-rubric gate; unconfigured = full access</td></tr>
+            <tr><td>AI fallbacks</td><td>Silent degradation</td><td>With and without <code>ANTHROPIC_API_KEY</code>; <code>source</code> badge correct</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="data">Test data</h2>
+      <p>
+        <code>pnpm db:seed</code> loads a realistic account
+        (<code>demo@cookd.work</code> / <code>cookd-demo</code>): 3 projects, 2
+        review cycles, 7 wins spanning categories/metrics. It's idempotent (deletes
+        the demo user first). Inspect with <code>pnpm db:studio</code>.
+      </p>
+
+      <h2 id="future">If you add a test runner</h2>
+      <ul>
+        <li>Highest value first: unit tests for owner-scoping in queries/actions and for the webhook (signature, idempotency, ordering guard, owner resolution).</li>
+        <li>Pure-function targets that are easy wins: <code>planFromSubscription</code>, <code>intervalForVariant</code>, <code>currentPeriod</code>, AI <code>normalize()</code>/<code>heuristicExtract</code>, <code>rulesReadiness</code>.</li>
+        <li>Consider an e2e pass over the auth + win-capture happy path.</li>
+        <li>Add the chosen runner's command to the verification gate and to this doc + <a href="../AGENT_START_HERE.md">AGENT_START_HERE.md</a>.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Testing &amp; QA · Cookd architecture</span>
+      <span><a href="deployment.html">← Deployment</a> · <a href="maintenance.html">Maintenance →</a></span>
+    </footer>
+  </body>
+</html>

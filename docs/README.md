@@ -11,6 +11,7 @@ verify each system against the code.
 | Folder | Purpose | Current contents |
 | --- | --- | --- |
 | `./` (root) | Onboarding + this index | `AGENT_START_HERE.md`, `README.md` |
+| `architecture/` | Standalone HTML architecture reference (open in a browser) | `index.html` + 15 topic pages + `assets/style.css` |
 | `features/` | Current feature / system guides — the canonical "how it works now" | `ARCHITECTURE.md`, `AI.md`, `DESIGN_SYSTEM.md` |
 | `operations/` | Runbooks: setup, testing, observability, deploy, security ops | *(empty)* |
 | `strategy/` | Roadmap / product / growth planning that still guides decisions | `ROADMAP.md` |
@@ -24,6 +25,10 @@ next agent. Remove it when you add the first real doc.
 ## Current docs
 
 - [`AGENT_START_HERE.md`](AGENT_START_HERE.md) — onboarding + source-of-truth map.
+- [`architecture/index.html`](architecture/index.html) — browsable HTML architecture
+  reference (system overview, data flow, database, auth, security, billing, API,
+  AI, frontend/backend, integrations, environment, deployment, testing,
+  maintenance). Derived from code; complements the Markdown feature docs.
 - [`features/ARCHITECTURE.md`](features/ARCHITECTURE.md) — stack, routing, layers,
   data-access rules, AI layer, future integration points.
 - [`features/AI.md`](features/AI.md) — the AI flows, grounding rules, and how to

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maintenance · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Maintenance</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Upkeep</div>
+        <h1>Maintenance</h1>
+        <p class="summary">
+          How to keep Cookd healthy: common tasks, the files that are risky to
+          touch, dependency-update notes, the schema-change and release checklists,
+          known tech debt, and where the codebase is structured to grow.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#tasks">Common tasks</a></li>
+          <li><a href="#patterns">Patterns to follow</a></li>
+          <li><a href="#risky">Risky files</a></li>
+          <li><a href="#deps">Dependency updates</a></li>
+          <li><a href="#schema">Schema change checklist</a></li>
+          <li><a href="#release">Release checklist</a></li>
+          <li><a href="#debt">Known tech debt</a></li>
+          <li><a href="#future">Future improvement ideas</a></li>
+          <li><a href="#docs">Keeping docs honest</a></li>
+        </ol>
+      </div>
+
+      <h2 id="tasks">Common tasks</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Where / how</th></tr></thead>
+          <tbody>
+            <tr><td>Add a field to an entity</td><td>Edit <span class="path">src/db/schema/&lt;entity&gt;.ts</span> → update the Zod validator + action <code>toValues</code> → migrate → update the form. See <a href="#schema">schema checklist</a>.</td></tr>
+            <tr><td>Add a new page</td><td>Create a folder under the right route group; <code>(app)</code> pages get the auth gate for free. Read data via a query helper.</td></tr>
+            <tr><td>Add a Server Action</td><td>New <code>"use server"</code> export: <code>requireUser()</code> → Zod parse → owner-scoped write → <code>revalidatePath()</code> → typed result.</td></tr>
+            <tr><td>Add a domain value</td><td>Edit <span class="path">src/lib/constants.ts</span> (categories/formats/tones/etc.); keep the column default + validator in sync.</td></tr>
+            <tr><td>Add an AI flow</td><td>Follow <a href="ai-architecture.html#add">AI → Adding a flow</a> (provider impl + fallback + selector + types + credit gate).</td></tr>
+            <tr><td>Add a UI primitive</td><td>Use the shadcn CLI so it lands in <span class="path">components/ui</span> as <code>base-nova</code>; reference design tokens.</td></tr>
+            <tr><td>Tweak a plan limit</td><td><span class="path">src/lib/billing/plans.ts</span> (<code>FREE_AI_MONTHLY_LIMIT</code>, entitlements).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="patterns">Patterns to follow (so changes stay consistent)</h2>
+      <ul>
+        <li><strong>Owner-scope everything.</strong> New queries/actions filter by <code>userId</code>; mutations match <code>(id, userId)</code>.</li>
+        <li><strong>Validate with Zod</strong> on the server; reuse the same schema on the client.</li>
+        <li><strong>Revalidate</strong> affected routes after writes.</li>
+        <li><strong>Keep AI grounded</strong> in the user's own data; keep provider code isolated; always provide a fallback.</li>
+        <li><strong>Use design tokens</strong>, <code>cn()</code>, and existing primitives; no ad-hoc colors, no gradient backgrounds unless asked.</li>
+        <li><strong>Surgical changes</strong> — every changed line traces to the request; match existing style.</li>
+        <li><strong>One commit per task</strong>, not batched (Windows shell = <code>cmd.exe</code> syntax).</li>
+      </ul>
+
+      <h2 id="risky">Files that are risky to change</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Why careful</th></tr></thead>
+          <tbody>
+            <tr><td><span class="path">src/db/schema/auth.ts</span></td><td>Table consts/fields must stay <code>user/session/account/verification</code> (camelCase keys) or BetterAuth's adapter breaks.</td></tr>
+            <tr><td><span class="path">src/lib/auth.ts</span></td><td><code>nextCookies()</code> must remain the <strong>last</strong> plugin; provider/verification config affects every sign-in.</td></tr>
+            <tr><td><span class="path">src/lib/billing/webhook.ts</span></td><td>Signature verification, idempotency, and the ordering guard are security-critical. Don't reorder raw-body reads.</td></tr>
+            <tr><td><span class="path">src/app/api/billing/webhook/route.ts</span></td><td>Must keep <code>runtime="nodejs"</code> and read the raw body before parsing.</td></tr>
+            <tr><td><span class="path">src/db/index.ts</span></td><td><code>prepare:false</code> is required for Neon pooling; the global cache prevents dev connection storms.</td></tr>
+            <tr><td><span class="path">src/lib/constants.ts</span></td><td>Values are the contract between DB defaults, validators, and the AI prompts.</td></tr>
+            <tr><td><span class="path">src/app/globals.css</span></td><td>The entire design system (Tailwind v4 theme + tokens) lives here — no <code>tailwind.config</code>.</td></tr>
+            <tr><td><span class="path">src/lib/queries/*</span> &amp; <span class="path">actions/*</span></td><td>Dropping a <code>userId</code> filter = data leak.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="deps">Dependency update notes</h2>
+      <ul>
+        <li><strong>pnpm</strong> is pinned via <code>packageManager</code> (10.26). Use pnpm, not npm/yarn.</li>
+        <li><strong>Next.js 16 has breaking changes</strong> vs older mental models — consult the bundled guides under <span class="path">node_modules/next/dist/docs/</span> before route/API changes, and heed deprecations.</li>
+        <li><strong>base-ui / shadcn (base-nova):</strong> primitives use the <code>render</code> prop, not Radix <code>asChild</code>; keep that when bumping.</li>
+        <li><strong>Drizzle / drizzle-kit:</strong> regenerate + review migrations after upgrades; watch casing behavior.</li>
+        <li><strong>Anthropic SDK / model:</strong> default model is <code>claude-sonnet-4-6</code>; verify prompt/parse behavior after SDK or model changes — fallbacks limit blast radius.</li>
+        <li><strong>Lemon Squeezy SDK:</strong> verify the <code>{ data, error }</code> shape and webhook payload fields after upgrades.</li>
+        <li>After any bump: <code>pnpm typecheck</code> + <code>pnpm lint</code> + <code>pnpm build</code> (there are no tests to catch regressions).</li>
+      </ul>
+
+      <h2 id="schema">Database change checklist</h2>
+      <ul class="lead-list">
+        <li>☐ Edit the schema file; keep new product tables owner-scoped (<code>userId</code> FK + index).</li>
+        <li>☐ Wire relations in <span class="path">schema/relations.ts</span> if needed.</li>
+        <li>☐ Enumerated values → add to <code>constants.ts</code> + a Zod validator; set a column <code>default</code>.</li>
+        <li>☐ <code>pnpm db:generate</code> then review the SQL in <span class="path">drizzle/</span>.</li>
+        <li>☐ Apply: <code>pnpm db:migrate</code> (or <code>db:push</code> in dev).</li>
+        <li>☐ Update actions/queries/forms that touch the field.</li>
+        <li>☐ Never rename auth table consts/fields.</li>
+        <li>☐ Update <a href="database.html">database.html</a> / <a href="../features/ARCHITECTURE.md">ARCHITECTURE.md</a> if the model changed.</li>
+      </ul>
+
+      <h2 id="release">Release checklist</h2>
+      <ul class="lead-list">
+        <li>☐ <code>pnpm typecheck</code>, <code>pnpm lint</code>, <code>pnpm build</code> all pass.</li>
+        <li>☐ Manual QA of touched flows (see <a href="testing.html#manual">Testing → manual QA</a>).</li>
+        <li>☐ Owner scoping preserved on any new query/action.</li>
+        <li>☐ Migrations applied to the target DB as a deploy step.</li>
+        <li>☐ Env vars present for any newly-used integration.</li>
+        <li>☐ Docs updated (architecture/routes/env/schema/auth/feature behavior); stale docs moved to <span class="path">docs/archive/</span>, not deleted.</li>
+        <li>☐ One commit per task; commit messages trace to the change.</li>
+      </ul>
+
+      <h2 id="debt">Known technical debt</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>No automated tests</td><td>Verification is typecheck + lint + build + manual. Highest-value targets: owner scoping + webhook.</td></tr>
+            <tr><td>No Content-Security-Policy</td><td>Deliberate (inline styles + WebGL) but the top security hardening to add. <a href="security.html#gaps">Security → gaps</a>.</td></tr>
+            <tr><td>No rate limiting</td><td>Auth/webhook/AI are unthrottled beyond the Free AI cap.</td></tr>
+            <tr><td>No centralized logging/error reporting</td><td>Only stdout + the <code>billing_events</code> table.</td></tr>
+            <tr><td>Owner scoping is app-enforced</td><td>No Postgres RLS; one forgotten filter leaks data.</td></tr>
+            <tr><td>Two AI client patterns</td><td>Legacy <code>claude.ts</code> keeps an inline client; newer flows use <code>provider.ts</code>. Could converge.</td></tr>
+            <tr><td>Local sign-in 500s observed</td><td>Needs reproduction + root cause. <a href="authentication.html#debug">Auth → debugging</a>.</td></tr>
+            <tr><td>No GIN index for skill jsonb filter</td><td>Fine at MVP scale; revisit if win volume grows.</td></tr>
+            <tr><td>No deploy/CI config in-repo</td><td>Hosting undecided. <a href="deployment.html">Deployment</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="future">Future improvement ideas</h2>
+      <ul>
+        <li>Add a test runner; cover owner scoping, the webhook, and pure helpers first.</li>
+        <li>Add a tuned CSP + rate limiting on auth and the webhook.</li>
+        <li>Add structured logging + an error reporter; record AI <code>source</code> + latency to catch silent fallbacks.</li>
+        <li>Converge the two AI client patterns onto <code>provider.ts</code>.</li>
+        <li>Capture integrations (<code>imports</code> table + <span class="path">lib/integrations/</span>), reminder delivery (scheduler + email), DOCX export, AI-assisted rubric parsing — see <a href="../strategy/ROADMAP.md">ROADMAP.md</a>.</li>
+      </ul>
+
+      <h2 id="docs">Keeping these docs honest</h2>
+      <ul>
+        <li><strong>Trust code over docs.</strong> On conflict, fix the code-aligned fact and note the drift in your summary.</li>
+        <li>Update the relevant architecture page when you change architecture, routes/APIs, env vars, DB schema, auth/security behavior, or user-visible feature behavior.</li>
+        <li>These HTML pages mirror the Markdown sources of truth in <span class="path">docs/features/</span> and <a href="../AGENT_START_HERE.md">AGENT_START_HERE.md</a> — update both when durable behavior changes.</li>
+        <li>Bump the "Last updated" date on a page when you re-verify it against code.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Maintenance · Cookd architecture</span>
+      <span><a href="testing.html">← Testing</a> · <a href="index.html">Index</a></span>
+    </footer>
+  </body>
+</html>
