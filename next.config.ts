@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 /**
  * Baseline security headers applied to every route. Kept conservative on
@@ -26,4 +27,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Wrap with Sentry's build plugin. Source-map upload only runs when
+// SENTRY_AUTH_TOKEN (+ org/project) are set — typically CI — so local builds
+// are unaffected. `tunnelRoute` proxies browser error reports through our own
+// domain so ad-blockers don't drop them.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  tunnelRoute: "/monitoring",
+  disableLogger: true,
+});
