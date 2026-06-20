@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-19** (against code at this commit; auth flows pass — password reset/verify/change + env-gated Google)
+Status: **current** · Last verified: **2026-06-20** (against code at this commit; observability layer added — Sentry + PostHog + Vercel, env-flagged)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -62,7 +62,7 @@ integrations — out of MVP scope by design.
 | Hosting / deploy | **Not configured in-repo** — no deploy doc, no CI, no `vercel.json`. Neon-compatible Postgres assumed. | (absence) |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
 | Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
-| Analytics | **None.** | (absence) |
+| Observability | **Sentry** (errors + tracing), **PostHog** (product analytics, server-side domain events via `posthog-node`, `/ingest` reverse proxy), **Vercel** Analytics + Speed Insights. All env-flagged/dormant; conservative privacy (no replay, id+email, `sendDefaultPii:false`). | `src/instrumentation*.ts`, `src/lib/observability/*`, `next.config.ts`, [`OBSERVABILITY.md`](features/OBSERVABILITY.md) |
 
 ## Known documentation drift / conflicts
 
@@ -165,6 +165,10 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `ANTHROPIC_MODEL` | no | `src/lib/ai/claude.ts` | Overrides default `claude-sonnet-4-6`. |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | no | `src/lib/billing/*` | All required together to turn billing on; unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | `src/lib/billing/plans.ts` | Pro variant ids (upgrade/downgrade paths). |
+| `NEXT_PUBLIC_SENTRY_DSN` | no | `src/instrumentation*.ts`, `src/lib/observability/config.ts` | Enables Sentry (client + server + edge). Unset → no error/perf monitoring. |
+| `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | `next.config.ts` (`withSentryConfig`) | Source-map upload at build; only runs when the auth token is set (CI). |
+| `NEXT_PUBLIC_POSTHOG_KEY` | no | `src/lib/observability/*` | Enables PostHog client + server analytics. Unset → no events. |
+| `NEXT_PUBLIC_POSTHOG_HOST` | no | `src/lib/observability/config.ts` | Ingest host for server-side capture; default `https://us.i.posthog.com` (EU: `https://eu.i.posthog.com`). |
 
 ## Before ending a task — checklist
 

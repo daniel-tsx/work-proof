@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 /**
  * Baseline security headers applied to every route. Kept conservative on
@@ -24,6 +25,35 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Reverse-proxy PostHog through our own domain so tracking blockers (which
+  // filter by destination host) don't drop analytics. The browser only ever
+  // sees same-origin `/ingest/*` requests. Hosts are PostHog Cloud US — for EU
+  // Cloud, swap to eu-assets.i.posthog.com / eu.i.posthog.com.
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/ingest/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
+    ];
+  },
+  // Required so PostHog's trailing-slash API requests survive the proxy.
+  skipTrailingSlashRedirect: true,
 };
 
-export default nextConfig;
+// Wrap with Sentry's build plugin. Source-map upload only runs when
+// SENTRY_AUTH_TOKEN (+ org/project) are set — typically CI — so local builds
+// are unaffected. `tunnelRoute` proxies browser error reports through our own
+// domain so ad-blockers don't drop them.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  tunnelRoute: "/monitoring",
+  disableLogger: true,
+});

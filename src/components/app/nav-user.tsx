@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronsUpDown, CreditCard, LogOut, Settings } from "lucide-react";
+import posthog from "posthog-js";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { isPostHogEnabled } from "@/lib/observability/config";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -43,6 +45,8 @@ export function NavUser({ user, billingEnabled }: Props) {
 
   async function handleSignOut() {
     await authClient.signOut();
+    // Clear the identified user so the next visitor starts anonymous.
+    if (isPostHogEnabled()) posthog.reset();
     toast.success("Signed out.");
     router.push("/login");
     router.refresh();

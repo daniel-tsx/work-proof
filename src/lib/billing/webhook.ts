@@ -4,6 +4,8 @@ import { eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { billingEvents, subscriptions, type NewSubscription } from "@/db/schema";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 
 import { billingEnv } from "./config";
 
@@ -181,6 +183,14 @@ export async function processWebhook(payload: LemonWebhook): Promise<void> {
     processed: processingError === null,
     processingError,
   });
+
+  if (!processingError && SUBSCRIPTION_EVENTS.has(eventName) && userId) {
+    // Roll all subscription lifecycle events up under one analytics event,
+    // keyed by the resolved owner so it merges with their client identity.
+    captureServer(ANALYTICS_EVENTS.subscriptionUpdated, userId, {
+      event_name: eventName,
+    });
+  }
 
   if (processingError) throw new Error(processingError);
 }

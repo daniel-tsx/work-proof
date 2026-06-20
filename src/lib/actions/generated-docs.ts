@@ -8,6 +8,8 @@ import { generatedDocs, profiles, wins } from "@/db/schema";
 import { generateBragDoc, type WinForDoc } from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
+import { ANALYTICS_EVENTS } from "@/lib/observability/events";
+import { captureServer } from "@/lib/observability/posthog-server";
 import { requireUser } from "@/lib/session";
 import {
   createDocSchema,
@@ -82,6 +84,11 @@ export async function createGeneratedDoc(input: CreateDocInput) {
       dateRangeEnd: emptyToNull(data.dateRangeEnd),
     })
     .returning({ id: generatedDocs.id });
+
+  captureServer(ANALYTICS_EVENTS.bragDocGenerated, user.id, {
+    format: data.format,
+    source,
+  });
 
   revalidatePath("/brag-docs");
   return { ok: true as const, id: row.id, source };

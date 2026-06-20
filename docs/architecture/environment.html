@@ -121,13 +121,27 @@
           </tbody>
         </table>
       </div>
+      <h4>Observability (Sentry / PostHog) — all optional, dormant until set</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
+          <tbody>
+            <tr><td><code>NEXT_PUBLIC_SENTRY_DSN</code></td><td><span class="path">instrumentation*.ts</span>, <span class="path">observability/config.ts</span></td><td>Enables Sentry (client/server/edge). Unset → no monitoring.</td></tr>
+            <tr><td><code>SENTRY_ORG</code> / <code>SENTRY_PROJECT</code> / <code>SENTRY_AUTH_TOKEN</code></td><td><span class="path">next.config.ts</span> (<code>withSentryConfig</code>)</td><td>Source-map upload at build; only runs when the auth token is set (CI).</td></tr>
+            <tr><td><code>NEXT_PUBLIC_POSTHOG_KEY</code></td><td><span class="path">observability/*</span></td><td>Enables PostHog client + server analytics. Unset → no events.</td></tr>
+            <tr><td><code>NEXT_PUBLIC_POSTHOG_HOST</code></td><td><span class="path">observability/config.ts</span></td><td>Ingest host for server capture. Default <code>https://us.i.posthog.com</code> (EU: <code>https://eu.i.posthog.com</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Vercel Analytics + Speed Insights need no env vars — they activate on Vercel and no-op elsewhere.</p>
+
       <h4>Frontend flag (build-time)</h4>
       <p><code>HERO_3D_ENABLED</code> toggles the optional 3D hero seal (loads <span class="path">public/models/seal.glb</span>). See <a href="frontend-architecture.html#motion">Frontend → Motion &amp; 3D</a> and <span class="path">public/models/README.md</span>.</p>
 
       <h2 id="public">Public vs. server-only</h2>
       <ul>
-        <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>.</li>
-        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>.</li>
+        <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>, <code>NEXT_PUBLIC_SENTRY_DSN</code>, <code>NEXT_PUBLIC_POSTHOG_KEY</code>, <code>NEXT_PUBLIC_POSTHOG_HOST</code> (a Sentry DSN and a PostHog project key are designed to be public).</li>
+        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>, <code>SENTRY_AUTH_TOKEN</code>.</li>
       </ul>
       <div class="callout warn">
         <div class="ctitle">Don't add NEXT_PUBLIC_ to a secret</div>
