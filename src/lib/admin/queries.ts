@@ -14,6 +14,7 @@ import { format, startOfDay, subDays } from "date-fns";
 import { db } from "@/db";
 import {
   account,
+  billingEvents,
   generatedDocs,
   profiles,
   projects,
@@ -380,4 +381,25 @@ export async function listSubscribers() {
       estMonthlyRevenue: Math.round(estMonthlyRevenue),
     },
   };
+}
+
+export type AdminBillingEvent = Awaited<
+  ReturnType<typeof listBillingEvents>
+>[number];
+
+/** The most recent verified webhook deliveries, newest first. */
+export async function listBillingEvents(limit = 100) {
+  return db
+    .select({
+      id: billingEvents.id,
+      eventName: billingEvents.eventName,
+      lemonSqueezyId: billingEvents.lemonSqueezyId,
+      userId: billingEvents.userId,
+      processed: billingEvents.processed,
+      processingError: billingEvents.processingError,
+      createdAt: billingEvents.createdAt,
+    })
+    .from(billingEvents)
+    .orderBy(desc(billingEvents.createdAt))
+    .limit(limit);
 }
