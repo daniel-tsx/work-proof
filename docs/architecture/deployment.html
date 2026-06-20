@@ -129,7 +129,7 @@
         <li>☐ <code>DATABASE_URL</code> (pooled), <code>BETTER_AUTH_SECRET</code> (strong), <code>BETTER_AUTH_URL</code> + <code>NEXT_PUBLIC_APP_URL</code> = real HTTPS origin.</li>
         <li>☐ Migrations applied (<code>db:migrate</code>) and verified.</li>
         <li>☐ <code>pnpm build</code> passes; <code>pnpm typecheck</code> + <code>pnpm lint</code> clean.</li>
-        <li>☐ Optional integrations configured if used: Anthropic, Lemon Squeezy (+ webhook subscribed to <code>subscription_*</code>), Resend (verified sender), Google (redirect URI).</li>
+        <li>☐ Optional integrations configured if used: Google Gemini, Lemon Squeezy (+ webhook subscribed to <code>subscription_*</code>), Resend (verified sender), Google (redirect URI).</li>
         <li>☐ Security headers verified live (the four from <code>next.config.ts</code>); consider adding a CSP.</li>
         <li>☐ Webhook endpoint reachable and signature-verifying (test event → row in <code>billing_events</code>).</li>
         <li>☐ Don't run <code>db:seed</code> against production.</li>

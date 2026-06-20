@@ -97,7 +97,7 @@
         <li><strong>Next.js 16 has breaking changes</strong> vs older mental models — consult the bundled guides under <span class="path">node_modules/next/dist/docs/</span> before route/API changes, and heed deprecations.</li>
         <li><strong>base-ui / shadcn (base-nova):</strong> primitives use the <code>render</code> prop, not Radix <code>asChild</code>; keep that when bumping.</li>
         <li><strong>Drizzle / drizzle-kit:</strong> regenerate + review migrations after upgrades; watch casing behavior.</li>
-        <li><strong>Anthropic SDK / model:</strong> default model is <code>claude-sonnet-4-6</code>; verify prompt/parse behavior after SDK or model changes — fallbacks limit blast radius.</li>
+        <li><strong>Vercel AI SDK / Gemini model:</strong> default models are <code>gemini-3-flash</code> (light flows) and <code>gemini-3.5-flash</code> (brag docs + readiness); verify structured-output behavior after SDK or model changes — fallbacks limit blast radius.</li>
         <li><strong>Lemon Squeezy SDK:</strong> verify the <code>{ data, error }</code> shape and webhook payload fields after upgrades.</li>
         <li>After any bump: <code>pnpm typecheck</code> + <code>pnpm lint</code> + <code>pnpm build</code> (there are no tests to catch regressions).</li>
       </ul>
@@ -135,7 +135,6 @@
             <tr><td>No rate limiting</td><td>Auth/webhook/AI are unthrottled beyond the Free AI cap.</td></tr>
             <tr><td>No centralized logging/error reporting</td><td>Only stdout + the <code>billing_events</code> table.</td></tr>
             <tr><td>Owner scoping is app-enforced</td><td>No Postgres RLS; one forgotten filter leaks data.</td></tr>
-            <tr><td>Two AI client patterns</td><td>Legacy <code>claude.ts</code> keeps an inline client; newer flows use <code>provider.ts</code>. Could converge.</td></tr>
             <tr><td>Local sign-in 500s observed</td><td>Needs reproduction + root cause. <a href="authentication.html#debug">Auth → debugging</a>.</td></tr>
             <tr><td>No GIN index for skill jsonb filter</td><td>Fine at MVP scale; revisit if win volume grows.</td></tr>
             <tr><td>No deploy/CI config in-repo</td><td>Hosting undecided. <a href="deployment.html">Deployment</a>.</td></tr>

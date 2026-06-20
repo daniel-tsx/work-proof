@@ -110,7 +110,7 @@ pnpm build       # next build — catches RSC / route / server-action errors</co
             <tr><td>Auth (signup/login/reset/verify)</td><td>Local 500s have been seen</td><td>All four flows end-to-end; console links work with no Resend key</td></tr>
             <tr><td>Billing webhook</td><td>Money + entitlements</td><td>Signature verify, idempotency, ordering guard; <code>billing_events</code> rows</td></tr>
             <tr><td>Plan gating</td><td>Paid-feature correctness</td><td>Free AI cap, export gate, custom-rubric gate; unconfigured = full access</td></tr>
-            <tr><td>AI fallbacks</td><td>Silent degradation</td><td>With and without <code>ANTHROPIC_API_KEY</code>; <code>source</code> badge correct</td></tr>
+            <tr><td>AI fallbacks</td><td>Silent degradation</td><td>With and without <code>GOOGLE_GENERATIVE_AI_API_KEY</code>; <code>source</code> badge correct</td></tr>
           </tbody>
         </table>
       </div>

@@ -37,7 +37,7 @@
         <ol>
           <li><a href="#summary">At a glance</a></li>
           <li><a href="#db">PostgreSQL / Neon</a></li>
-          <li><a href="#anthropic">Anthropic Claude</a></li>
+          <li><a href="#gemini">Google Gemini</a></li>
           <li><a href="#lemon">Lemon Squeezy</a></li>
           <li><a href="#resend">Resend (email)</a></li>
           <li><a href="#google">Google OAuth</a></li>
@@ -54,7 +54,7 @@
           <thead><tr><th>Service</th><th>Category</th><th>Used for</th><th>Env</th><th>Fallback when off</th></tr></thead>
           <tbody>
             <tr><td>PostgreSQL / Neon</td><td>Database</td><td>All persistence</td><td><code>DATABASE_URL</code> <span class="badge">required</span></td><td>App can't run</td></tr>
-            <tr><td>Anthropic Claude</td><td>AI</td><td>4 AI flows</td><td><code>ANTHROPIC_API_KEY</code> <span class="badge opt">opt</span></td><td>Deterministic generation</td></tr>
+            <tr><td>Google Gemini</td><td>AI</td><td>4 AI flows</td><td><code>GOOGLE_GENERATIVE_AI_API_KEY</code> <span class="badge opt">opt</span></td><td>Deterministic generation</td></tr>
             <tr><td>Lemon Squeezy</td><td>Payments</td><td>Free/Pro billing</td><td><code>LEMONSQUEEZY_*</code> <span class="badge opt">opt</span></td><td>No gating, UI hidden</td></tr>
             <tr><td>Resend</td><td>Email</td><td>Auth email</td><td><code>RESEND_API_KEY</code> <span class="badge opt">opt</span></td><td>Links logged to console</td></tr>
             <tr><td>Google</td><td>OAuth</td><td>Social sign-in</td><td><code>GOOGLE_CLIENT_*</code> <span class="badge opt">opt</span></td><td>Button hidden</td></tr>
@@ -74,11 +74,11 @@
         <li><strong>Failure mode:</strong> the only hard dependency. Connects lazily, so build works without it, but every query fails at runtime if unreachable. See <a href="database.html">Database</a>.</li>
       </ul>
 
-      <h2 id="anthropic">Anthropic Claude</h2>
+      <h2 id="gemini">Google Gemini</h2>
       <ul>
         <li><strong>Used for:</strong> brag-doc generation, Quick Capture, Strengthen-a-win, promotion readiness.</li>
-        <li><strong>Where:</strong> <span class="path">src/lib/ai/</span> — provider isolated in <code>provider.ts</code>/<code>claude.ts</code>; <code>index.ts</code> selects Claude vs. fallback.</li>
-        <li><strong>Env:</strong> <code>ANTHROPIC_API_KEY</code> (enables), <code>ANTHROPIC_MODEL</code> (override default <code>claude-sonnet-4-6</code>).</li>
+        <li><strong>Where:</strong> <span class="path">src/lib/ai/</span> — Vercel AI SDK (<code>ai</code> + <code>@ai-sdk/google</code>); model selection isolated in <code>provider.ts</code>; <code>index.ts</code> selects Gemini vs. fallback.</li>
+        <li><strong>Env:</strong> <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (enables), <code>GEMINI_MODEL</code> (override default <code>gemini-3-flash</code>), <code>GEMINI_MODEL_HIGH</code> (override <code>gemini-3.5-flash</code> for brag docs + readiness).</li>
         <li><strong>Failure mode:</strong> any error is caught, logged <code>[ai]</code>, and the flow returns a deterministic fallback with <code>source ≠ "ai"</code>. The user still gets a result. Full detail: <a href="ai-architecture.html">AI Architecture</a>.</li>
       </ul>
 

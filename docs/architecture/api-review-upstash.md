@@ -36,10 +36,10 @@ waitlist/contact endpoints, file uploads, anonymous submissions, or cron jobs.
 | --- | --- | --- | --- | --- | --- | --- |
 | `app/api/auth/[...all]/route.ts` | BetterAuth (sign-in/up, reset, verify, OAuth) | **Public** | User | BetterAuth internal | auth tables | Google (opt), Resend (opt) |
 | `app/api/billing/webhook/route.ts` | Lemon Squeezy subscription webhook | Public (HMAC-signed) | Webhook | `webhookHasMeta` + signature | subscriptions, billingEvents | — |
-| `lib/actions/wins.ts › draftWin` | Quick Capture (text → win draft) | Auth | User | Zod `max(4000)` | — (reads) | **Claude** |
-| `lib/actions/wins.ts › coachWinAction` | Strengthen a win | Auth | User | id lookup | wins (read) | **Claude** |
-| `lib/actions/readiness.ts › runReadiness` | Promotion readiness | Auth | User | Zod | wins (read) | **Claude** |
-| `lib/actions/generated-docs.ts › createGeneratedDoc` | Brag-doc generation | Auth | User | Zod | wins (read), generatedDocs (write) | **Claude** |
+| `lib/actions/wins.ts › draftWin` | Quick Capture (text → win draft) | Auth | User | Zod `max(4000)` | — (reads) | **Gemini** |
+| `lib/actions/wins.ts › coachWinAction` | Strengthen a win | Auth | User | id lookup | wins (read) | **Gemini** |
+| `lib/actions/readiness.ts › runReadiness` | Promotion readiness | Auth | User | Zod | wins (read) | **Gemini** |
+| `lib/actions/generated-docs.ts › createGeneratedDoc` | Brag-doc generation | Auth | User | Zod | wins (read), generatedDocs (write) | **Gemini** |
 | `lib/billing/actions.ts` (checkout, changePlan, cancel, resume, portal) | Subscription management | Auth | User | interval enum | subscriptions | **Lemon Squeezy** |
 | `lib/actions/{wins,projects,review-cycles,rubrics,settings}.ts` (CRUD) | Owner-scoped data mutations | Auth | User | Zod | owner-scoped | — |
 | `lib/admin/actions.ts` (verify, revoke, edit) | Admin user management | Admin (`ADMIN_EMAIL`) | User | Zod | cross-account | — |
@@ -50,7 +50,7 @@ waitlist/contact endpoints, file uploads, anonymous submissions, or cron jobs.
 | Surface | Abuse risk | Cost risk | Perf risk | Notes |
 | --- | --- | --- | --- | --- |
 | Auth endpoints | **High** | Med (Resend email spend) | Low | No durable rate limiting; BetterAuth's in-memory limiter is useless on serverless. |
-| AI actions | **High** | **High** | Med (Claude latency) | Monthly quota only; **zero limit when billing off**; no burst cap. Input length capped at 4000 chars. |
+| AI actions | **High** | **High** | Med (Gemini latency) | Monthly quota only; **zero limit when billing off**; no burst cap. Input length capped at 4000 chars. |
 | Billing actions | Low | Med (external paid API) | Low | Auth-gated; bounded by subscription state. |
 | Billing webhook | Low | Low | Low | Already hardened — see below. |
 | Owner-scoped CRUD | Low | Low | Low | Worst case: one extra deletable row. |

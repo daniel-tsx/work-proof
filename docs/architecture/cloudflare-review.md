@@ -44,7 +44,7 @@ replace any of it.
 | Auth | **BetterAuth** email/password + reset + verification + env-gated Google | `src/lib/auth.ts` |
 | Analytics / tracking | **Vercel Analytics + Speed Insights**, **PostHog** (product events, `/ingest` reverse proxy) | `next.config.ts`, `src/lib/observability/**` |
 | Logging / errors | **Sentry** (errors + tracing, `/monitoring` tunnel) | `next.config.ts`, `src/instrumentation*.ts` |
-| AI provider | **Anthropic Claude** (`@anthropic-ai/sdk`), **server-side only**, inside auth-gated Server Actions; deterministic fallback when unkeyed | `src/lib/ai/**` |
+| AI provider | **Google Gemini** (Vercel AI SDK: `ai` + `@ai-sdk/google`), **server-side only**, inside auth-gated Server Actions; deterministic fallback when unkeyed | `src/lib/ai/**` |
 | Rate limiting | **Upstash** (optional, fail-open): auth (IP), AI (user), billing (user), webhook (IP) | `src/lib/rate-limit.ts`, `src/proxy.ts` |
 | Caching | Upstash 60s cache for **admin overview only**; per-request React `cache()`; Postgres indexes. No private-data caching. | `src/lib/cache.ts` |
 | Billing | **Lemon Squeezy** (optional), HMAC-verified idempotent webhook | `src/lib/billing/**` |
@@ -88,7 +88,7 @@ replace any of it.
 | **Rules (Redirect/Transform)** | **Useful now (small)** | If using CF DNS+proxy: a www↔apex redirect rule and "Always Use HTTPS". Otherwise handle www/non-www at Vercel. |
 | **Access** | **Optional (nice-to-have)** | Could put **Cloudflare Access** in front of `/admin` as defense-in-depth, but `/admin` is already gated by `ADMIN_EMAIL` (404 for everyone else) and requires proxied mode. Low urgency. |
 | **AI Gateway** | **Useful later (optional)** | Low-effort (base-URL change). Adds per-request AI logging, latency/cost analytics, and a kill-switch. Caching is near-useless here (every prompt is unique, grounded user data). |
-| **Workers AI** | **Not needed** | Claude is the provider; no small/edge AI task that benefits from on-edge inference. |
+| **Workers AI** | **Not needed** | Gemini is the provider; no small/edge AI task that benefits from on-edge inference. |
 
 ---
 
@@ -175,20 +175,22 @@ pre-filter (e.g. dropping known-bad traffic before Vercel) once traffic warrants
 The AI layer is server-side, auth-gated, with its own cost controls (billing
 quota + Upstash burst limit) and observability (Sentry/PostHog). **AI Gateway**
 would add centralized request logging, latency/cost analytics, and a provider
-kill-switch for **very low effort** — it's a base-URL change on the Anthropic
-client:
+kill-switch for **very low effort** — it's a base-URL change on the Google
+provider:
 
 ```ts
-// src/lib/ai/claude.ts — only if AI Gateway is adopted
-new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-  baseURL: process.env.CLOUDFLARE_AI_GATEWAY_URL, // .../anthropic
+// src/lib/ai/provider.ts — only if AI Gateway is adopted
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+
+const google = createGoogleGenerativeAI({
+  // apiKey is read from GOOGLE_GENERATIVE_AI_API_KEY by default
+  baseURL: process.env.CLOUDFLARE_AI_GATEWAY_URL, // .../google-ai-studio/v1beta
 });
 ```
 
 Caveat: **response caching is near-useless here** — every prompt is grounded in
 unique, per-user win data, so cache hit rate ≈ 0. Adopt only for *visibility/
-control*, not caching. **Workers AI** is not relevant (Claude is the provider).
+control*, not caching. **Workers AI** is not relevant (Gemini is the provider).
 
 ---
 
@@ -217,7 +219,7 @@ Everything else is an auth-gated, owner-scoped Server Action.
 | --- | --- | --- | --- | --- |
 | `api/auth/[...all]` (sign-in/up, reset, verify) | Public auth | High (stuffing, signup spam, reset bombing) | **Already Upstash IP-limited** (`src/proxy.ts`). Optional: Turnstile on signup; CF WAF challenge if proxied. | P2 (Turnstile) / else No action |
 | `api/billing/webhook` | LS webhook | Low (HMAC-gated) | **Already hardened** (HMAC + idempotent + Upstash flood guard). No Cloudflare needed. | No action |
-| AI Server Actions ×4 (`draftWin`, `coachWinAction`, `runReadiness`, `createGeneratedDoc`) | Claude generation | High cost | **Already** auth-gated + billing quota + Upstash burst. Optional: AI Gateway for spend visibility. | P2 (AI Gateway) / else No action |
+| AI Server Actions ×4 (`draftWin`, `coachWinAction`, `runReadiness`, `createGeneratedDoc`) | Gemini generation | High cost | **Already** auth-gated + billing quota + Upstash burst. Optional: AI Gateway for spend visibility. | P2 (AI Gateway) / else No action |
 | Billing Server Actions ×5 | LS API calls | Med | Already auth-gated + Upstash per-user limit. | No action |
 | Owner-scoped CRUD actions (wins/projects/cycles/rubrics/settings) | Data mutations | Low | Handle in app (already owner-scoped). | No action |
 | `/admin/**` (+ admin actions/queries) | Internal dashboard | Med | Already `ADMIN_EMAIL`-gated (404 otherwise). Optional: Cloudflare Access as defense-in-depth **if proxied**. | P2 (optional) |
@@ -430,7 +432,7 @@ endpoint to protect, which removes the usual Cloudflare AI rationale.
 **What is already handled and stays app-level (do not move to Cloudflare):**
 - User authorization (`requireUser()`), quotas/entitlements (billing), the
   Upstash per-user burst cap, prompt construction/grounding, token/cost via the
-  billing quota, provider isolation in `src/lib/ai/claude.ts`, and the
+  billing quota, provider isolation in `src/lib/ai/provider.ts`, and the
   deterministic fallback.
 
 **Not applicable:** bot protection on public AI routes (none exist), Turnstile on
@@ -502,7 +504,7 @@ not add unused vars to `.env.example` now.
 
 | Variable | Purpose |
 | --- | --- |
-| `CLOUDFLARE_AI_GATEWAY_URL` | Gateway base URL for the Anthropic client |
+| `CLOUDFLARE_AI_GATEWAY_URL` | Gateway base URL for the Google (Gemini) provider |
 
 ---
 

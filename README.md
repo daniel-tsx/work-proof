@@ -27,9 +27,9 @@ packets, resume bullets, and more.
 - **Weekly reflection** — review recent wins and turn them into a manager update in
   one click, with gentle in-app capture nudges.
 
-AI features use Claude when `ANTHROPIC_API_KEY` is set and fall back to
-deterministic, no-network generation otherwise — the app is fully usable with no
-key. Everything is grounded only in your own wins.
+AI features use Google Gemini when `GOOGLE_GENERATIVE_AI_API_KEY` is set and fall
+back to deterministic, no-network generation otherwise — the app is fully usable
+with no key. Everything is grounded only in your own wins.
 
 ## Tech stack
 
@@ -38,7 +38,7 @@ key. Everything is grounded only in your own wins.
 - **React Hook Form** + **Zod**
 - **Drizzle ORM** + **PostgreSQL** (Neon-compatible, via `postgres`)
 - **BetterAuth** (email/password)
-- **Anthropic Claude** (optional) for AI flows; **react-markdown** for doc preview/export
+- **Google Gemini** (optional, via Vercel AI SDK) for AI flows; **react-markdown** for doc preview/export
 
 ## Getting started
 
@@ -65,8 +65,9 @@ Open http://localhost:3000.
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Enable Google sign-in. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ADMIN_EMAIL`         | no          | Single email that unlocks the internal admin dashboard at `/admin`. Unset → `/admin` returns 404 for everyone. |
-| `ANTHROPIC_API_KEY`   | no          | Enables AI brag-doc generation; falls back to templates. |
-| `ANTHROPIC_MODEL`     | no          | Overrides the default Claude model (`claude-sonnet-4-6`). |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | no | Enables the Gemini-powered AI flows; falls back to deterministic generation. |
+| `GEMINI_MODEL`        | no          | Overrides the default light-flow model (`gemini-3-flash`). |
+| `GEMINI_MODEL_HIGH`   | no          | Overrides the high-quality model for brag docs + readiness (`gemini-3.5-flash`). |
 | `LEMONSQUEEZY_API_KEY` | no         | Turns on Free/Pro billing. Unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_STORE_ID` | no        | Lemon Squeezy store id (required with the API key). |
 | `LEMONSQUEEZY_WEBHOOK_SECRET` | no  | Verifies webhook requests at `/api/billing/webhook`. |
