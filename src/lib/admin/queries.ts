@@ -324,3 +324,60 @@ export async function getUserDetail(userId: string) {
     accounts,
   };
 }
+
+export type AdminSubscriberList = Awaited<ReturnType<typeof listSubscribers>>;
+
+/**
+ * Every subscription record joined to its account. Returns an empty,
+ * billing-disabled shell when Lemon Squeezy isn't configured.
+ */
+export async function listSubscribers() {
+  if (!isBillingConfigured()) {
+    return {
+      billingEnabled: false as const,
+      items: [],
+      summary: { total: 0, active: 0, estMonthlyRevenue: 0 },
+    };
+  }
+
+  const rows = await db
+    .select({
+      userId: subscriptions.userId,
+      name: user.name,
+      email: user.email,
+      status: subscriptions.status,
+      statusFormatted: subscriptions.statusFormatted,
+      variantId: subscriptions.variantId,
+      cardBrand: subscriptions.cardBrand,
+      cardLastFour: subscriptions.cardLastFour,
+      renewsAt: subscriptions.renewsAt,
+      endsAt: subscriptions.endsAt,
+      createdAt: subscriptions.createdAt,
+    })
+    .from(subscriptions)
+    .innerJoin(user, eq(subscriptions.userId, user.id))
+    .orderBy(desc(subscriptions.createdAt));
+
+  let active = 0;
+  let estMonthlyRevenue = 0;
+  const items = rows.map((r) => {
+    const plan = planFromSubscription(r);
+    const interval = intervalForVariant(r.variantId);
+    const monthly = interval === "month" ? 9 : interval === "year" ? 90 / 12 : 0;
+    if (plan === "pro") {
+      active += 1;
+      estMonthlyRevenue += monthly;
+    }
+    return { ...r, plan, interval };
+  });
+
+  return {
+    billingEnabled: true as const,
+    items,
+    summary: {
+      total: items.length,
+      active,
+      estMonthlyRevenue: Math.round(estMonthlyRevenue),
+    },
+  };
+}
