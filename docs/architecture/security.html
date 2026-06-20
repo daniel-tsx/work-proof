@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Security</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Hardening</div>
+        <h1>Security</h1>
+        <p class="summary">
+          The security posture of a private, single-user app: ownership-based
+          authorization, Zod validation, a signature-verified billing webhook,
+          baseline security headers — and an honest list of what's intentionally
+          minimal or missing.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#authz">Authentication &amp; authorization boundaries</a></li>
+          <li><a href="#owner">Owner scoping (anti-IDOR)</a></li>
+          <li><a href="#input">Input validation</a></li>
+          <li><a href="#webhook">Webhook verification</a></li>
+          <li><a href="#headers">Security headers</a></li>
+          <li><a href="#csrf">CSRF / XSS</a></li>
+          <li><a href="#secrets">Secrets &amp; env handling</a></li>
+          <li><a href="#api">API protection &amp; rate limiting</a></li>
+          <li><a href="#uploads">File uploads</a></li>
+          <li><a href="#thirdparty">Third-party risks</a></li>
+          <li><a href="#gaps">Current gaps &amp; risks</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="authz">Authentication &amp; authorization boundaries</h2>
+      <ul>
+        <li><strong>Authentication</strong> — BetterAuth cookie sessions; <code>requireUser()</code> at the top of every protected page/layout and every Server Action. No <code>middleware.ts</code> — guarding is per-render/per-action. See <a href="authentication.html">Authentication</a>.</li>
+        <li><strong>Authorization</strong> — there are no roles; authorization <em>is</em> ownership. Every read/write is scoped to the signed-in user's id.</li>
+      </ul>
+
+      <h2 id="owner">Owner scoping (anti-IDOR)</h2>
+      <p>The single most important invariant. Mutations match on both id and owner:</p>
+      <pre><code>await db.update(wins)
+  .set({ ...toValues(data), updatedAt: new Date() })
+  .where(and(eq(wins.id, id), eq(wins.userId, user.id)))   // ← (id, userId)
+  .returning({ id: wins.id });
+// no row returned ⇒ not yours ⇒ { ok: false, error: "Win not found." }</code></pre>
+      <ul>
+        <li>Reads filter <code>eq(table.userId, userId)</code>; cross-references (e.g. <code>createGeneratedDoc</code> reading selected wins) re-filter by <code>userId</code> + <code>inArray(ids)</code> so you can't pull another user's wins by id.</li>
+        <li>Billing actions load <strong>the caller's own subscription</strong> before mutating — no subscription id is taken from the client.</li>
+        <li>Enforced in application code, <strong>not</strong> Postgres row-level security — a query that forgets the filter would leak. Keep the pattern.</li>
+      </ul>
+      <div class="callout danger">
+        <div class="ctitle">The recurring risk</div>
+        <p>
+          The biggest realistic vulnerability class here is a new query/action that
+          forgets <code>userId</code> scoping (IDOR). Code review should treat
+          "does this filter by the current user?" as mandatory. Grep:
+          <code>eq(\w+\.userId</code>.
+        </p>
+      </div>
+
+      <h2 id="input">Input validation</h2>
+      <ul>
+        <li>Every mutation re-validates input server-side with Zod (<span class="path">src/lib/validators/*</span>) — the client schema is convenience, the server schema is authoritative.</li>
+        <li>Field length caps (titles 160, summaries 280, notes 4000, text 4000) limit payload abuse.</li>
+        <li>Search input escapes <code>LIKE</code> wildcards before building the <code>ILIKE</code> pattern (<span class="path">queries/wins.ts</span>), preventing wildcard injection.</li>
+        <li>All DB access is parameterized via Drizzle — no string-built SQL. (The two raw <code>sql</code> fragments — jsonb containment and the webhook ordering guard — use bound parameters.)</li>
+        <li>AI output is defensively normalized (categories validated against the allowed set, ids filtered to the provided wins) before use.</li>
+      </ul>
+
+      <h2 id="webhook">Webhook verification</h2>
+      <p>
+        <a href="../../src/app/api/billing/webhook/route.ts" class="path">api/billing/webhook/route.ts</a>
+        + <a href="../../src/lib/billing/webhook.ts" class="path">billing/webhook.ts</a>:
+      </p>
+      <ol>
+        <li>503 if billing isn't configured.</li>
+        <li>Read the <strong>raw body</strong>, HMAC-SHA256 with <code>LEMONSQUEEZY_WEBHOOK_SECRET</code>, compare to <code>X-Signature</code> using <code>crypto.timingSafeEqual</code> (constant-time; 401 on mismatch, missing secret/header, or length difference).</li>
+        <li>Parse + shape-validate (<code>webhookHasMeta</code>); 400 on bad payload.</li>
+        <li>Resolve owner from <code>meta.custom_data.user_id</code> (set at checkout), else the existing row's user.</li>
+        <li>Idempotent, absolute-state upsert keyed by user, with a monotonic <code>updated_at</code> guard so stale/out-of-order events can't overwrite newer state.</li>
+        <li>Record every event to <code>billing_events</code>; processing failure → 500 so Lemon Squeezy retries.</li>
+      </ol>
+
+      <h2 id="headers">Security headers</h2>
+      <p>Applied to every route in <a href="../../next.config.ts" class="path">next.config.ts</a>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Header</th><th>Value</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td><td>No MIME sniffing</td></tr>
+            <tr><td><code>X-Frame-Options</code></td><td><code>DENY</code></td><td>Clickjacking — app is never framed</td></tr>
+            <tr><td><code>Referrer-Policy</code></td><td><code>strict-origin-when-cross-origin</code></td><td>Don't leak full paths cross-site</td></tr>
+            <tr><td><code>Permissions-Policy</code></td><td><code>camera=(), microphone=(), geolocation=()</code></td><td>Disable unused powerful features</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <div class="ctitle">No Content-Security-Policy</div>
+        <p>
+          There is <strong>no CSP</strong> yet — deliberately, because the app uses
+          inline styles, theming, and (flag-gated) WebGL that a strict CSP would
+          need careful tuning for. This is the most impactful header to add. See
+          <a href="#gaps">gaps</a>.
+        </p>
+      </div>
+
+      <h2 id="csrf">CSRF / XSS</h2>
+      <ul>
+        <li><strong>CSRF:</strong> Server Actions and BetterAuth carry their own protections; the webhook is authenticated by HMAC signature rather than a session, so CSRF doesn't apply to it.</li>
+        <li><strong>XSS:</strong> React escapes by default. The one place untrusted-ish content is rendered as HTML is brag-doc Markdown via <code>react-markdown</code> + <code>remark-gfm</code> (<a href="../../src/components/brag-docs/markdown.tsx" class="path">markdown.tsx</a>) — but the content is the user's <em>own</em> doc, and react-markdown doesn't execute raw HTML by default (no <code>rehype-raw</code>).</li>
+        <li>Auth email HTML is built from app-controlled templates with only the action URL interpolated.</li>
+      </ul>
+
+      <h2 id="secrets">Secrets &amp; env handling</h2>
+      <ul>
+        <li>Server-only secrets (<code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>LEMONSQUEEZY_*</code>, <code>RESEND_API_KEY</code>, Google secret) are read via <code>process.env</code> in server modules and never shipped to the client.</li>
+        <li>Only <code>NEXT_PUBLIC_*</code> vars reach the browser: <code>NEXT_PUBLIC_APP_URL</code> and <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code> (both non-secret).</li>
+        <li><code>.env.example</code> holds placeholders only (and is force-committed past the <code>.env*</code> gitignore). Real <code>.env</code> is ignored.</li>
+        <li>See <a href="environment.html">Environment</a> for the full table.</li>
+      </ul>
+
+      <h2 id="api">API protection &amp; rate limiting</h2>
+      <ul>
+        <li>The only public endpoints are the BetterAuth catch-all (its own protections) and the HMAC-verified billing webhook.</li>
+        <li><strong>No application-level rate limiting</strong> on auth, AI actions, or the webhook. The Free-plan AI monthly cap (<code>consumeAiCredit</code>) limits AI <em>cost</em>, not request rate.</li>
+        <li>There is no WAF/edge throttling configured in-repo.</li>
+      </ul>
+
+      <h2 id="uploads">File uploads</h2>
+      <p>
+        <strong>None.</strong> There is no file-upload feature, no object storage,
+        and no user-supplied binary handling. Evidence "links" are plain URL
+        strings stored in jsonb — they are not fetched or rendered as embeds, so
+        SSRF/upload risks don't apply today.
+      </p>
+
+      <h2 id="thirdparty">Third-party integration risks</h2>
+      <ul>
+        <li><strong>Anthropic</strong> — user win text is sent to Claude when keyed. The system prompts forbid inventing data, and output is normalized, but content does leave your infrastructure. Don't enable the key if win content is too sensitive to share with a model provider.</li>
+        <li><strong>Lemon Squeezy</strong> — webhook is the trust anchor; its secret must be strong and kept server-side. A leaked secret would let an attacker forge subscription state.</li>
+        <li><strong>Resend</strong> — auth links pass through Resend; use a verified sender domain in production.</li>
+        <li><strong>Google OAuth</strong> — standard OAuth redirect-URI hygiene.</li>
+      </ul>
+
+      <h2 id="gaps">Current gaps &amp; risks (found while documenting)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gap</th><th>Impact</th><th>Suggested action</th></tr></thead>
+          <tbody>
+            <tr><td>No Content-Security-Policy</td><td>Weaker XSS containment</td><td>Add a tuned CSP (account for inline styles + WebGL)</td></tr>
+            <tr><td>No rate limiting</td><td>Auth brute-force / webhook flooding / AI abuse</td><td>Add rate limiting on auth + webhook (edge or app)</td></tr>
+            <tr><td>Owner scoping is app-enforced only</td><td>One forgotten filter = data leak</td><td>Mandatory review check; consider RLS later</td></tr>
+            <tr><td>Soft email verification</td><td>Unverified emails can use the app</td><td>Acceptable for private tool; tighten if needed</td></tr>
+            <tr><td>No centralized error/audit logging</td><td>Incidents only visible in stdout</td><td>Add an error reporter + log aggregation</td></tr>
+            <tr><td>Local sign-in 500s observed in dev</td><td>Possible auth/config fragility</td><td>Reproduce + capture the server stack trace</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>Webhook 401 → signature mismatch: wrong secret, body re-serialized before hashing, or hex length differs.</li>
+        <li>A user sees another user's data → an IDOR: a query/action dropped <code>userId</code>.</li>
+        <li>Secret appears in client bundle → it was referenced without the <code>NEXT_PUBLIC_</code> prefix in a client component, or imported into one.</li>
+        <li>Markdown renders unexpected HTML → confirm no <code>rehype-raw</code> was added to the brag-doc renderer.</li>
+        <li>Headers missing in prod → confirm the host honors <code>next.config.ts</code> <code>headers()</code>.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Security · Cookd architecture</span>
+      <span><a href="authentication.html">← Authentication</a> · <a href="billing.html">Billing →</a></span>
+    </footer>
+  </body>
+</html>

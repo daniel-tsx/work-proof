@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Database · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Database</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Persistence</div>
+        <h1>Database</h1>
+        <p class="summary">
+          PostgreSQL (Neon-compatible) through Drizzle ORM. One file per entity,
+          owner-scoped by <code>userId</code>, snake_case columns, jsonb arrays,
+          and a small set of btree indexes on the owner-scoping columns.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Migrations: <b>0000–0005</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#provider">Provider &amp; driver</a></li>
+          <li><a href="#client">ORM / client</a></li>
+          <li><a href="#tables">Tables &amp; entities</a></li>
+          <li><a href="#relations">Relationships</a></li>
+          <li><a href="#indexes">Indexes</a></li>
+          <li><a href="#migrations">Migrations</a></li>
+          <li><a href="#seed">Seed script</a></li>
+          <li><a href="#queries">Query patterns</a></li>
+          <li><a href="#integrity">Data integrity</a></li>
+          <li><a href="#before">Before changing the schema</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="provider">Provider &amp; driver</h2>
+      <ul>
+        <li><strong>PostgreSQL</strong>, assumed Neon-compatible. Connection via <code>DATABASE_URL</code>.</li>
+        <li>Driver: <strong><code>postgres</code></strong> (postgres-js), with <code>prepare: false</code> because Neon's pooled (pgbouncer) endpoint doesn't support prepared statements.</li>
+        <li>The client connects lazily, so importing <span class="path">src/db/index.ts</span> is safe even with no DB (e.g. during a build) — queries fail at runtime if the URL is missing.</li>
+        <li>In non-production the client is cached on <code>globalThis</code> to survive hot-reload.</li>
+      </ul>
+
+      <h2 id="client">ORM / client</h2>
+      <p>
+        <a href="../../src/db/index.ts" class="path">src/db/index.ts</a> exports
+        <code>db = drizzle(client, { schema, casing: "snake_case" })</code>.
+        Schema is assembled in
+        <a href="../../src/db/schema/index.ts" class="path">src/db/schema/index.ts</a>
+        (re-exports every entity + relations).
+      </p>
+      <pre><code>// read
+const rows = await db.query.wins.findMany({ where: eq(wins.userId, id) });
+// write
+await db.insert(wins).values({ userId: id, ...values });
+// upsert
+await db.insert(usageCounters).values(...).onConflictDoUpdate({ target: [...], set: {...} });</code></pre>
+
+      <h2 id="tables">Tables &amp; entities</h2>
+      <h4>Auth (BetterAuth-managed)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Purpose</th><th>Key columns</th></tr></thead>
+          <tbody>
+            <tr><td><code>user</code></td><td>Account identity</td><td><code>id</code> (text PK), <code>name</code>, <code>email</code> (unique), <code>emailVerified</code>, <code>image</code></td></tr>
+            <tr><td><code>session</code></td><td>Active sessions</td><td><code>token</code> (unique), <code>expiresAt</code>, <code>userId</code> → user (cascade)</td></tr>
+            <tr><td><code>account</code></td><td>Credentials / OAuth links</td><td><code>providerId</code>, <code>accountId</code>, <code>password</code> (hashed), tokens</td></tr>
+            <tr><td><code>verification</code></td><td>Email-verify / reset tokens</td><td><code>identifier</code>, <code>value</code>, <code>expiresAt</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout danger">
+        <div class="ctitle">Do not rename the auth table consts</div>
+        <p>
+          The BetterAuth Drizzle adapter resolves models/fields by the exact JS
+          keys <code>user</code>/<code>session</code>/<code>account</code>/<code>verification</code>
+          (camelCase field keys). Renaming the consts or fields breaks auth even if
+          the SQL is fine. See <a href="../../src/db/schema/auth.ts" class="path">schema/auth.ts</a>.
+        </p>
+      </div>
+
+      <h4>Product (owner-scoped by <code>userId</code>)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Purpose</th><th>Notable columns</th></tr></thead>
+          <tbody>
+            <tr><td><code>wins</code></td><td>Core career-evidence object</td><td><code>title</code>, <code>winDate</code> (date), <code>situation/action/result</code>, <code>impactSummary</code>, <code>impactCategory</code> (default <code>delivery</code>), <code>impactMetric</code>, <code>skills/peopleInvolved/evidenceLinks</code> (jsonb arrays), <code>strengthScore</code> (1–5), <code>isPrivate</code>, FKs <code>projectId</code> / <code>reviewCycleId</code> (set null)</td></tr>
+            <tr><td><code>projects</code></td><td>Groups related wins</td><td><code>name</code>, <code>description</code>, <code>role</code>, <code>status</code> (default <code>active</code>), <code>startDate/endDate</code>, <code>tags</code> (jsonb)</td></tr>
+            <tr><td><code>review_cycles</code></td><td>Evidence-collection windows</td><td><code>name</code>, <code>startDate/endDate/reviewDate</code>, <code>goal</code>, <code>notes</code></td></tr>
+            <tr><td><code>profiles</code></td><td>1:1 user settings</td><td><code>userId</code> PK, <code>role</code>, <code>company</code>, <code>preferredTone</code>, <code>captureReminderCadence</code> (default <code>weekly</code>), <code>defaultReviewCycleId</code> (set null)</td></tr>
+            <tr><td><code>rubrics</code></td><td>Saved custom promotion rubrics</td><td><code>name</code>, <code>track</code> (default <code>ic</code>), <code>targetLevel</code> (default <code>senior</code>), <code>sourceText</code>, <code>competencies</code> (jsonb array of <code>{key,label,description}</code>)</td></tr>
+            <tr><td><code>generated_docs</code></td><td>Generated artifacts (brag docs, readiness reports)</td><td><code>title</code>, <code>format</code>, <code>content</code> (Markdown), <code>selectedWinIds</code> (jsonb), <code>dateRangeStart/End</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Billing (optional feature; migrations 0003–0004)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Purpose</th><th>Notable columns</th></tr></thead>
+          <tbody>
+            <tr><td><code>subscriptions</code></td><td>1:1 Lemon Squeezy subscription</td><td><code>userId</code> PK, <code>lemonSqueezyId</code> (unique), <code>variantId</code>, <code>status</code>, <code>renewsAt/endsAt/trialEndsAt</code>, card brand/last4, <code>lemonSqueezyUpdatedAt</code> (ordering guard)</td></tr>
+            <tr><td><code>usage_counters</code></td><td>Monthly Free-plan AI cap</td><td>PK <code>(userId, period)</code>, <code>period</code> = UTC <code>YYYY-MM</code>, <code>aiGenerations</code></td></tr>
+            <tr><td><code>billing_events</code></td><td>Append-only webhook audit log</td><td><code>eventName</code>, <code>payload</code> (jsonb), <code>processed</code>, <code>processingError</code>; <strong>no user FK</strong> (survives account deletion)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Free plan = <strong>no <code>subscriptions</code> row</strong>; the absence of an active subscription <em>is</em> the Free plan. There is no separate plans table — plan/interval derive from <code>variantId</code> via <span class="path">billing/plans.ts</span>.</p>
+
+      <h2 id="relations">Relationships</h2>
+      <pre class="diagram"><code>user 1───1 profile            (profiles.userId PK)
+user 1───1 subscription       (subscriptions.userId PK)
+user 1───* projects
+user 1───* wins
+user 1───* reviewCycles
+user 1───* rubrics
+user 1───* generatedDocs
+
+project 1───* wins            (wins.projectId, onDelete: set null)
+reviewCycle 1───* wins        (wins.reviewCycleId, onDelete: set null)
+profile.defaultReviewCycleId ──▶ reviewCycle (onDelete: set null)</code></pre>
+      <p>
+        Deleting a <code>user</code> cascades to all owned rows (that's how the
+        seed reset and account deletion stay clean). Deleting a project or review
+        cycle nulls the FK on its wins rather than deleting them — wins are never
+        lost when a container goes away. Relations live in
+        <a href="../../src/db/schema/relations.ts" class="path">schema/relations.ts</a>.
+      </p>
+
+      <h2 id="indexes">Indexes</h2>
+      <p>btree indexes on the owner-scoping / join columns (migration <code>0002</code> for the product tables):</p>
+      <ul>
+        <li><code>wins_user_date_idx</code> on <code>(userId, winDate)</code> — every list/insights/dashboard query.</li>
+        <li><code>wins_project_id_idx</code>, <code>wins_review_cycle_id_idx</code> — filters + FK set-null.</li>
+        <li><code>projects_user_id_idx</code>, <code>review_cycles_user_id_idx</code>, <code>rubrics_user_id_idx</code>, <code>generated_docs_user_id_idx</code>.</li>
+        <li><code>profiles_default_review_cycle_id_idx</code>.</li>
+        <li><code>billing_events_created_at_idx</code>.</li>
+      </ul>
+      <div class="callout note">
+        <div class="ctitle">Skill filtering</div>
+        <p>
+          The skill filter uses jsonb containment (<code>skills @&gt; '["x"]'</code>),
+          which is <strong>not</strong> covered by a GIN index today. Fine at MVP
+          scale; revisit if win counts grow large.
+        </p>
+      </div>
+
+      <h2 id="migrations">Migrations</h2>
+      <p>Drizzle Kit, output in <span class="path">drizzle/</span>, config in <a href="../../drizzle.config.ts" class="path">drizzle.config.ts</a> (<code>schema/index.ts</code>, <code>postgresql</code>, snake_case).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Migration</th><th>What it added</th></tr></thead>
+          <tbody>
+            <tr><td><code>0000_free_blonde_phantom</code></td><td>Initial schema (auth + core product tables)</td></tr>
+            <tr><td><code>0001_nice_champions</code></td><td>Early schema iteration</td></tr>
+            <tr><td><code>0002_quiet_photon</code></td><td>Capture cadence + owner-scoping indexes</td></tr>
+            <tr><td><code>0003_sturdy_calypso</code></td><td>Billing tables (subscriptions, usage_counters, billing_events)</td></tr>
+            <tr><td><code>0004_serious_satana</code></td><td>Webhook ordering guard (<code>lemon_squeezy_updated_at</code>)</td></tr>
+            <tr><td><code>0005_peaceful_morgan_stark</code></td><td>Custom rubrics table</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><code>pnpm db:generate</code> — generate SQL from schema changes.</li>
+        <li><code>pnpm db:migrate</code> — apply generated migrations.</li>
+        <li><code>pnpm db:push</code> — push the schema directly (fast for dev; skips the migration file).</li>
+      </ul>
+
+      <h2 id="seed">Seed script</h2>
+      <p>
+        <a href="../../src/db/seed.ts" class="path">src/db/seed.ts</a> (run via
+        <code>pnpm db:seed</code>) creates a demo user
+        <code>demo@cookd.work</code> / <code>cookd-demo</code> with a credential
+        account (password hashed via <code>better-auth/crypto</code>), a profile, 3
+        projects, 2 review cycles, and 7 realistic wins. It is
+        <strong>idempotent</strong>: it deletes the demo user first, which cascades
+        to all their data.
+      </p>
+
+      <h2 id="queries">Query patterns</h2>
+      <ul>
+        <li>Reads use <code>db.query.&lt;table&gt;.findMany/findFirst</code> with relational <code>with</code>, narrowing <code>columns</code>.</li>
+        <li>Dynamic filters build an <code>SQL[]</code> condition array combined with <code>and(...)</code> (see <span class="path">queries/wins.ts</span>).</li>
+        <li>Aggregates use <code>db.select({ value: count() }).groupBy(...)</code> (dashboard, insights).</li>
+        <li>Upserts use <code>onConflictDoUpdate</code> (settings profile, usage counter, subscription).</li>
+        <li>The subscription upsert adds a <code>setWhere</code> monotonic guard so stale webhooks can't overwrite newer state.</li>
+      </ul>
+
+      <h2 id="integrity">Data integrity concerns</h2>
+      <ul>
+        <li>Enumerated values (<code>impactCategory</code>, <code>status</code>, <code>preferredTone</code>, <code>captureReminderCadence</code>, <code>track</code>, <code>targetLevel</code>) are <strong>validated in app code (Zod + <code>constants.ts</code>), not pg enums.</strong> The DB will accept any string — keep validators and column defaults in sync with <span class="path">src/lib/constants.ts</span>.</li>
+        <li>Lemon Squeezy date fields are stored as raw ISO strings (parsed for display only).</li>
+        <li>jsonb arrays default to <code>[]</code> and are <code>notNull</code>.</li>
+        <li>Owner scoping is enforced in queries, not by row-level security — a query that forgets the <code>userId</code> filter would leak data.</li>
+      </ul>
+
+      <h2 id="before">Before changing the schema</h2>
+      <ul>
+        <li>Add the column/table in <span class="path">src/db/schema/*</span> and wire relations in <code>relations.ts</code>.</li>
+        <li>Keep new product tables owner-scoped (<code>userId</code> FK + index).</li>
+        <li>If it has enumerated values, add them to <code>constants.ts</code> and a Zod validator; set a sensible column <code>default</code>.</li>
+        <li>Generate + apply a migration (<code>db:generate</code> then <code>db:migrate</code>), or <code>db:push</code> in dev.</li>
+        <li>Never rename auth table consts/fields.</li>
+        <li>Update <a href="../features/ARCHITECTURE.md">ARCHITECTURE.md</a> / this doc if the model changed.</li>
+      </ul>
+
+      <h2 id="debug">Debugging checklist</h2>
+      <ul>
+        <li>"relation does not exist" → migrations not applied; run <code>db:push</code> or <code>db:migrate</code>.</li>
+        <li>"prepared statement does not exist" → pooled Neon endpoint without <code>prepare: false</code>.</li>
+        <li>Auth queries failing → an auth table const/field was renamed.</li>
+        <li>Unexpected enum value in DB → app validation was bypassed; the DB has no enum constraint.</li>
+        <li>Orphaned wins after deleting a project → expected: FK is <code>set null</code>, not cascade.</li>
+        <li>Inspect data with <code>pnpm db:studio</code>.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Database · Cookd architecture</span>
+      <span><a href="frontend-architecture.html">← Frontend</a> · <a href="authentication.html">Authentication →</a></span>
+    </footer>
+  </body>
+</html>

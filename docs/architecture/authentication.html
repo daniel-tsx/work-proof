@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Authentication · Cookd Architecture</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span><a href="index.html">Architecture</a>
+        <span class="sep">/</span><span class="here">Authentication</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">← Index</a>
+    </nav>
+
+    <main class="wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Identity</div>
+        <h1>Authentication</h1>
+        <p class="summary">
+          BetterAuth with the Drizzle adapter: email/password (8-char minimum)
+          plus password reset, soft email verification, change-password, and
+          env-gated Google sign-in. Sessions are cookie-based; the
+          <code>(app)</code> layout is the gate.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Library: <b>better-auth 1.6.19</b></span>
+        </div>
+      </header>
+
+      <div class="toc">
+        <div class="toc-title">On this page</div>
+        <ol>
+          <li><a href="#provider">Provider &amp; setup</a></li>
+          <li><a href="#model">User &amp; session model</a></li>
+          <li><a href="#signup">Signup / login flow</a></li>
+          <li><a href="#reset">Password reset &amp; verification</a></li>
+          <li><a href="#google">Google sign-in</a></li>
+          <li><a href="#sessions">Session handling</a></li>
+          <li><a href="#guards">Protected routes &amp; guards</a></li>
+          <li><a href="#roles">Permissions / roles</a></li>
+          <li><a href="#security">Security considerations</a></li>
+          <li><a href="#debug">Debugging checklist</a></li>
+        </ol>
+      </div>
+
+      <h2 id="provider">Provider &amp; setup</h2>
+      <p>
+        <a href="../../src/lib/auth.ts" class="path">src/lib/auth.ts</a> builds the
+        server <code>auth</code> instance:
+      </p>
+      <ul>
+        <li><code>drizzleAdapter(db, { provider: "pg", schema: { user, session, account, verification } })</code>.</li>
+        <li><code>emailAndPassword</code> enabled, <code>minPasswordLength: 8</code>, with <code>sendResetPassword</code>.</li>
+        <li><code>emailVerification</code>: <code>sendOnSignUp</code>, <code>autoSignInAfterVerification</code> — <strong>soft</strong> (sign-in is <em>not</em> blocked when unverified).</li>
+        <li><code>socialProviders.google</code> registered <strong>only</strong> when both Google env vars are present.</li>
+        <li><code>plugins: [nextCookies()]</code> — must be last so Set-Cookie headers from Server Actions are forwarded.</li>
+      </ul>
+      <p>
+        The React client is
+        <a href="../../src/lib/auth-client.ts" class="path">src/lib/auth-client.ts</a>
+        (<code>createAuthClient</code>), exporting <code>signIn</code>,
+        <code>signUp</code>, <code>signOut</code>, <code>useSession</code>,
+        <code>requestPasswordReset</code>, <code>resetPassword</code>,
+        <code>sendVerificationEmail</code>, <code>changePassword</code>. All
+        BetterAuth HTTP endpoints are served by the catch-all handler
+        <a href="../../src/app/api/auth/[...all]/route.ts" class="path">api/auth/[...all]/route.ts</a>.
+      </p>
+
+      <h2 id="model">User &amp; session model</h2>
+      <p>
+        Four BetterAuth tables (see <a href="database.html#tables">Database</a>):
+        <code>user</code>, <code>session</code>, <code>account</code>,
+        <code>verification</code>. The user's <strong>display name lives on
+        <code>user.name</code></strong>; all other profile fields live in the
+        separate <code>profiles</code> table so auth internals stay untouched.
+        Passwords are hashed and stored on <code>account.password</code> for the
+        <code>credential</code> provider.
+      </p>
+
+      <h2 id="signup">Signup / login flow</h2>
+      <pre class="diagram"><code>Signup (auth-form.tsx, mode="signup")
+   ▶ signupSchema (name, email, password≥8)         client validation
+   ▶ authClient.signUp.email({ name, email, password, callbackURL:"/dashboard" })
+   ▶ BetterAuth creates user + credential account, sends verification email
+   ▶ session cookie set → router.push("/dashboard")
+
+Login (mode="login")
+   ▶ loginSchema (email, password)
+   ▶ authClient.signIn.email({ email, password })
+   ▶ session cookie set → router.push("/dashboard"); router.refresh()</code></pre>
+      <p>
+        One shared form component
+        <a href="../../src/components/auth/auth-form.tsx" class="path">auth-form.tsx</a>
+        handles both modes (swaps the Zod resolver). Logged-in users hitting
+        <code>/login</code> or <code>/signup</code> are redirected to
+        <code>/dashboard</code>.
+      </p>
+
+      <h2 id="reset">Password reset &amp; verification</h2>
+      <ul>
+        <li><strong>Forgot password</strong> (<code>/forgot-password</code>) → <code>requestPasswordReset</code> → BetterAuth calls <code>sendResetPassword</code> → <a href="../../src/lib/email.ts" class="path">email.ts</a> sends a reset link (valid 1 hour).</li>
+        <li><strong>Reset</strong> (<code>/reset-password?token=…</code>) → <code>resetPassword</code> with the new password.</li>
+        <li><strong>Verification</strong> — sent on sign-up. An in-app banner (<a href="../../src/components/auth/verify-email-banner.tsx" class="path">verify-email-banner.tsx</a>) shows when <code>session.user.emailVerified</code> is false and offers to resend. Sign-in is <strong>not</strong> blocked.</li>
+        <li><strong>Change password</strong> (<code>/settings</code>) → <code>changePassword</code> (current + new), schema in <span class="path">validators/auth.ts</span>.</li>
+      </ul>
+      <div class="callout note">
+        <div class="ctitle">Email is optional</div>
+        <p>
+          Without <code>RESEND_API_KEY</code>, reset/verification links are logged
+          to the <strong>server console</strong> instead of sent — the flows stay
+          fully testable locally with zero email setup. See
+          <a href="integrations.html#resend">Integrations → Resend</a>.
+        </p>
+      </div>
+
+      <h2 id="google">Google sign-in</h2>
+      <ul>
+        <li>Server: provider registered only when <code>GOOGLE_CLIENT_ID</code> + <code>GOOGLE_CLIENT_SECRET</code> are both set.</li>
+        <li>Client: the "Continue with Google" button renders only when <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true"</code>.</li>
+        <li>Redirect URI: <code>&lt;BETTER_AUTH_URL&gt;/api/auth/callback/google</code>.</li>
+        <li>Adding GitHub etc. follows the same pattern in <code>socialProviders</code>.</li>
+      </ul>
+
+      <h2 id="sessions">Session handling</h2>
+      <ul>
+        <li>Cookie-based sessions managed by BetterAuth; the <code>nextCookies()</code> plugin forwards Set-Cookie from Server Actions.</li>
+        <li>Server reads: <code>getSession()</code> in <a href="../../src/lib/session.ts" class="path">session.ts</a> calls <code>auth.api.getSession({ headers })</code>, memoized per-request with React <code>cache()</code>.</li>
+        <li>Client reads: <code>authClient.useSession()</code>.</li>
+        <li><code>BETTER_AUTH_SECRET</code> signs sessions; <code>BETTER_AUTH_URL</code> (server) and <code>NEXT_PUBLIC_APP_URL</code> (client) set the base URL.</li>
+      </ul>
+
+      <h2 id="guards">Protected routes &amp; guards</h2>
+      <p>
+        There is <strong>no <code>middleware.ts</code></strong>. Protection is done
+        per-render and per-action:
+      </p>
+      <ul>
+        <li><a href="../../src/app/(app)/layout.tsx" class="path">(app)/layout.tsx</a> reads the session and <code>redirect("/login")</code> when absent — gating the entire authenticated group.</li>
+        <li><code>requireUser()</code> is called again at the top of <strong>every Server Action</strong>, so security never depends on the layout alone.</li>
+        <li>Auth pages redirect signed-in users away to <code>/dashboard</code>.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="ctitle">Defense in depth</div>
+        <p>
+          Because every action independently calls <code>requireUser()</code> and
+          scopes by <code>userId</code>, a missing layout guard or a directly-invoked
+          action still can't act unauthenticated or cross-user.
+        </p>
+      </div>
+
+      <h2 id="roles">Permissions / roles</h2>
+      <p>
+        <strong>None.</strong> Cookd is single-user. There are no roles, no admin
+        surface, and no sharing. "Authorization" = ownership: every row is filtered
+        by the signed-in user's id. If multi-user/teams are ever added, this is the
+        layer that needs a real permission model.
+      </p>
+
+      <h2 id="security">Security considerations</h2>
+      <ul>
+        <li>Passwords hashed by BetterAuth (never stored plaintext); 8-char minimum enforced client + server.</li>
+        <li>Reset tokens are single-use and time-limited (1 hour).</li>
+        <li>Email verification is soft by design — acceptable for a private tool; tighten with <code>requireEmailVerification</code> if needed.</li>
+        <li>Sessions are httpOnly cookies via BetterAuth; <code>BETTER_AUTH_SECRET</code> must be a strong random value.</li>
+        <li>OAuth secrets and the auth secret are server-only env vars.</li>
+        <li>See <a href="security.html">Security</a> for headers, CSRF/XSS posture, and gaps.</li>
+      </ul>
+
+      <h2 id="debug">Common auth debugging checklist</h2>
+      <ul>
+        <li><strong>Local sign-in 500s</strong> have been observed in dev — check the server console for the BetterAuth error, confirm <code>DATABASE_URL</code> reachable, auth tables migrated, and <code>BETTER_AUTH_SECRET</code>/<code>BETTER_AUTH_URL</code> set. <span class="badge no">needs review</span></li>
+        <li>Redirect loop to <code>/login</code> → session cookie not being set/read; verify <code>BETTER_AUTH_URL</code> matches the actual origin and <code>nextCookies()</code> is the last plugin.</li>
+        <li>Reset/verify "email not received" → likely no <code>RESEND_API_KEY</code>; the link is in the server console.</li>
+        <li>Google button missing → <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code> not <code>"true"</code>, or creds unset server-side.</li>
+        <li>Google callback fails → redirect URI mismatch in the Google console vs <code>&lt;BETTER_AUTH_URL&gt;/api/auth/callback/google</code>.</li>
+        <li>"adapter cannot find model" → an auth table const/field was renamed (must stay <code>user/session/account/verification</code>).</li>
+        <li>Verification never clears banner → <code>emailVerified</code> not flipping; confirm the verify link hit the catch-all route.</li>
+      </ul>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Authentication · Cookd architecture</span>
+      <span><a href="database.html">← Database</a> · <a href="security.html">Security →</a></span>
+    </footer>
+  </body>
+</html>
