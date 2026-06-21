@@ -1,6 +1,6 @@
 # Cookd — Deployment Runbook
 
-Status: **current** · Last verified: **2026-06-21** (against code at this commit)
+Status: **current** · Last verified: **2026-06-22** (verified against the live cookd.work deploy: env requirements + Better Auth dashboard connection)
 
 How to deploy Cookd to production. Target stack: **Vercel** (app) + **Neon**
 (Postgres). The app is wired and documented for Vercel — Vercel Analytics +
@@ -25,7 +25,7 @@ this doc is the app + database + env runbook.
 | --- | --- |
 | Neon project | Get **both** connection strings: **pooled** (`...-pooler...`) for runtime, **direct** (non-pooler) for migrations. |
 | Vercel account | Framework auto-detected; build `next build`, install `pnpm install`. |
-| `BETTER_AUTH_SECRET` | Generate: `openssl rand -base64 32`. |
+| `BETTER_AUTH_SECRET` | **Required in prod.** Generate with `openssl rand -base64 32` — or, without openssl: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. A missing/default secret 500s every `/api/auth/*` route (see gotchas). |
 | Resend (strongly recommended) | Without it, password-reset / verification links only print to the server console — account recovery is broken in prod. |
 | Upstash Redis (strongly recommended) | Without it, rate limiting **fails open** on serverless (no auth/AI/webhook protection). |
 
@@ -34,7 +34,7 @@ this doc is the app + database + env runbook.
 | Var | Value |
 | --- | --- |
 | `DATABASE_URL` | Neon **pooled** string (`...-pooler...`, `?sslmode=require`). Matches the app's `prepare:false` (pgbouncer) setting. |
-| `BETTER_AUTH_SECRET` | The `openssl rand -base64 32` output. |
+| `BETTER_AUTH_SECRET` | A long random secret (`openssl rand -base64 32`, or the Node one-liner in Prerequisites). Set once and keep stable — rotating it invalidates all sessions. Unset → Better Auth throws on the default secret and **every `/api/auth/*` route returns 500**. |
 | `BETTER_AUTH_URL` | Real prod origin, e.g. `https://cookd.work`. BetterAuth derives trusted origins from this — a wrong value breaks sign-in cookies. |
 | `NEXT_PUBLIC_APP_URL` | Same prod origin. |
 
@@ -97,9 +97,40 @@ Everything else is optional / feature-flagged — see the env tables in
 6. **If you enable Cloudflare proxy (orange cloud):** SSL mode must be **Full
    (strict)**, and preview deploys (`*.vercel.app`) bypass CF rules — see
    [`cloudflare-review.md` §9](../architecture/cloudflare-review.md).
+7. **A missing `BETTER_AUTH_SECRET` 500s *all* auth.** Better Auth refuses the
+   default secret in production and throws, so every `/api/auth/*` route — even
+   cookieless `get-session` — returns `500` with an empty body. This is the most
+   common "deployed but sign-in/auth is broken" cause. Fix: set the secret and
+   redeploy. (Reproduced live on cookd.work: `get-session` `500` → set secret →
+   `200`.)
+8. **Env-var changes need a redeploy.** Vercel applies env changes only to the
+   *next* deployment, not the running one. After adding/editing any var
+   (`BETTER_AUTH_SECRET`, `BETTER_AUTH_API_KEY`, etc.), trigger a redeploy.
+
+### Connecting the Better Auth dashboard (`dash()`)
+
+The hosted dashboard (dash.better-auth.com) probes `<APP_URL>/api/auth/dash/config`
+to confirm the plugin. It connects only when **all three** hold:
+
+1. `BETTER_AUTH_SECRET` is set (otherwise auth 500s and the probe never reaches
+   the plugin — gotcha 7).
+2. `BETTER_AUTH_API_KEY` (copied from the dashboard onboarding) is set.
+3. You've **redeployed** since setting them (gotcha 8), then click *Retry
+   connection*.
+
+Diagnose by curling the endpoint:
+
+| `/api/auth/dash/config` returns | Meaning |
+| --- | --- |
+| `200` | Connected — key matches, auth healthy. |
+| `401 {"message":"Invalid API key"}` | Auth works; `BETTER_AUTH_API_KEY` is missing or wrong. |
+| `500` (empty body) | Auth handler is crashing — almost always a missing `BETTER_AUTH_SECRET` (gotcha 7). |
 
 ## Post-deploy verification
 
+- `GET <APP_URL>/api/auth/get-session` → `200` with body `null` (a `500` means
+  `BETTER_AUTH_SECRET` is missing — gotcha 7). If using the dashboard,
+  `GET <APP_URL>/api/auth/dash/config` → `200`.
 - Sign up → confirm verification email arrives (Resend dashboard) and sign-in
   works.
 - Create a win; run Quick Capture / Strengthen (confirms
