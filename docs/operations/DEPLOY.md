@@ -53,6 +53,7 @@ Everything else is optional / feature-flagged — see the env tables in
 | Optional | Sentry + PostHog | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY` (+ `SENTRY_AUTH_TOKEN` as a **build** var for source maps) |
 | Optional | Google OAuth | `GOOGLE_CLIENT_ID/SECRET`, `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`; redirect URI `<APP_URL>/api/auth/callback/google` |
 | Optional | Admin | `ADMIN_EMAIL` (your account email); else `/admin` 404s |
+| Optional | Better Auth Dashboard | `BETTER_AUTH_API_KEY` (hosted analytics/audit via `@better-auth/infra` `dash()`); no-op until set. Overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL` |
 
 ## Steps
 

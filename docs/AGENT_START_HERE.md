@@ -61,7 +61,7 @@ integrations — out of MVP scope by design.
 | Motion / 3D | **GSAP** + `@gsap/react` (`Reveal`, `Counter` primitives); **React-Three-Fiber** + drei + three for the optional, flag-gated 3D hero seal | `src/components/motion/**`, `src/components/marketing/hero-seal*.tsx` |
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
-| Auth | **BetterAuth** 1.6.19, Drizzle adapter (`provider: "pg"`), `nextCookies()` plugin last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
+| Auth | **BetterAuth** 1.6.20, Drizzle adapter (`provider: "pg"`); plugins: `@better-auth/infra` `dash()` (hosted dashboard/analytics, no-op until `BETTER_AUTH_API_KEY` set) then `nextCookies()` last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
 | AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash` for light flows, `gemini-3.5-flash` for brag docs + readiness; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | No `vercel.json` / CI in-repo, but the target is **Vercel + Neon** and there's now a runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `operations/DEPLOY.md` |
@@ -165,6 +165,7 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `BETTER_AUTH_SECRET` | yes | BetterAuth (read internally) | Long random secret for session signing. |
 | `BETTER_AUTH_URL` | yes | `src/lib/auth.ts` (`baseURL`) | App base URL, e.g. `http://localhost:3000`. |
 | `NEXT_PUBLIC_APP_URL` | recommended | `src/lib/auth-client.ts` (`baseURL`) | Client auth base URL; in `.env.example`. |
+| `BETTER_AUTH_API_KEY` | no | `src/lib/auth.ts` (`dash()` plugin, read internally) | Connects the `@better-auth/infra` dashboard plugin. Unset → no-op. Optional overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL`. |
 | `RESEND_API_KEY` | no | `src/lib/email.ts` | Sends auth mail via Resend; unset → links logged to console. |
 | `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |

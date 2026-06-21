@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { dash } from "@better-auth/infra";
 
 import { db } from "@/db";
 import { account, session, user, verification } from "@/db/schema";
@@ -46,9 +47,11 @@ export const auth = betterAuth({
         }
       : undefined,
 
-  // `nextCookies` must be the last plugin so Set-Cookie headers from Server
-  // Actions are forwarded correctly.
-  plugins: [nextCookies()],
+  // `dash` (Better Auth dashboard/analytics infra) reads its API key from
+  // `BETTER_AUTH_API_KEY` and defaults to the hosted dash/kv endpoints, so it's
+  // a no-op until that key is set. `nextCookies` must stay LAST so Set-Cookie
+  // headers from Server Actions are forwarded correctly.
+  plugins: [dash(), nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;
