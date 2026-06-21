@@ -1,7 +1,8 @@
-import { generateWithClaude } from "@/lib/ai/claude";
+import { generateDoc } from "@/lib/ai/bragdoc";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
-import { analyzeReadinessWithClaude, rulesReadiness } from "@/lib/ai/readiness";
-import { coachWithClaude, rulesCoach } from "@/lib/ai/strengthen";
+import { isAIEnabled } from "@/lib/ai/provider";
+import { analyzeReadinessWithGemini, rulesReadiness } from "@/lib/ai/readiness";
+import { coachWithGemini, rulesCoach } from "@/lib/ai/strengthen";
 import { renderTemplate } from "@/lib/ai/templates";
 import type {
   CoachResult,
@@ -28,20 +29,20 @@ export type {
 /**
  * Generates a career document from a set of wins.
  *
- * Provider selection is isolated here: when `ANTHROPIC_API_KEY` is set we use
- * Claude; otherwise (or if the call fails) we fall back to deterministic,
+ * Provider selection is isolated here: when a Gemini key is set we use the
+ * model; otherwise (or if the call fails) we fall back to deterministic,
  * no-network template generation. Both paths are grounded only in the user's
  * own wins.
  */
 export async function generateBragDoc(
   input: GenerateDocInput,
 ): Promise<GenerateDocResult> {
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (isAIEnabled()) {
     try {
-      const content = await generateWithClaude(input);
+      const content = await generateDoc(input);
       return { content, source: "ai" };
     } catch (error) {
-      console.error("[ai] Claude generation failed, using template:", error);
+      console.error("[ai] Gemini generation failed, using template:", error);
     }
   }
 
@@ -54,12 +55,12 @@ export type DraftWinResult = {
 };
 
 /**
- * Quick Capture: draft a structured win from freeform text. Uses Claude when
- * `ANTHROPIC_API_KEY` is set and falls back to a deterministic heuristic
- * otherwise. Both paths only restate the user's own words.
+ * Quick Capture: draft a structured win from freeform text. Uses Gemini when a
+ * key is set and falls back to a deterministic heuristic otherwise. Both paths
+ * only restate the user's own words.
  */
 export async function draftWinFromText(text: string): Promise<DraftWinResult> {
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (isAIEnabled()) {
     try {
       return { draft: await extractWinFromText(text), source: "ai" };
     } catch (error) {
@@ -77,13 +78,13 @@ export type CoachWinResult = {
 
 /**
  * Coach a single win: sharpen the summary, tighten STAR, and flag gaps. Uses
- * Claude when keyed and a deterministic rules pass otherwise. Both only restate
+ * Gemini when keyed and a deterministic rules pass otherwise. Both only restate
  * the user's own content — suggestions never invent figures.
  */
 export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (isAIEnabled()) {
     try {
-      return { coaching: await coachWithClaude(win), source: "ai" };
+      return { coaching: await coachWithGemini(win), source: "ai" };
     } catch (error) {
       console.error("[ai] win coaching failed, using rules:", error);
     }
@@ -99,15 +100,15 @@ export type ReadinessAnalysis = {
 
 /**
  * Promotion readiness: assess how well the user's wins cover the competencies
- * for a target track + level. Uses Claude when keyed and a deterministic
+ * for a target track + level. Uses Gemini when keyed and a deterministic
  * category-mapping otherwise. Both are grounded only in the user's own wins.
  */
 export async function analyzeReadiness(
   input: ReadinessInput,
 ): Promise<ReadinessAnalysis> {
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (isAIEnabled()) {
     try {
-      return { readiness: await analyzeReadinessWithClaude(input), source: "ai" };
+      return { readiness: await analyzeReadinessWithGemini(input), source: "ai" };
     } catch (error) {
       console.error("[ai] readiness analysis failed, using rules:", error);
     }

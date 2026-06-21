@@ -1,3 +1,6 @@
+import { generateObject } from "ai";
+import { z } from "zod";
+
 import {
   COMPETENCIES,
   COMPETENCY_VALUES,
@@ -6,12 +9,7 @@ import {
   competencyLabel,
   impactCategoryLabel,
 } from "@/lib/constants";
-import {
-  AI_MODEL,
-  createAnthropic,
-  parseJsonObject,
-  textFromMessage,
-} from "@/lib/ai/provider";
+import { heavyCallSettings } from "@/lib/ai/provider";
 import type {
   CompetencyCoverage,
   CompetencyDef,
@@ -38,8 +36,7 @@ Strict rules — follow all of them:
 - For each competency, set "coverage" to one of: "strong", "some", "thin", "none".
 - "evidenceWinIds" must be a subset of the provided win ids that support that competency (use [] when none).
 - "gap" briefly says what's missing for the target level; "suggestion" is one concrete next step (evidence to capture or strengthen). Keep both to one sentence.
-- Be honest: if there is little evidence for a competency at this level, say so.
-- Respond with a SINGLE JSON object and nothing else — no prose, no code fences.`;
+- Be honest: if there is little evidence for a competency at this level, say so.`;
 
 /** Cookd's generic competencies as `CompetencyDef`s. */
 const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
@@ -89,11 +86,8 @@ function buildPrompt(input: ReadinessInput): string {
   }
 
   lines.push(
-    "Competencies to assess (use the key on the left):",
+    "Competencies to assess (use the key on the left, one entry per competency):",
     competencyList,
-    "",
-    "Return JSON of this exact shape (one entry per competency above):",
-    '{"summary":"","competencies":[{"key":"","coverage":"","evidenceWinIds":[],"gap":"","suggestion":""}]}',
     "",
     "Wins:",
     input.wins.map(serializeWin).join("\n"),
@@ -102,32 +96,31 @@ function buildPrompt(input: ReadinessInput): string {
   return lines.join("\n");
 }
 
-type RawReadiness = {
-  summary?: unknown;
-  competencies?: Array<{
-    key?: unknown;
-    coverage?: unknown;
-    evidenceWinIds?: unknown;
-    gap?: unknown;
-    suggestion?: unknown;
-  }>;
-};
+const readinessSchema = z.object({
+  summary: z.string(),
+  competencies: z.array(
+    z.object({
+      key: z.string(),
+      coverage: z.enum(["strong", "some", "thin", "none"]),
+      evidenceWinIds: z.array(z.string()),
+      gap: z.string(),
+      suggestion: z.string(),
+    }),
+  ),
+});
 
-export async function analyzeReadinessWithClaude(
+type RawReadiness = z.infer<typeof readinessSchema>;
+
+export async function analyzeReadinessWithGemini(
   input: ReadinessInput,
 ): Promise<ReadinessResult> {
-  const client = createAnthropic();
-  const message = await client.messages.create({
-    model: AI_MODEL,
-    max_tokens: 2048,
+  const { object } = await generateObject({
+    ...heavyCallSettings(),
+    schema: readinessSchema,
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildPrompt(input) }],
+    prompt: buildPrompt(input),
   });
-  return normalize(
-    parseJsonObject<RawReadiness>(textFromMessage(message)),
-    input.wins,
-    competencyDefs(input),
-  );
+  return normalize(object, input.wins, competencyDefs(input));
 }
 
 // --- Deterministic fallback ------------------------------------------------

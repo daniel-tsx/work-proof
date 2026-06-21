@@ -88,7 +88,7 @@
     validators/             Zod schemas
     queries/                owner-scoped reads
     actions/                Server Actions (mutations)
-    ai/                     Claude flows + deterministic fallbacks
+    ai/                     Gemini flows + deterministic fallbacks
     billing/                Lemon Squeezy: config, plans, usage, webhook
   hooks/                    use-mobile</code></pre>
 
@@ -186,7 +186,7 @@
           <thead><tr><th>Service</th><th>Used for</th><th>Gate</th></tr></thead>
           <tbody>
             <tr><td>PostgreSQL / Neon</td><td>All persistence</td><td><span class="badge">required</span> <code>DATABASE_URL</code></td></tr>
-            <tr><td>Anthropic Claude</td><td>AI flows</td><td><span class="badge opt">optional</span> <code>ANTHROPIC_API_KEY</code></td></tr>
+            <tr><td>Google Gemini</td><td>AI flows</td><td><span class="badge opt">optional</span> <code>GOOGLE_GENERATIVE_AI_API_KEY</code></td></tr>
             <tr><td>Lemon Squeezy</td><td>Billing</td><td><span class="badge opt">optional</span> <code>LEMONSQUEEZY_*</code></td></tr>
             <tr><td>Resend</td><td>Auth email</td><td><span class="badge opt">optional</span> <code>RESEND_API_KEY</code></td></tr>
             <tr><td>Google OAuth</td><td>Social sign-in</td><td><span class="badge opt">optional</span> <code>GOOGLE_CLIENT_ID/SECRET</code></td></tr>
@@ -199,7 +199,7 @@
         <li><strong>Server-first, no API layer for own data.</strong> Reads in Server Components, writes via Server Actions. Fewer moving parts, no client/server schema drift.</li>
         <li><strong>Owner scoping everywhere.</strong> Every query/action filters by <code>userId</code>; mutations match on <code>(id, userId)</code>. This is the primary authorization model — there are no roles.</li>
         <li><strong>Graceful degradation by env.</strong> AI, billing, email, and Google are all feature-flagged by the presence of their env vars. The product is fully usable with only <code>DATABASE_URL</code> + auth secret.</li>
-        <li><strong>Provider isolation for AI.</strong> Claude calls live behind <span class="path">src/lib/ai/provider.ts</span>; each flow has a deterministic fallback so output never depends on a network call.</li>
+        <li><strong>Provider isolation for AI.</strong> Gemini calls (via the Vercel AI SDK) live behind <span class="path">src/lib/ai/provider.ts</span>; each flow has a deterministic fallback so output never depends on a network call.</li>
         <li><strong>Webhook is the billing source of truth.</strong> Subscription state is reconciled from signature-verified Lemon Squeezy webhooks; actions also write returned state for snappy UI.</li>
         <li><strong>Drizzle <code>snake_case</code> casing.</strong> JS keys are camelCase, SQL columns snake_case. BetterAuth table consts must stay named <code>user/session/account/verification</code>.</li>
       </ul>

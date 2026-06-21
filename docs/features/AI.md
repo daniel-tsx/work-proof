@@ -11,15 +11,25 @@ The provider is isolated so flows stay small and the app works **with no API key
   profile) the user provides. They never invent metrics, numbers, names, dates,
   job titles, or outcomes. Where a figure is missing, they nudge/ask — never
   fabricate.
-- **Provider isolated.** Claude calls go through `src/lib/ai/provider.ts`
-  (`AI_MODEL`, `createAnthropic`, `textFromMessage`, `parseJsonObject`). The
-  legacy brag-doc flow (`claude.ts`) keeps its own inline client for historical
-  reasons.
+- **Provider isolated.** Gemini calls go through the [Vercel AI SDK](https://ai-sdk.dev)
+  (`ai` + `@ai-sdk/google`). `src/lib/ai/provider.ts` centralizes model + call
+  settings (`isAIEnabled`, plus `lightCallSettings`/`heavyCallSettings` which
+  bundle the model, a wall-clock timeout, and thinking level); the
+  `@ai-sdk/google` provider reads the key from `GOOGLE_GENERATIVE_AI_API_KEY`
+  automatically. The three JSON flows use `generateObject` with a Zod schema (no
+  manual parsing); brag-doc generation uses `generateText`.
 - **Graceful fallback.** Every flow has a deterministic, no-network fallback, so
-  the product is fully usable when `ANTHROPIC_API_KEY` is unset. Each entry point
-  returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so the UI can
-  be honest about how a result was produced.
-- **Model:** `claude-sonnet-4-6` by default; override with `ANTHROPIC_MODEL`.
+  the product is fully usable when `GOOGLE_GENERATIVE_AI_API_KEY` is unset. Each
+  entry point returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so
+  the UI can be honest about how a result was produced.
+- **Models (two tiers).** `gemini-3-flash` for light flows (Quick Capture,
+  Strengthen) — `low` thinking + a small output cap, since these are simple
+  restructuring tasks; `gemini-3.5-flash` for the generation- and reasoning-heavy
+  flows (brag docs, readiness) — default (dynamic) thinking, no token cap.
+  Override with `GEMINI_MODEL` / `GEMINI_MODEL_HIGH`.
+- **Bounded calls.** Every call carries a wall-clock timeout (20s light, 45s
+  heavy) via `AbortSignal`; on timeout (or any error) the flow uses its
+  deterministic fallback rather than hanging the Server Action.
 
 ## Flows
 
@@ -27,7 +37,7 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 
 | Flow | Entry (`index.ts`) | Provider impl | Fallback | Used by |
 | --- | --- | --- | --- | --- |
-| Brag-doc generation | `generateBragDoc` | `claude.ts` | `templates.ts` | `actions/generated-docs.ts` → `/brag-docs/new`, `/reflect` |
+| Brag-doc generation | `generateBragDoc` | `bragdoc.ts` | `templates.ts` | `actions/generated-docs.ts` → `/brag-docs/new`, `/reflect` |
 | Quick Capture (text → win) | `draftWinFromText` | `extract.ts` | `heuristicExtract` | `actions/wins.ts` `draftWin` → `/wins/quick` |
 | Strengthen a win | `coachWin` | `strengthen.ts` | `rulesCoach` | `actions/wins.ts` `coachWinAction` → win detail |
 | Promotion readiness | `analyzeReadiness` | `readiness.ts` | `rulesReadiness` | `actions/readiness.ts` → `/prep` |
@@ -35,7 +45,8 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 ### Notes per flow
 
 - **`generateBragDoc`** — returns Markdown for the chosen format/tone from
-  selected wins. Structured prompt per format in `claude.ts`.
+  selected wins. Structured prompt per format in `bragdoc.ts` (uses the
+  higher-quality model).
 - **`draftWinFromText`** — parses freeform text into a structured win draft
   (form-shaped). Strict-JSON prompt; defensively normalized; metric left empty
   when absent.
@@ -56,9 +67,11 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 
 ## Adding a new flow
 
-1. Add a provider impl file under `src/lib/ai/` using the `provider.ts` helpers,
-   plus a deterministic fallback in the same file.
-2. Expose a selector in `index.ts` that tries Claude when keyed and falls back
-   otherwise, returning a `source` tag.
+1. Add a provider impl file under `src/lib/ai/` spreading `lightCallSettings()`
+   or `heavyCallSettings()` into `generateText`/`generateObject` (so the new flow
+   inherits the model, timeout, and thinking level), plus a deterministic
+   fallback in the same file.
+2. Expose a selector in `index.ts` that tries Gemini when `isAIEnabled()` and
+   falls back otherwise, returning a `source` tag.
 3. Add types to `src/lib/ai/types.ts`; call it from an owner-scoped server
    action; keep the grounding rules above.

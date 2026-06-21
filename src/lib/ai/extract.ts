@@ -1,10 +1,8 @@
+import { generateObject } from "ai";
+import { z } from "zod";
+
 import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
-import {
-  AI_MODEL,
-  createAnthropic,
-  parseJsonObject,
-  textFromMessage,
-} from "@/lib/ai/provider";
+import { lightCallSettings } from "@/lib/ai/provider";
 import type { ExtractedWin } from "@/lib/ai/types";
 
 /**
@@ -21,32 +19,40 @@ Strict rules — follow all of them:
 - Use ONLY what the note says. Never invent metrics, numbers, percentages, names, dates, job titles, or outcomes.
 - If there is no measurable result in the note, leave impactMetric as "" — do not fabricate one.
 - Write title, situation, action, result, and impactSummary in the first person, concisely.
-- impactCategory MUST be one of the allowed values; if unsure, use "other".
-- Respond with a SINGLE JSON object and nothing else — no prose, no code fences.`;
+- impactCategory MUST be one of the allowed values; if unsure, use "other".`;
 
 function buildPrompt(text: string): string {
   return [
     `Allowed impactCategory values: ${IMPACT_CATEGORY_VALUES.join(", ")}.`,
-    "",
-    'Return JSON with exactly these fields. Use "" for unknown strings; skills and peopleInvolved are arrays of short strings:',
-    '{"title":"","situation":"","action":"","result":"","impactSummary":"","impactCategory":"","impactMetric":"","skills":[],"peopleInvolved":[]}',
+    'Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
     "",
     "Note to convert:",
     text,
   ].join("\n");
 }
 
-type RawExtract = Partial<Record<keyof ExtractedWin, unknown>>;
+const extractSchema = z.object({
+  title: z.string(),
+  situation: z.string(),
+  action: z.string(),
+  result: z.string(),
+  impactSummary: z.string(),
+  impactCategory: z.string(),
+  impactMetric: z.string(),
+  skills: z.array(z.string()),
+  peopleInvolved: z.array(z.string()),
+});
+
+type RawExtract = z.infer<typeof extractSchema>;
 
 export async function extractWinFromText(text: string): Promise<ExtractedWin> {
-  const client = createAnthropic();
-  const message = await client.messages.create({
-    model: AI_MODEL,
-    max_tokens: 1024,
+  const { object } = await generateObject({
+    ...lightCallSettings(),
+    schema: extractSchema,
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildPrompt(text) }],
+    prompt: buildPrompt(text),
   });
-  return normalize(parseJsonObject<RawExtract>(textFromMessage(message)), text);
+  return normalize(object, text);
 }
 
 /** No-network fallback: keep the note, let the person structure it themselves. */

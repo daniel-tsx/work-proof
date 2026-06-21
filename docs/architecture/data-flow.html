@@ -136,7 +136,7 @@
    ▶ consumeAiCredit(user.id)         Free plan: reserve 1 of N monthly creds
        └─ if over limit → { ok:false, error: aiQuotaError() }
    ▶ draftWinFromText(text)           src/lib/ai/index.ts
-       ├─ ANTHROPIC_API_KEY set?  → extractWinFromText (Claude)   source:"ai"
+       ├─ Gemini key set?         → extractWinFromText (Gemini)   source:"ai"
        └─ else / on error         → heuristicExtract            source:"heuristic"
    ◀ { ok:true, draft, source }       draft pre-fills the form; nothing persisted</code></pre>
       <p>
@@ -179,7 +179,7 @@
         <li>Saved but UI stale → missing/incorrect <code>revalidatePath()</code> target in the action.</li>
         <li>Action silently does nothing → it returned <code>{ ok: false }</code> and the client ignored it; check the toast wiring.</li>
         <li>"Win not found" on update → the <code>(id, userId)</code> match failed (wrong user or wrong id).</li>
-        <li>AI returns a heuristic/template result unexpectedly → <code>ANTHROPIC_API_KEY</code> unset, or the Claude call threw and was caught (check server logs for <code>[ai]</code>).</li>
+        <li>AI returns a heuristic/template result unexpectedly → <code>GOOGLE_GENERATIVE_AI_API_KEY</code> unset, or the Gemini call threw and was caught (check server logs for <code>[ai]</code>).</li>
         <li>Quota error on Free plan → expected once monthly AI cap is hit; verify <code>usage_counters</code> row for the current <code>YYYY-MM</code>.</li>
         <li>Validation passes on client but fails on server → schemas drifted; they should be the exact same Zod object.</li>
       </ul>

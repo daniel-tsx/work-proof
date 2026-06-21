@@ -1,10 +1,8 @@
+import { generateObject } from "ai";
+import { z } from "zod";
+
 import { impactCategoryLabel } from "@/lib/constants";
-import {
-  AI_MODEL,
-  createAnthropic,
-  parseJsonObject,
-  textFromMessage,
-} from "@/lib/ai/provider";
+import { lightCallSettings } from "@/lib/ai/provider";
 import type { CoachResult, WinForCoach } from "@/lib/ai/types";
 
 /**
@@ -21,8 +19,7 @@ Strict rules — follow all of them:
 - "suggestedSummary": a sharper first-person one-line summary (max ~240 chars) built only from the given content. Use "" if there's nothing to summarize.
 - "starRewrite": tighten situation/action/result into crisp first-person sentences. Keep "" where the source field is empty.
 - "missing": short, concrete gaps (e.g. "No measurable outcome", "Doesn't name who benefited", "Passive phrasing — lead with a strong verb").
-- "questions": 2-4 specific questions whose answers would strengthen the evidence.
-- Respond with a SINGLE JSON object and nothing else — no prose, no code fences.`;
+- "questions": 2-4 specific questions whose answers would strengthen the evidence.`;
 
 function serializeWin(win: WinForCoach): string {
   const lines = [
@@ -40,31 +37,32 @@ function serializeWin(win: WinForCoach): string {
 }
 
 function buildPrompt(win: WinForCoach): string {
-  return [
-    "Critique and strengthen this win. Return JSON with exactly these fields:",
-    '{"suggestedSummary":"","starRewrite":{"situation":"","action":"","result":""},"missing":[],"questions":[]}',
-    "",
-    "The win:",
-    serializeWin(win),
-  ].join("\n");
+  return ["Critique and strengthen this win.", "", "The win:", serializeWin(win)].join(
+    "\n",
+  );
 }
 
-type RawCoach = {
-  suggestedSummary?: unknown;
-  starRewrite?: { situation?: unknown; action?: unknown; result?: unknown };
-  missing?: unknown;
-  questions?: unknown;
-};
+const coachSchema = z.object({
+  suggestedSummary: z.string(),
+  starRewrite: z.object({
+    situation: z.string(),
+    action: z.string(),
+    result: z.string(),
+  }),
+  missing: z.array(z.string()),
+  questions: z.array(z.string()),
+});
 
-export async function coachWithClaude(win: WinForCoach): Promise<CoachResult> {
-  const client = createAnthropic();
-  const message = await client.messages.create({
-    model: AI_MODEL,
-    max_tokens: 1024,
+type RawCoach = z.infer<typeof coachSchema>;
+
+export async function coachWithGemini(win: WinForCoach): Promise<CoachResult> {
+  const { object } = await generateObject({
+    ...lightCallSettings(),
+    schema: coachSchema,
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildPrompt(win) }],
+    prompt: buildPrompt(win),
   });
-  return normalize(parseJsonObject<RawCoach>(textFromMessage(message)));
+  return normalize(object);
 }
 
 /** Deterministic, no-network coaching: gap checklist + strengthening questions. */

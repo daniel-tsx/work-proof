@@ -1,11 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { generateText } from "ai";
 
 import { docFormatLabel, impactCategoryLabel, writingToneLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { heavyCallSettings } from "@/lib/ai/provider";
 import type { GenerateDocInput, WinForDoc } from "@/lib/ai/types";
-
-// Default to a fast, capable current Claude model; overridable via env.
-const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-6";
 
 const SYSTEM_PROMPT = `You are a careful writing assistant inside Cookd, a private tool that helps people turn their captured work wins into clear career evidence.
 
@@ -95,24 +93,14 @@ function buildUserPrompt(input: GenerateDocInput): string {
   ].join("\n");
 }
 
-export async function generateWithClaude(
-  input: GenerateDocInput,
-): Promise<string> {
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-  const message = await client.messages.create({
-    model: MODEL,
-    max_tokens: 2048,
+export async function generateDoc(input: GenerateDocInput): Promise<string> {
+  const { text } = await generateText({
+    ...heavyCallSettings(),
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildUserPrompt(input) }],
+    prompt: buildUserPrompt(input),
   });
 
-  const text = message.content
-    .filter((block): block is Anthropic.TextBlock => block.type === "text")
-    .map((block) => block.text)
-    .join("\n")
-    .trim();
-
-  if (!text) throw new Error("Empty response from AI provider");
-  return text;
+  const trimmed = text.trim();
+  if (!trimmed) throw new Error("Empty response from AI provider");
+  return trimmed;
 }

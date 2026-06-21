@@ -52,10 +52,10 @@ export async function getSystemStatus() {
       detail: maskEmail(adminEnv.email),
     },
     {
-      name: "AI (Anthropic)",
-      enabled: Boolean(process.env.ANTHROPIC_API_KEY),
-      detail: process.env.ANTHROPIC_API_KEY
-        ? process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6"
+      name: "AI (Gemini)",
+      enabled: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
+      detail: process.env.GOOGLE_GENERATIVE_AI_API_KEY
+        ? process.env.GEMINI_MODEL || "gemini-3-flash"
         : "Template fallback",
     },
     {

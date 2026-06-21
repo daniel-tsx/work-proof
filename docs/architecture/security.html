@@ -134,7 +134,7 @@
 
       <h2 id="secrets">Secrets &amp; env handling</h2>
       <ul>
-        <li>Server-only secrets (<code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>LEMONSQUEEZY_*</code>, <code>RESEND_API_KEY</code>, Google secret) are read via <code>process.env</code> in server modules and never shipped to the client.</li>
+        <li>Server-only secrets (<code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>GOOGLE_GENERATIVE_AI_API_KEY</code>, <code>LEMONSQUEEZY_*</code>, <code>RESEND_API_KEY</code>, Google secret) are read via <code>process.env</code> in server modules and never shipped to the client.</li>
         <li>Only <code>NEXT_PUBLIC_*</code> vars reach the browser: <code>NEXT_PUBLIC_APP_URL</code> and <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code> (both non-secret).</li>
         <li><code>.env.example</code> holds placeholders only (and is force-committed past the <code>.env*</code> gitignore). Real <code>.env</code> is ignored.</li>
         <li>See <a href="environment.html">Environment</a> for the full table.</li>
@@ -157,7 +157,7 @@
 
       <h2 id="thirdparty">Third-party integration risks</h2>
       <ul>
-        <li><strong>Anthropic</strong> — user win text is sent to Claude when keyed. The system prompts forbid inventing data, and output is normalized, but content does leave your infrastructure. Don't enable the key if win content is too sensitive to share with a model provider.</li>
+        <li><strong>Google Gemini</strong> — user win text is sent to Gemini when keyed. The system prompts forbid inventing data, and output is normalized, but content does leave your infrastructure. Don't enable the key if win content is too sensitive to share with a model provider.</li>
         <li><strong>Lemon Squeezy</strong> — webhook is the trust anchor; its secret must be strong and kept server-side. A leaked secret would let an attacker forge subscription state.</li>
         <li><strong>Resend</strong> — auth links pass through Resend; use a verified sender domain in production.</li>
         <li><strong>Google OAuth</strong> — standard OAuth redirect-URI hygiene.</li>

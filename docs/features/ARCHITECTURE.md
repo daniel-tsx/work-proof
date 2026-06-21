@@ -62,11 +62,11 @@ src/
 
 `lib/ai/index.ts` exposes four flows — `generateBragDoc`, `draftWinFromText`
 (Quick Capture), `coachWin` (strengthen a win), and `analyzeReadiness`
-(promotion readiness). Each uses Claude when `ANTHROPIC_API_KEY` is set and falls
-back to a deterministic path otherwise, returning a `source` tag. All paths are
-grounded **only** in the user's own data — no invented metrics. The Claude
-client/model and JSON parsing live in `lib/ai/provider.ts`; each flow has its own
-provider + fallback file. `analyzeReadiness` accepts an optional custom
+(promotion readiness). Each uses Gemini when `GOOGLE_GENERATIVE_AI_API_KEY` is
+set and falls back to a deterministic path otherwise, returning a `source` tag.
+All paths are grounded **only** in the user's own data — no invented metrics.
+Model selection (via the Vercel AI SDK) lives in `lib/ai/provider.ts`; each flow
+has its own provider + fallback file. `analyzeReadiness` accepts an optional custom
 competency framework (from a saved rubric in the `rubrics` table) plus the
 rubric's pasted text, which only *interprets* the competencies and is never
 treated as evidence. See [`AI.md`](AI.md) for the full map and rules.

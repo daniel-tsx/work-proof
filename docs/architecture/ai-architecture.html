@@ -22,8 +22,9 @@
         <div class="eyebrow">Intelligence</div>
         <h1>AI Architecture</h1>
         <p class="summary">
-          Four AI flows powered by Anthropic Claude, each isolated behind a small
-          provider layer and backed by a deterministic, no-network fallback.
+          Four AI flows powered by Google Gemini (via the Vercel AI SDK), each
+          isolated behind a small provider layer and backed by a deterministic,
+          no-network fallback.
           Everything is grounded strictly in the user's own wins — the app is
           fully usable with no API key.
         </p>
@@ -54,10 +55,10 @@
 
       <h2 id="provider">Provider &amp; model</h2>
       <ul>
-        <li><code>@anthropic-ai/sdk</code> → <strong>Claude</strong>. Default model <code>claude-sonnet-4-6</code>, overridable via <code>ANTHROPIC_MODEL</code>.</li>
-        <li>Enabled by the presence of <code>ANTHROPIC_API_KEY</code>. Unset → every flow uses its deterministic fallback (no network).</li>
-        <li>Provider helpers are isolated in <a href="../../src/lib/ai/provider.ts" class="path">ai/provider.ts</a>: <code>AI_MODEL</code>, <code>createAnthropic()</code>, <code>textFromMessage()</code>, <code>parseJsonObject()</code> (tolerates code fences / stray prose).</li>
-        <li>The legacy brag-doc flow (<a href="../../src/lib/ai/claude.ts" class="path">claude.ts</a>) keeps its own inline client for historical reasons; new flows use the <code>provider.ts</code> helpers.</li>
+        <li><strong>Vercel AI SDK</strong> (<code>ai</code> + <code>@ai-sdk/google</code>) → <strong>Gemini</strong>. Two tiers: <code>gemini-3-flash</code> for light flows, <code>gemini-3.5-flash</code> for brag docs + readiness. Overridable via <code>GEMINI_MODEL</code> / <code>GEMINI_MODEL_HIGH</code>.</li>
+        <li>Enabled by the presence of <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (read automatically by <code>@ai-sdk/google</code>). Unset → every flow uses its deterministic fallback (no network).</li>
+        <li>Model + call settings are isolated in <a href="../../src/lib/ai/provider.ts" class="path">ai/provider.ts</a>: <code>isAIEnabled()</code>, plus <code>lightCallSettings()</code> / <code>heavyCallSettings()</code> which bundle the model, a wall-clock timeout (20s light, 45s heavy), and thinking level.</li>
+        <li>The three JSON flows use <code>generateObject</code> with a Zod schema (no manual JSON parsing); brag-doc generation uses <code>generateText</code>.</li>
       </ul>
 
       <h2 id="grounding">Grounding rules (apply to every flow)</h2>
@@ -79,7 +80,7 @@
         <table>
           <thead><tr><th>Flow</th><th>Entry</th><th>Provider impl</th><th>Fallback</th><th>Used by</th></tr></thead>
           <tbody>
-            <tr><td>Brag-doc generation</td><td><code>generateBragDoc</code></td><td><code>claude.ts</code></td><td><code>templates.ts</code></td><td><code>actions/generated-docs.ts</code> → /brag-docs/new, /reflect</td></tr>
+            <tr><td>Brag-doc generation</td><td><code>generateBragDoc</code></td><td><code>bragdoc.ts</code></td><td><code>templates.ts</code></td><td><code>actions/generated-docs.ts</code> → /brag-docs/new, /reflect</td></tr>
             <tr><td>Quick Capture (text→win)</td><td><code>draftWinFromText</code></td><td><code>extract.ts</code></td><td><code>heuristicExtract</code></td><td><code>actions/wins.ts</code> <code>draftWin</code> → /wins/quick</td></tr>
             <tr><td>Strengthen a win</td><td><code>coachWin</code></td><td><code>strengthen.ts</code></td><td><code>rulesCoach</code></td><td><code>actions/wins.ts</code> <code>coachWinAction</code> → win detail</td></tr>
             <tr><td>Promotion readiness</td><td><code>analyzeReadiness</code></td><td><code>readiness.ts</code></td><td><code>rulesReadiness</code></td><td><code>actions/readiness.ts</code> → /prep</td></tr>
@@ -89,10 +90,9 @@
 
       <h2 id="prompt">Prompt flow</h2>
       <pre class="diagram"><code>action → entry (index.ts)
-   ├─ ANTHROPIC_API_KEY set?
+   ├─ isAIEnabled()?
    │     ├─ yes → providerImpl(input)
-   │     │          ▶ createAnthropic().messages.create({ model, system, messages, max_tokens })
-   │     │          ▶ textFromMessage()  (+ parseJsonObject() for JSON flows)
+   │     │          ▶ generateText() | generateObject({ model, schema, system, prompt })
    │     │          ▶ normalize() → typed result        source: "ai"
    │     │          └─ on throw → caught, logged "[ai] …", fall through ▼
    │     └─ no  → fallback(input)                        source: "heuristic"/"template"/"rules"
@@ -100,9 +100,10 @@
       <p>
         Each provider impl builds a strict <strong>system prompt</strong> (rules:
         use only provided wins, never invent, first person, output format) and a
-        <strong>user prompt</strong> that serializes the wins. JSON flows
-        (extract, strengthen, readiness) demand a single JSON object and parse it
-        defensively; the brag-doc flow returns GitHub-flavored Markdown.
+        <strong>user prompt</strong> that serializes the wins. The structured
+        flows (extract, strengthen, readiness) use <code>generateObject</code>
+        with a Zod schema so the model returns a typed object directly; the
+        brag-doc flow returns GitHub-flavored Markdown via <code>generateText</code>.
       </p>
 
       <h2 id="io">Input / output shape</h2>
@@ -141,18 +142,18 @@
 
       <h2 id="cost">Cost &amp; rate limits</h2>
       <ul>
-        <li><strong>Cost-sensitive surfaces:</strong> every AI flow is one Claude call per invocation. Brag-doc + readiness use the larger <code>max_tokens</code> (2048).</li>
+        <li><strong>Cost-sensitive surfaces:</strong> every AI flow is one Gemini call per invocation. Brag-doc + readiness use the higher-quality <code>gemini-3.5-flash</code> (default dynamic thinking); Quick Capture + Strengthen use <code>gemini-3-flash</code> with <code>low</code> thinking and a 2048-token output cap, since they are simple restructuring tasks.</li>
         <li><strong>Spend control:</strong> the Free-plan monthly cap (<code>FREE_AI_MONTHLY_LIMIT = 10</code>) is the only built-in throttle, enforced by <code>consumeAiCredit()</code> before the call. Pro is unlimited and untracked.</li>
-        <li><strong>Provider rate limits:</strong> Anthropic's own limits apply; the app does not implement retry/backoff for AI calls — a failure falls back deterministically instead.</li>
+        <li><strong>Provider rate limits:</strong> Google's own Gemini limits apply. Each call carries a wall-clock timeout (20s light, 45s heavy) via <code>AbortSignal</code>; on timeout or error the flow falls back deterministically instead of hanging.</li>
         <li>No prompt caching, batching, or token accounting beyond the monthly generation count.</li>
       </ul>
 
       <h2 id="safety">Safety / validation boundaries</h2>
       <ul>
-        <li>Model output is never trusted raw: <code>parseJsonObject()</code> extracts the object; <code>normalize()</code> clamps strings, validates <code>impactCategory</code> against the allowed set, coerces coverage to a valid enum, and filters <code>evidenceWinIds</code> to the provided win ids.</li>
+        <li>Model output is never trusted raw: <code>generateObject</code> returns a Zod-validated object; <code>normalize()</code> then clamps strings, validates <code>impactCategory</code> against the allowed set, coerces coverage to a valid enum, and filters <code>evidenceWinIds</code> to the provided win ids.</li>
         <li>Custom-rubric readiness is Pro-gated at the action layer.</li>
         <li>All AI calls happen server-side; the API key never reaches the client.</li>
-        <li>Win content <em>is</em> sent to Anthropic when keyed — a privacy consideration for sensitive notes (see <a href="security.html#thirdparty">Security → third-party risks</a>).</li>
+        <li>Win content <em>is</em> sent to Google (Gemini) when keyed — a privacy consideration for sensitive notes (see <a href="security.html#thirdparty">Security → third-party risks</a>).</li>
       </ul>
 
       <h2 id="observability">Logging / observability needs</h2>
@@ -163,19 +164,19 @@
 
       <h2 id="add">Adding a new flow</h2>
       <ol>
-        <li>Add a provider impl under <span class="path">src/lib/ai/</span> using <code>provider.ts</code> helpers, plus a deterministic fallback in the same file.</li>
-        <li>Expose a selector in <code>index.ts</code> that tries Claude when keyed and falls back otherwise, returning a <code>source</code> tag.</li>
+        <li>Add a provider impl under <span class="path">src/lib/ai/</span> spreading <code>lightCallSettings()</code> or <code>heavyCallSettings()</code> into <code>generateText</code>/<code>generateObject</code> (inherits model, timeout, thinking level), plus a deterministic fallback in the same file.</li>
+        <li>Expose a selector in <code>index.ts</code> that tries Gemini when <code>isAIEnabled()</code> and falls back otherwise, returning a <code>source</code> tag.</li>
         <li>Add types to <code>types.ts</code>; call it from an owner-scoped Server Action; gate AI cost with <code>consumeAiCredit()</code>; keep the grounding rules.</li>
       </ol>
 
       <h2 id="debug">Debugging checklist</h2>
       <ul>
-        <li>Always getting template/heuristic output → <code>ANTHROPIC_API_KEY</code> unset, or the Claude call is throwing (check server logs for <code>[ai]</code>).</li>
+        <li>Always getting template/heuristic output → <code>GOOGLE_GENERATIVE_AI_API_KEY</code> unset, or the Gemini call is throwing (check server logs for <code>[ai]</code>).</li>
         <li><code>source: "ai"</code> but content looks fabricated → tighten the system prompt; verify <code>normalize()</code> is filtering ids/values.</li>
-        <li>JSON parse failures → model wrapped output in prose/fences; <code>parseJsonObject()</code> handles most, but a malformed object falls back.</li>
+        <li>Structured-output errors → the model returned data that doesn't satisfy the Zod schema; <code>generateObject</code> throws and the flow falls back deterministically.</li>
         <li>Quota error before any call → expected on Free at 10/month (the credit is reserved <em>before</em> the model call).</li>
         <li>Readiness references a win not in range → it shouldn't; ids are filtered to the provided set in <code>normalize()</code>.</li>
-        <li>Wrong model in use → check <code>ANTHROPIC_MODEL</code> override.</li>
+        <li>Wrong model in use → check <code>GEMINI_MODEL</code> / <code>GEMINI_MODEL_HIGH</code> overrides.</li>
       </ul>
     </main>
 

@@ -98,13 +98,14 @@
           </tbody>
         </table>
       </div>
-      <h4>AI (Anthropic)</h4>
+      <h4>AI (Google Gemini)</h4>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
           <tbody>
-            <tr><td><code>ANTHROPIC_API_KEY</code></td><td><span class="path">lib/ai/{index,claude,provider,…}.ts</span></td><td>Enables Claude generation. Unset → deterministic fallback.</td></tr>
-            <tr><td><code>ANTHROPIC_MODEL</code></td><td><span class="path">lib/ai/provider.ts</span>, <span class="path">claude.ts</span></td><td>Overrides default <code>claude-sonnet-4-6</code>.</td></tr>
+            <tr><td><code>GOOGLE_GENERATIVE_AI_API_KEY</code></td><td><span class="path">lib/ai/provider.ts</span> (via <code>@ai-sdk/google</code>)</td><td>Enables Gemini generation. Unset → deterministic fallback.</td></tr>
+            <tr><td><code>GEMINI_MODEL</code></td><td><span class="path">lib/ai/provider.ts</span></td><td>Overrides the light-flow model <code>gemini-3-flash</code>.</td></tr>
+            <tr><td><code>GEMINI_MODEL_HIGH</code></td><td><span class="path">lib/ai/provider.ts</span></td><td>Overrides <code>gemini-3.5-flash</code> (brag docs + readiness).</td></tr>
           </tbody>
         </table>
       </div>
@@ -141,7 +142,7 @@
       <h2 id="public">Public vs. server-only</h2>
       <ul>
         <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>, <code>NEXT_PUBLIC_SENTRY_DSN</code>, <code>NEXT_PUBLIC_POSTHOG_KEY</code>, <code>NEXT_PUBLIC_POSTHOG_HOST</code> (a Sentry DSN and a PostHog project key are designed to be public).</li>
-        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>ANTHROPIC_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>, <code>SENTRY_AUTH_TOKEN</code>.</li>
+        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>GOOGLE_GENERATIVE_AI_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>, <code>SENTRY_AUTH_TOKEN</code>.</li>
       </ul>
       <div class="callout warn">
         <div class="ctitle">Don't add NEXT_PUBLIC_ to a secret</div>
@@ -167,7 +168,7 @@ pnpm dev                    # http://localhost:3000</code></pre>
       <ul>
         <li>Set the three required vars + <code>NEXT_PUBLIC_APP_URL</code> to the production origin (HTTPS).</li>
         <li><code>BETTER_AUTH_URL</code> and <code>NEXT_PUBLIC_APP_URL</code> must match the real origin (auth callbacks + OAuth redirect URIs depend on it).</li>
-        <li>Add optional integration vars as needed: Anthropic (AI), all five Lemon Squeezy (billing) + the webhook subscribed to <code>&lt;APP_URL&gt;/api/billing/webhook</code>, Resend with a verified <code>EMAIL_FROM</code>, Google creds + redirect URI.</li>
+        <li>Add optional integration vars as needed: Google Gemini (AI), all five Lemon Squeezy (billing) + the webhook subscribed to <code>&lt;APP_URL&gt;/api/billing/webhook</code>, Resend with a verified <code>EMAIL_FROM</code>, Google creds + redirect URI.</li>
         <li>Run migrations against the production DB (<code>db:migrate</code> or <code>db:push</code>) — see <a href="deployment.html">Deployment</a>.</li>
       </ul>
 
@@ -189,7 +190,7 @@ pnpm dev                    # http://localhost:3000</code></pre>
             <tr><td>Google callback error</td><td>Redirect URI mismatch vs <code>&lt;BETTER_AUTH_URL&gt;/api/auth/callback/google</code></td></tr>
             <tr><td>Billing UI hidden after setup</td><td>One of the five <code>LEMONSQUEEZY_*</code> missing (all required together)</td></tr>
             <tr><td>Checkout redirect broken</td><td><code>NEXT_PUBLIC_APP_URL</code> unset</td></tr>
-            <tr><td>AI always returns templates</td><td><code>ANTHROPIC_API_KEY</code> unset / invalid</td></tr>
+            <tr><td>AI always returns templates</td><td><code>GOOGLE_GENERATIVE_AI_API_KEY</code> unset / invalid</td></tr>
             <tr><td>Emails never arrive</td><td>No <code>RESEND_API_KEY</code> (links in console) or unverified sender</td></tr>
             <tr><td>"prepared statement" DB error</td><td>Pooled Neon URL expecting <code>prepare:false</code> (already set in code)</td></tr>
           </tbody>

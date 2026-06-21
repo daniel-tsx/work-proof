@@ -48,7 +48,7 @@ Everything else is optional / feature-flagged — see the env tables in
 | --- | --- | --- |
 | Strongly recommended | Resend | `RESEND_API_KEY`, `EMAIL_FROM` (verified `@cookd.work` sender) |
 | Strongly recommended | Upstash | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
-| Recommended | Anthropic | `ANTHROPIC_API_KEY` (else AI falls back to templates) |
+| Recommended | Google Gemini | `GOOGLE_GENERATIVE_AI_API_KEY` (else AI falls back to templates); optional `GEMINI_MODEL`, `GEMINI_MODEL_HIGH` |
 | Optional | Lemon Squeezy | `LEMONSQUEEZY_*` (all 5); webhook URL `<APP_URL>/api/billing/webhook` |
 | Optional | Sentry + PostHog | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY` (+ `SENTRY_AUTH_TOKEN` as a **build** var for source maps) |
 | Optional | Google OAuth | `GOOGLE_CLIENT_ID/SECRET`, `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`; redirect URI `<APP_URL>/api/auth/callback/google` |
@@ -101,8 +101,8 @@ Everything else is optional / feature-flagged — see the env tables in
 
 - Sign up → confirm verification email arrives (Resend dashboard) and sign-in
   works.
-- Create a win; run Quick Capture / Strengthen (confirms `ANTHROPIC_API_KEY` or
-  the deterministic fallback).
+- Create a win; run Quick Capture / Strengthen (confirms
+  `GOOGLE_GENERATIVE_AI_API_KEY` or the deterministic fallback).
 - Hit `/api/auth/sign-in` several times fast → expect a `429` (confirms Upstash
   is live).
 - If billing is on: trigger a Lemon Squeezy test event → confirm the webhook

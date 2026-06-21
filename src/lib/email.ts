@@ -4,8 +4,8 @@
  * Sends via Resend when `RESEND_API_KEY` is set. Without a key (local dev),
  * the message — including any action link — is logged to the server console so
  * password-reset and email-verification flows stay fully exercisable with no
- * external setup. Mirrors how the AI layer falls back when `ANTHROPIC_API_KEY`
- * is unset (see `src/lib/ai`).
+ * external setup. Mirrors how the AI layer falls back when
+ * `GOOGLE_GENERATIVE_AI_API_KEY` is unset (see `src/lib/ai`).
  */
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";

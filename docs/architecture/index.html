@@ -58,7 +58,7 @@
       </p>
       <p>
         AI features (Quick Capture, Strengthen-a-win, Promotion prep, brag-doc
-        generation) use Claude when <code>ANTHROPIC_API_KEY</code> is set and fall
+        generation) use Gemini when <code>GOOGLE_GENERATIVE_AI_API_KEY</code> is set and fall
         back to deterministic, no-network generation otherwise — the app is fully
         usable with no key. Optional Free/Pro billing runs through Lemon Squeezy
         and is off until its env vars are set.
@@ -78,7 +78,7 @@
             <tr><td>Forms</td><td>React Hook Form 7 + Zod 4</td><td>Validators in <span class="path">src/lib/validators/</span></td></tr>
             <tr><td>Database</td><td>PostgreSQL (Neon-compatible) + Drizzle ORM 0.45</td><td><code>postgres</code> driver, <code>prepare: false</code>, snake_case casing</td></tr>
             <tr><td>Auth</td><td>BetterAuth 1.6.19</td><td>Email/password + reset + verify + env-gated Google</td></tr>
-            <tr><td>AI</td><td><code>@anthropic-ai/sdk</code> → Claude</td><td>Default <code>claude-sonnet-4-6</code>; deterministic fallbacks</td></tr>
+            <tr><td>AI</td><td>Vercel AI SDK (<code>ai</code> + <code>@ai-sdk/google</code>) → Gemini</td><td>Default <code>gemini-3-flash</code> / <code>gemini-3.5-flash</code>; deterministic fallbacks</td></tr>
             <tr><td>Billing</td><td>Lemon Squeezy</td><td>Optional Free/Pro; signature-verified webhook</td></tr>
             <tr><td>Email</td><td>Resend (HTTP API)</td><td>Console fallback when unkeyed</td></tr>
             <tr><td>Package manager</td><td>pnpm 10.26</td><td>—</td></tr>
@@ -141,7 +141,7 @@
         <a class="card" href="integrations.html">
           <div class="card-kicker">Third-party</div>
           <h3>Integrations</h3>
-          <p class="muted">Anthropic, Lemon Squeezy, Resend, Postgres/Neon, Google OAuth.</p>
+          <p class="muted">Google Gemini, Lemon Squeezy, Resend, Postgres/Neon, Google OAuth.</p>
         </a>
         <a class="card" href="environment.html">
           <div class="card-kicker">Config</div>
@@ -185,13 +185,13 @@
             ┌────────────────┼─────────────────┬──────────────────┐
             ▼                ▼                 ▼                  ▼
      src/lib/queries/*  src/lib/ai/*    src/lib/billing/*   src/lib/email.ts
-     (owner-scoped      (Claude +       (entitlements,      (Resend / console)
+     (owner-scoped      (Gemini +       (entitlements,      (Resend / console)
       reads)             fallbacks)      usage, webhook)
             │                │                 │
             ▼                ▼                 ▼
      ┌──────────────────────────────────────────────┐    ┌───────────────┐
      │   Drizzle ORM  ──▶  PostgreSQL (Neon)         │    │ External APIs │
-     │   src/db/schema/*                             │    │ Anthropic     │
+     │   src/db/schema/*                             │    │ Google Gemini │
      └──────────────────────────────────────────────┘    │ Lemon Squeezy │
                                                           │ Resend        │
                                                           │ Google OAuth  │
@@ -248,7 +248,7 @@
       <p>Honest status of what these docs cover and where the codebase has gaps:</p>
       <ul class="lead-list">
         <li><span class="badge ok">documented</span> Architecture layering, routing, data model, auth, AI, billing, security headers, env vars — all verified against code.</li>
-        <li><span class="badge opt">optional/flagged</span> Billing (Lemon Squeezy), AI (Anthropic), email (Resend), and Google sign-in are all <strong>off by default</strong> and degrade gracefully when unconfigured.</li>
+        <li><span class="badge opt">optional/flagged</span> Billing (Lemon Squeezy), AI (Google Gemini), email (Resend), and Google sign-in are all <strong>off by default</strong> and degrade gracefully when unconfigured.</li>
         <li><span class="badge no">not implemented</span> No deployment/CI config in-repo, no Content-Security-Policy, no automated tests, no rate limiting, no analytics, no teams/sharing, no third-party capture integrations.</li>
         <li><span class="badge no">needs review</span> Local email/password sign-in 500s have been observed in dev — see <a href="authentication.html#debug">Authentication → debugging</a>.</li>
       </ul>

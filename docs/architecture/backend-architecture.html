@@ -55,7 +55,7 @@
       <pre class="diagram"><code>Server Component (page)  ──reads──▶  lib/queries/*  ──▶  Drizzle  ──▶  Postgres
 Client Component (form)  ──writes─▶  lib/actions/*  ──▶  Drizzle  ──▶  Postgres
                                           │
-                                          ├─▶ lib/ai/*        (Claude + fallbacks)
+                                          ├─▶ lib/ai/*        (Gemini + fallbacks)
                                           ├─▶ lib/billing/*   (entitlements, usage, LS API)
                                           └─▶ lib/email.ts    (Resend / console)
 Route handler (api/*)    ──▶  lib/auth (BetterAuth) | lib/billing/webhook</code></pre>
@@ -129,7 +129,7 @@ export async function createWin(input: WinInput) {
 
       <h2 id="services">Services: ai, billing, email</h2>
       <ul>
-        <li><strong>AI</strong> (<span class="path">src/lib/ai/</span>) — provider-agnostic facade in <code>index.ts</code>; per-flow Claude impl + deterministic fallback; provider helpers isolated in <code>provider.ts</code>/<code>claude.ts</code>. See <a href="ai-architecture.html">AI Architecture</a>.</li>
+        <li><strong>AI</strong> (<span class="path">src/lib/ai/</span>) — provider-agnostic facade in <code>index.ts</code>; per-flow Gemini impl (Vercel AI SDK) + deterministic fallback; model selection isolated in <code>provider.ts</code>. See <a href="ai-architecture.html">AI Architecture</a>.</li>
         <li><strong>Billing</strong> (<span class="path">src/lib/billing/</span>) — <code>config</code> (env + <code>isBillingConfigured</code>), <code>plans</code> (entitlements + plan derivation), <code>queries</code> (subscription/usage/<code>getEntitlements</code>), <code>usage</code> (<code>consumeAiCredit</code>), <code>webhook</code> (verify + upsert), <code>actions</code> (LS SDK calls).</li>
         <li><strong>Email</strong> (<span class="path">src/lib/email.ts</span>) — single <code>sendEmail()</code> posting to Resend's HTTP API, with a console fallback when unkeyed. Builds reset + verification templates.</li>
       </ul>
