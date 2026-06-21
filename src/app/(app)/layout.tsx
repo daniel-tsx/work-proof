@@ -15,6 +15,9 @@ import { isAdminEmail } from "@/lib/admin/config";
 import { isBillingConfigured } from "@/lib/billing/config";
 import { getSession } from "@/lib/session";
 
+// Private, per-user app — never index.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function AppLayout({
   children,
 }: {

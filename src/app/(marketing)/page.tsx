@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
   FileText,
   PenLine,
+  Plus,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -14,6 +16,86 @@ import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Seal } from "@/components/brand";
+import {
+  EASTBASE_NAME,
+  EASTBASE_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
+
+export const metadata: Metadata = {
+  // SEO-clear title for the tab/search result; the brand hook lives in the H1.
+  title: { absolute: "Cookd — Brag docs & performance review prep" },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
+
+const FAQ = [
+  {
+    q: "Is my data private?",
+    a: "Cookd is single-user by design — no team sharing and no required integrations. AI features can be turned off entirely, and even with AI on, it only ever uses your own captured wins.",
+  },
+  {
+    q: "Does the AI make things up?",
+    a: "No. Every AI feature is grounded only in the wins you've captured. It sharpens your wording and flags what's missing, but it never invents metrics, names, or outcomes — where a number is missing, it asks.",
+  },
+  {
+    q: "Do I need to connect Slack, GitHub, or Jira?",
+    a: "No. There are no required integrations. Paste a note, message, or PR description and Cookd structures it into a win — you get value on day one with nothing connected.",
+  },
+  {
+    q: "How is this different from a Notion doc or a spreadsheet?",
+    a: "A doc is easy to start and easy to abandon. Cookd is built around the habit — quick capture, light structure, and gentle weekly nudges — and turns your raw log into review drafts, promotion-readiness reports, and resume bullets.",
+  },
+  {
+    q: "Does it work without AI?",
+    a: "Yes. Every AI feature has a deterministic fallback, so the whole product is usable without an API key. AI is an enhancement, not a requirement.",
+  },
+  {
+    q: "Who's behind Cookd?",
+    a: "Cookd is built by Eastbase Studio, a small independent product studio.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#eastbase`,
+      name: EASTBASE_NAME,
+      url: EASTBASE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": `${SITE_URL}/#eastbase` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      publisher: { "@id": `${SITE_URL}/#eastbase` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ],
+};
 
 const STATS = [
   { value: 7, suffix: "", label: "Ways to use your record" },
@@ -76,6 +158,11 @@ const USE_CASES = [
 export default function LandingPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {/* Hero */}
       <section className="relative overflow-hidden">
         <span className="wp-grain" aria-hidden />
@@ -264,6 +351,34 @@ export default function LandingPage() {
                 </Badge>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 border-b border-border/60">
+        <div className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6 lg:py-24 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="ledger-label">Questions</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+              Honest answers before you sign up.
+            </h2>
+          </div>
+          <div className="mt-10 flex flex-col">
+            {FAQ.map((item) => (
+              <details
+                key={item.q}
+                className="group border-t border-border/70 py-5 first:border-t-0 [&_summary::-webkit-details-marker]:hidden"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium text-foreground">
+                  {item.q}
+                  <Plus className="size-5 shrink-0 text-brass transition-transform duration-200 group-open:rotate-45" />
+                </summary>
+                <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">
+                  {item.a}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

@@ -61,6 +61,7 @@ Open http://localhost:3000.
 | `BETTER_AUTH_URL`     | yes         | App base URL (e.g. `http://localhost:3000`).             |
 | `NEXT_PUBLIC_APP_URL` | recommended | Client auth base URL (e.g. `http://localhost:3000`).     |
 | `BETTER_AUTH_API_KEY` | no          | Connects the `@better-auth/infra` `dash()` plugin to the hosted Better Auth dashboard (analytics + audit logs). Unset → plugin is a no-op. Optional overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL`. |
+| `NEXT_PUBLIC_SITE_URL` | no | Canonical site URL for SEO (metadata base, sitemap, robots, OG). Unset → `https://www.cookd.work`. |
 | `RESEND_API_KEY`      | no          | Sends password-reset / verification email; unset → links logged to console. |
 | `EMAIL_FROM`          | no          | Verified sender for auth email (default: Resend sandbox).  |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Enable Google sign-in. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |

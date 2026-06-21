@@ -166,6 +166,7 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `BETTER_AUTH_URL` | yes | `src/lib/auth.ts` (`baseURL`) | App base URL, e.g. `http://localhost:3000`. |
 | `NEXT_PUBLIC_APP_URL` | recommended | `src/lib/auth-client.ts` (`baseURL`) | Client auth base URL; in `.env.example`. |
 | `BETTER_AUTH_API_KEY` | no | `src/lib/auth.ts` (`dash()` plugin, read internally) | Connects the `@better-auth/infra` dashboard plugin. Unset → no-op. Optional overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL`. |
+| `NEXT_PUBLIC_SITE_URL` | no | `src/lib/seo.ts` (`SITE_URL`) | Canonical site URL for SEO metadata/sitemap/robots/OG. Unset → `https://www.cookd.work`. |
 | `RESEND_API_KEY` | no | `src/lib/email.ts` | Sends auth mail via Resend; unset → links logged to console. |
 | `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |

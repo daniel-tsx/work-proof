@@ -2,6 +2,9 @@ import Link from "next/link";
 
 import { Logo, Seal } from "@/components/brand";
 
+// Auth forms — useful to users, not to search engines.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function AuthLayout({
   children,
 }: {

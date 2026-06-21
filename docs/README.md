@@ -13,7 +13,7 @@ verify each system against the code.
 | `./` (root) | Onboarding + this index | `AGENT_START_HERE.md`, `README.md` |
 | `architecture/` | Standalone HTML architecture reference (open in a browser) | `index.html` + 15 topic pages + `assets/style.css` |
 | `features/` | Current feature / system guides — the canonical "how it works now" | `ADMIN.md`, `ARCHITECTURE.md`, `AI.md`, `BILLING.md`, `DESIGN_SYSTEM.md`, `OBSERVABILITY.md` |
-| `operations/` | Runbooks: setup, testing, observability, deploy, security ops | `DEPLOY.md` |
+| `operations/` | Runbooks: setup, testing, observability, deploy, security ops | `DEPLOY.md`, `SEO_LAUNCH_CHECKLIST.md` |
 | `strategy/` | Roadmap / product / growth planning that still guides decisions | `ROADMAP.md`, `MARKETING_PLAN.md` |
 | `archive/implementation/` | Completed implementation plans | *(empty)* |
 | `archive/reviews/` | Old audits, code/security reviews | *(empty)* |
@@ -41,6 +41,9 @@ next agent. Remove it when you add the first real doc.
   gating, routes, cross-account queries, and safe management actions.
 - [`operations/DEPLOY.md`](operations/DEPLOY.md) — production deployment runbook
   (Vercel + Neon): runtime constraints, env vars, migrations, gotchas.
+- [`operations/SEO_LAUNCH_CHECKLIST.md`](operations/SEO_LAUNCH_CHECKLIST.md) —
+  what SEO is wired in code (metadata, sitemap, robots, OG image, JSON-LD,
+  noindex) and the manual Search Console / sharing steps to finish at launch.
 - [`strategy/ROADMAP.md`](strategy/ROADMAP.md) — what shipped and what's deferred.
 - [`strategy/MARKETING_PLAN.md`](strategy/MARKETING_PLAN.md) — positioning,
   messaging, channels, launch, and a 30/60/90 plan for Cookd under Eastbase Studio.

@@ -12,6 +12,9 @@ import {
 import { requireAdmin } from "@/lib/admin/auth";
 import { isBillingConfigured } from "@/lib/billing/config";
 
+// Internal admin — never index.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function AdminLayout({
   children,
 }: {

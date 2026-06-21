@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Example brag doc",
   description:
     "A sample performance-review draft generated from a handful of captured wins.",
+  alternates: { canonical: "/example" },
 };
 
 function H({ children }: { children: React.ReactNode }) {
