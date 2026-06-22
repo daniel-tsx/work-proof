@@ -12,7 +12,7 @@ import type { LanguageModel } from "ai";
  */
 
 // Fast, cost-effective default for light tasks (extraction, coaching).
-const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? "gemini-3-flash";
+const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? "gemini-3-flash-preview";
 // Higher-quality model for long-form writing and rubric reasoning.
 const HIGH_MODEL = process.env.GEMINI_MODEL_HIGH ?? "gemini-3.5-flash";
 

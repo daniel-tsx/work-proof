@@ -55,7 +55,7 @@ export async function getSystemStatus() {
       name: "AI (Gemini)",
       enabled: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
       detail: process.env.GOOGLE_GENERATIVE_AI_API_KEY
-        ? process.env.GEMINI_MODEL || "gemini-3-flash"
+        ? process.env.GEMINI_MODEL || "gemini-3-flash-preview"
         : "Template fallback",
     },
     {

@@ -22,7 +22,7 @@ The provider is isolated so flows stay small and the app works **with no API key
   the product is fully usable when `GOOGLE_GENERATIVE_AI_API_KEY` is unset. Each
   entry point returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so
   the UI can be honest about how a result was produced.
-- **Models (two tiers).** `gemini-3-flash` for light flows (Quick Capture,
+- **Models (two tiers).** `gemini-3-flash-preview` for light flows (Quick Capture,
   Strengthen) — `low` thinking + a small output cap, since these are simple
   restructuring tasks; `gemini-3.5-flash` for the generation- and reasoning-heavy
   flows (brag docs, readiness) — default (dynamic) thinking, no token cap.
