@@ -14,7 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 
-import { Logo } from "@/components/brand";
+import { Seal } from "@/components/brand";
 import { NavUser } from "@/components/app/nav-user";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,7 +67,12 @@ export function AppSidebar({ user, billingEnabled, isAdmin }: Props) {
     <Sidebar collapsible="icon">
       <SidebarHeader className="gap-3">
         <div className="flex h-8 items-center px-1 group-data-[collapsible=icon]:justify-center">
-          <Logo href="/dashboard" />
+          <Link href="/dashboard" className="inline-flex items-center gap-2.5">
+            <Seal className="size-8 shrink-0" />
+            <span className="font-display text-[1.3rem] leading-none font-medium tracking-tight text-letterpress group-data-[collapsible=icon]:hidden">
+              Cookd
+            </span>
+          </Link>
         </div>
         <Button
           render={<Link href="/wins/new" />}
