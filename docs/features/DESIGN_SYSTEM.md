@@ -66,6 +66,24 @@ Token-driven helper classes; prefer these over re-inventing the look:
 - `.wp-engine` / `.wp-sweep` — the seal's rotating notched ring and the brass
   hairline sweep used by the loader. All reduced-motion aware.
 
+## Data visualization
+
+Charts are **bespoke, token-driven SVG** in `src/components/insights/charts.tsx`
+— there is intentionally **no charting library** (recharts/visx/etc.). Hand-built
+SVG keeps the editorial-archive look (brass peak markers, paper-friendly fills,
+mono labels), stays server-rendered, and adds no bundle weight. Prefer extending
+these before reaching for a dependency:
+
+- `TrendArea` — area + line time series with gridlines, a brass peak node, and a
+  CSS-only hover guide/value pill (no client JS).
+- `QualityGate` — a segmented "review-ready %" meter for evidence strength.
+- `BarList` — ranked, tone-aware (`primary` / `brass`) horizontal bars.
+- `Sparkline` — tiny inline area for momentum on summary cards.
+
+Summary screens (dashboard, insights) open with a **ledger band**: a featured
+serif numeral + `LedgerStat` (`src/components/app/ledger-stat.tsx`) secondary
+metrics divided by hairlines, rather than a row of identical stat cards.
+
 ## Loading & error states
 
 Two loading techniques, split by whether there's a layout to preserve:
