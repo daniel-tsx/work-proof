@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { ChangePasswordForm } from "@/components/settings/change-password-form";
@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { type ReminderCadence, type WritingTone } from "@/lib/constants";
+import { hasPasswordCredential } from "@/lib/queries/account";
 import { getProfile } from "@/lib/queries/profile";
 import { listReviewCycleOptions } from "@/lib/queries/review-cycles";
 import { requireUser } from "@/lib/session";
@@ -21,9 +22,10 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const user = await requireUser();
 
-  const [profile, cycles] = await Promise.all([
+  const [profile, cycles, hasPassword] = await Promise.all([
     getProfile(user.id),
     listReviewCycleOptions(user.id),
+    hasPasswordCredential(user.id),
   ]);
 
   return (
@@ -48,7 +50,23 @@ export default async function SettingsPage() {
         }}
       />
 
-      <ChangePasswordForm />
+      {hasPassword ? (
+        <ChangePasswordForm />
+      ) : (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <KeyRound className="size-4 text-brass" />
+              Password
+            </CardTitle>
+            <CardDescription>How you sign in to Cookd.</CardDescription>
+          </CardHeader>
+          <CardContent className="text-sm leading-relaxed text-muted-foreground">
+            You sign in with Google, so there&apos;s no password to manage here.
+            Your account is secured through your Google sign-in.
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="mt-6">
         <CardHeader>
