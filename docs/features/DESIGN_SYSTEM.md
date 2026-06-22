@@ -62,6 +62,25 @@ Token-driven helper classes; prefer these over re-inventing the look:
 - `.text-letterpress` — subtle embossed lift for headings.
 - `.shadow-archive` — soft, warm layered shadow (the default `Card` shadow).
 - `.rule-brass` — a thin brass hairline divider (`<hr>` or a positioned span).
+- `.wp-shimmer` — brass sweep for skeleton placeholders (baked into `Skeleton`).
+- `.wp-engine` / `.wp-sweep` — the seal's rotating notched ring and the brass
+  hairline sweep used by the loader. All reduced-motion aware.
+
+## Loading & error states
+
+Two loading techniques, split by whether there's a layout to preserve:
+
+- **Skeleton** (`Skeleton` + `PageHeaderSkeleton` in `components/app/skeletons.tsx`)
+  for content pages — the default `(app)/loading.tsx` is a generic list shape;
+  `(app)/dashboard/loading.tsx` overrides with the stat-card shape.
+- **`<SealLoader>`** (`components/app/seal-loader.tsx`) — the animated seal for
+  full-page moments with no content shape (e.g. `(auth)/loading.tsx`).
+
+Error surfaces share **`<ArchiveState>`** (`components/app/archive-state.tsx`):
+a faint seal watermark, a brass rubber-stamp, mono eyebrow, and serif headline.
+Used by `(app)/error.tsx` and the root `not-found.tsx`. `global-error.tsx`
+mirrors the look with fully inline styles, since it replaces the document and
+can't load `globals.css`.
 
 ## Motion
 

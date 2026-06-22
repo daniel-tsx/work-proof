@@ -1,18 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
-import { RotateCw, TriangleAlert } from "lucide-react";
+import { RotateCw } from "lucide-react";
 
+import { ArchiveState } from "@/components/app/archive-state";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 
 export default function AppError({
   error,
@@ -27,23 +21,19 @@ export default function AppError({
   }, [error]);
 
   return (
-    <Empty className="min-h-[60vh]">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <TriangleAlert />
-        </EmptyMedia>
-        <EmptyTitle>Something went wrong</EmptyTitle>
-        <EmptyDescription>
-          We hit an unexpected error loading this page. Your data is safe — try
-          again in a moment.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button onClick={reset}>
-          <RotateCw data-icon="inline-start" />
-          Try again
-        </Button>
-      </EmptyContent>
-    </Empty>
+    <ArchiveState
+      stamp="Misprint"
+      eyebrow="Error · unexpected"
+      title="Something slipped out of order"
+      description="A page came loose. Your records are safe — try again in a moment."
+    >
+      <Button onClick={reset}>
+        <RotateCw data-icon="inline-start" />
+        Try again
+      </Button>
+      <Button variant="outline" render={<Link href="/dashboard" />}>
+        Back to dashboard
+      </Button>
+    </ArchiveState>
   );
 }

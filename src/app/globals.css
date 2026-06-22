@@ -208,11 +208,77 @@
   );
 }
 
+/* Branded loading — skeleton shimmer + the seal "engine-turn" press.
+   A brass sweep crosses muted placeholders; the seal's notched ring rotates. */
+.wp-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.wp-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--brass), transparent 72%),
+    transparent
+  );
+  animation: wp-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes wp-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.wp-engine {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wp-engine 9s linear infinite;
+}
+@keyframes wp-engine {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wp-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.wp-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  border-radius: inherit;
+  background: var(--brass);
+  animation: wp-sweep 1.8s ease-in-out infinite;
+}
+@keyframes wp-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
 /* Respect reduced-motion: GSAP reveals fall back to fully visible. */
 @media (prefers-reduced-motion: reduce) {
   .wp-reveal {
     opacity: 1 !important;
     transform: none !important;
+  }
+  .wp-shimmer::after,
+  .wp-engine,
+  .wp-sweep::after {
+    animation: none !important;
+  }
+  .wp-sweep::after {
+    display: none;
   }
 }
 
