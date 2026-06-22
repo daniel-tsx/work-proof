@@ -20,6 +20,7 @@ import {
   careerTrackLabel,
   competencyLabel,
 } from "@/lib/constants";
+import { DatePickerField } from "@/components/app/form-date-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,7 +31,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -303,24 +303,18 @@ export function ReadinessTool({
               </Field>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                <Field>
-                  <FieldLabel htmlFor="from">From</FieldLabel>
-                  <Input
-                    id="from"
-                    type="date"
-                    value={from}
-                    onChange={(e) => setFrom(e.target.value)}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="to">To</FieldLabel>
-                  <Input
-                    id="to"
-                    type="date"
-                    value={to}
-                    onChange={(e) => setTo(e.target.value)}
-                  />
-                </Field>
+                <DatePickerField
+                  name="from"
+                  label="From"
+                  value={from}
+                  onChange={setFrom}
+                />
+                <DatePickerField
+                  name="to"
+                  label="To"
+                  value={to}
+                  onChange={setTo}
+                />
               </div>
             )}
           </CardContent>

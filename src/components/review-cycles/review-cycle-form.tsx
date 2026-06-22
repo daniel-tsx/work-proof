@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import type { ReviewCycle } from "@/db/schema";
+import { FormDatePicker } from "@/components/app/form-date-picker";
 import {
   createReviewCycle,
   updateReviewCycle,
@@ -46,6 +47,7 @@ export function ReviewCycleForm({ cycle }: { cycle?: ReviewCycle }) {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = form;
@@ -82,18 +84,21 @@ export function ReviewCycleForm({ cycle }: { cycle?: ReviewCycle }) {
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field>
-                <FieldLabel htmlFor="startDate">Period start</FieldLabel>
-                <Input id="startDate" type="date" {...register("startDate")} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="endDate">Period end</FieldLabel>
-                <Input id="endDate" type="date" {...register("endDate")} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="reviewDate">Review date</FieldLabel>
-                <Input id="reviewDate" type="date" {...register("reviewDate")} />
-              </Field>
+              <FormDatePicker
+                control={control}
+                name="startDate"
+                label="Period start"
+              />
+              <FormDatePicker
+                control={control}
+                name="endDate"
+                label="Period end"
+              />
+              <FormDatePicker
+                control={control}
+                name="reviewDate"
+                label="Review date"
+              />
             </div>
 
             <Field>

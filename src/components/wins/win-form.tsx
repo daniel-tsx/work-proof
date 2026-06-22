@@ -12,6 +12,7 @@ import { createWin, updateWin } from "@/lib/actions/wins";
 import { IMPACT_CATEGORIES } from "@/lib/constants";
 import { joinList, today } from "@/lib/format";
 import { winSchema, type WinInput } from "@/lib/validators/win";
+import { FormDatePicker } from "@/components/app/form-date-picker";
 import { FormSelect } from "@/components/app/form-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -135,18 +136,7 @@ export function WinForm({
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field data-invalid={!!errors.winDate}>
-                <FieldLabel htmlFor="winDate">Date</FieldLabel>
-                <Input
-                  id="winDate"
-                  type="date"
-                  aria-invalid={!!errors.winDate}
-                  {...register("winDate")}
-                />
-                <FieldError
-                  errors={errors.winDate ? [errors.winDate] : undefined}
-                />
-              </Field>
+              <FormDatePicker control={control} name="winDate" label="Date" />
               <Field>
                 <FieldLabel htmlFor="roleContext">Role / context</FieldLabel>
                 <Input

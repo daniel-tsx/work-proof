@@ -12,6 +12,7 @@ import { createProject, updateProject } from "@/lib/actions/projects";
 import { PROJECT_STATUSES } from "@/lib/constants";
 import { joinList } from "@/lib/format";
 import { projectSchema, type ProjectInput } from "@/lib/validators/project";
+import { FormDatePicker } from "@/components/app/form-date-picker";
 import { FormSelect } from "@/components/app/form-select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -108,14 +109,12 @@ export function ProjectForm({ project }: { project?: Project }) {
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field>
-                <FieldLabel htmlFor="startDate">Start date</FieldLabel>
-                <Input id="startDate" type="date" {...register("startDate")} />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="endDate">End date</FieldLabel>
-                <Input id="endDate" type="date" {...register("endDate")} />
-              </Field>
+              <FormDatePicker
+                control={control}
+                name="startDate"
+                label="Start date"
+              />
+              <FormDatePicker control={control} name="endDate" label="End date" />
             </div>
 
             <Field>

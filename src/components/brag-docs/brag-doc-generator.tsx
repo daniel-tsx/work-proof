@@ -15,6 +15,7 @@ import {
   type WritingTone,
 } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { DatePickerField } from "@/components/app/form-date-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -213,24 +214,18 @@ export function BragDocGenerator({
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field>
-                <FieldLabel htmlFor="from">From</FieldLabel>
-                <Input
-                  id="from"
-                  type="date"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="to">To</FieldLabel>
-                <Input
-                  id="to"
-                  type="date"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                />
-              </Field>
+              <DatePickerField
+                name="from"
+                label="From"
+                value={from}
+                onChange={setFrom}
+              />
+              <DatePickerField
+                name="to"
+                label="To"
+                value={to}
+                onChange={setTo}
+              />
             </div>
           </CardContent>
         </Card>
