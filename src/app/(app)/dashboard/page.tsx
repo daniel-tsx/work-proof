@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { differenceInCalendarDays, parseISO } from "date-fns";
 import {
   ArrowRight,
   CalendarClock,
@@ -13,7 +14,9 @@ import {
 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
+import { LedgerStat } from "@/components/app/ledger-stat";
 import { Counter } from "@/components/motion/counter";
+import { Sparkline } from "@/components/insights/charts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,39 +43,6 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-function StatCard({
-  label,
-  value,
-  suffix,
-  hint,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  suffix?: string;
-  hint?: string;
-  icon: React.ComponentType<{ className?: string }>;
-}) {
-  return (
-    <Card className="transition-shadow hover:shadow-lg">
-      <CardHeader>
-        <CardDescription className="ledger-label flex items-center gap-2">
-          <Icon className="size-3.5 text-brass" />
-          {label}
-        </CardDescription>
-        <CardTitle className="font-display text-4xl font-medium tabular-nums">
-          <Counter value={value} suffix={suffix} />
-        </CardTitle>
-      </CardHeader>
-      {hint && (
-        <CardContent className="-mt-1 text-sm text-muted-foreground">
-          {hint}
-        </CardContent>
-      )}
-    </Card>
-  );
-}
-
 export default async function DashboardPage() {
   const user = await requireUser();
   const [data, profile] = await Promise.all([
@@ -89,6 +59,12 @@ export default async function DashboardPage() {
     (cadence === "biweekly"
       ? data.winsLast14Days === 0
       : data.winsThisWeek === 0);
+
+  const daysToReview = data.nextReviewCycle?.reviewDate
+    ? differenceInCalendarDays(parseISO(data.nextReviewCycle.reviewDate), new Date())
+    : null;
+
+  const maxCategory = Math.max(...data.topCategories.map((c) => c.value), 1);
 
   return (
     <div>
@@ -137,31 +113,58 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label="Total wins captured"
-          value={data.totalWins}
-          icon={Trophy}
-          hint="Every entry is a piece of evidence you can reuse."
-        />
-        <StatCard
-          label="Wins this month"
-          value={data.winsThisMonth}
-          icon={Sparkles}
-          hint="A steady cadence beats a last-minute scramble."
-        />
-        <StatCard
-          label="Capture streak"
-          value={data.streakWeeks}
-          suffix=" wk"
-          icon={Flame}
-          hint={
-            data.streakWeeks > 0
-              ? "Consecutive weeks with a win — keep it going."
-              : "Log a win this week to start a streak."
-          }
-        />
-      </div>
+      {/* Overview ledger — featured total + recent-momentum sparkline. */}
+      <Card className="relative overflow-hidden">
+        <span className="wp-grain" aria-hidden />
+        <CardContent className="relative grid gap-6 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-center">
+          <div className="flex flex-col gap-1">
+            <span className="ledger-label flex items-center gap-1.5">
+              <Trophy className="size-3 text-brass" />
+              Total wins captured
+            </span>
+            <span className="font-display text-5xl font-medium tabular-nums text-letterpress">
+              <Counter value={data.totalWins} />
+            </span>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground text-pretty">
+              {hasWins
+                ? "Each entry is reusable evidence for review season."
+                : "Capture your first win — it only takes a minute."}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4 border-t pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <div className="flex items-center justify-between gap-2">
+              <span className="ledger-label">Recent momentum</span>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                Last 12 weeks · {data.winsRecentWeeks}{" "}
+                {data.winsRecentWeeks === 1 ? "win" : "wins"}
+              </span>
+            </div>
+            <Sparkline data={data.recentActivity} className="h-10" />
+            <div className="grid grid-cols-3 divide-x divide-border border-t pt-4">
+              <LedgerStat
+                label="This month"
+                value={data.winsThisMonth}
+                hint="So far"
+                icon={Sparkles}
+              />
+              <LedgerStat
+                label="This week"
+                value={data.winsThisWeek}
+                hint="So far"
+                icon={CalendarClock}
+              />
+              <LedgerStat
+                label="Streak"
+                value={data.streakWeeks}
+                suffix=" wk"
+                hint="Consecutive"
+                icon={Flame}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -185,15 +188,19 @@ export default async function DashboardPage() {
                     {i > 0 && <Separator />}
                     <Link
                       href={`/wins/${win.id}`}
-                      className="flex items-start justify-between gap-4 py-3 transition-colors hover:text-primary"
+                      className="group flex items-start gap-3 py-3"
                     >
-                      <div className="flex flex-col gap-1">
-                        <span className="font-medium leading-snug">
+                      <span
+                        className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brass/50 transition-colors group-hover:bg-brass"
+                        aria-hidden
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="font-medium leading-snug transition-colors group-hover:text-primary">
                           {win.title}
                         </span>
-                        <span className="text-xs text-muted-foreground">
-                          {win.project ? `${win.project.name} · ` : ""}
+                        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
                           {formatDate(win.winDate)}
+                          {win.project ? ` · ${win.project.name}` : ""}
                         </span>
                       </div>
                       <Badge variant="secondary" className="shrink-0">
@@ -230,13 +237,25 @@ export default async function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <CalendarClock className="size-4" />
+                <CalendarClock className="size-4 text-brass" />
                 Next review
               </CardTitle>
             </CardHeader>
             <CardContent>
               {data.nextReviewCycle ? (
                 <div className="flex flex-col gap-2">
+                  {daysToReview !== null && (
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-4xl font-medium tabular-nums">
+                        {daysToReview === 0 ? "Today" : daysToReview}
+                      </span>
+                      {daysToReview > 0 && (
+                        <span className="text-sm text-muted-foreground">
+                          {daysToReview === 1 ? "day away" : "days away"}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <span className="font-medium">
                     {data.nextReviewCycle.name}
                   </span>
@@ -285,28 +304,22 @@ export default async function DashboardPage() {
             <CardContent>
               {data.topCategories.length > 0 ? (
                 <ul className="flex flex-col gap-3">
-                  {data.topCategories.map((c) => {
-                    const max = Math.max(
-                      ...data.topCategories.map((x) => x.value),
-                      1,
-                    );
-                    return (
-                      <li key={c.category} className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between text-sm">
-                          <span>{impactCategoryLabel(c.category)}</span>
-                          <span className="font-medium tabular-nums text-muted-foreground">
-                            {c.value}
-                          </span>
-                        </div>
-                        <div className="h-1 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full rounded-full bg-brass"
-                            style={{ width: `${(c.value / max) * 100}%` }}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
+                  {data.topCategories.map((c) => (
+                    <li key={c.category} className="flex flex-col gap-1.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span>{impactCategoryLabel(c.category)}</span>
+                        <span className="font-medium tabular-nums text-muted-foreground">
+                          {c.value}
+                        </span>
+                      </div>
+                      <div className="h-1 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-brass"
+                          style={{ width: `${(c.value / maxCategory) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
                 </ul>
               ) : (
                 <p className="text-sm text-muted-foreground">

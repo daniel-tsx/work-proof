@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
+import { LedgerStat } from "@/components/app/ledger-stat";
 import { Counter } from "@/components/motion/counter";
 import {
   BarList,
@@ -38,34 +39,6 @@ import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Insights" };
-
-/** Compact secondary metric in the summary ledger. */
-function LedgerStat({
-  label,
-  value,
-  suffix,
-  hint,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  suffix?: string;
-  hint: string;
-  icon: React.ComponentType<{ className?: string }>;
-}) {
-  return (
-    <div className="flex flex-col gap-1 px-5 first:pl-0 sm:py-1">
-      <span className="ledger-label flex items-center gap-1.5">
-        <Icon className="size-3 text-brass" />
-        {label}
-      </span>
-      <span className="font-display text-2xl font-medium tabular-nums">
-        <Counter value={value} suffix={suffix} />
-      </span>
-      <span className="text-xs text-muted-foreground">{hint}</span>
-    </div>
-  );
-}
 
 /** Period-over-period delta chip for the momentum trend. */
 function DeltaChip({ delta }: { delta: number }) {

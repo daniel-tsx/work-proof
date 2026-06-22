@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, isNotNull } from "drizzle-orm";
-import { format, startOfWeek, subDays } from "date-fns";
+import { format, parseISO, startOfWeek, subDays, subWeeks } from "date-fns";
 
 import { db } from "@/db";
 import { reviewCycles, wins } from "@/db/schema";
@@ -46,6 +46,7 @@ export async function getDashboardData(userId: string) {
   const weekStart = format(startOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
   const twoWeeksAgo = format(subDays(now, 14), "yyyy-MM-dd");
   const winDates = dateRows.map((r) => r.winDate);
+  const recentActivity = weeklyBuckets(winDates, now, 12);
 
   return {
     // Derived from dateRows (already fetched) instead of two extra COUNT queries.
@@ -57,5 +58,28 @@ export async function getDashboardData(userId: string) {
     streakWeeks: weeklyStreak(winDates, today()),
     winsThisWeek: winDates.filter((d) => d >= weekStart).length,
     winsLast14Days: winDates.filter((d) => d >= twoWeeksAgo).length,
+    recentActivity,
+    winsRecentWeeks: recentActivity.reduce((a, b) => a + b, 0),
   };
+}
+
+/** Per-week win counts for the last `weeks` ISO weeks (oldest → newest). */
+function weeklyBuckets(winDates: string[], now: Date, weeks: number): number[] {
+  const start = startOfWeek(now, { weekStartsOn: 1 });
+  const index = new Map<string, number>();
+  const buckets = Array<number>(weeks).fill(0);
+  for (let i = 0; i < weeks; i++) {
+    const key = format(subWeeks(start, weeks - 1 - i), "yyyy-MM-dd");
+    index.set(key, i);
+  }
+  for (const d of winDates) {
+    try {
+      const key = format(startOfWeek(parseISO(d), { weekStartsOn: 1 }), "yyyy-MM-dd");
+      const at = index.get(key);
+      if (at !== undefined) buckets[at] += 1;
+    } catch {
+      /* ignore unparseable dates */
+    }
+  }
+  return buckets;
 }
