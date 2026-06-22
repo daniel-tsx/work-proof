@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { wins } from "@/db/schema";
-import { coachWin, draftWinFromText } from "@/lib/ai";
+import { coachWin, draftWinFromText, draftWinsFromText } from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
@@ -14,9 +14,13 @@ import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import {
   applySuggestionSchema,
+  backfillSchema,
+  bulkCreateWinsSchema,
   quickCaptureSchema,
   winSchema,
   type ApplySuggestionInput,
+  type BackfillInput,
+  type BulkCreateWinsInput,
   type QuickCaptureInput,
   type WinInput,
 } from "@/lib/validators/win";
@@ -114,6 +118,60 @@ export async function draftWin(input: QuickCaptureInput) {
   };
 
   return { ok: true as const, draft: values, source };
+}
+
+/**
+ * Backfill: split one freeform period recap into several form-shaped win drafts
+ * for review. Costs one AI credit per run (not per win); nothing is persisted
+ * until the user saves the reviewed batch via `createWinsBulk`.
+ */
+export async function draftBackfill(input: BackfillInput) {
+  const user = await requireUser();
+  const { text } = backfillSchema.parse(input);
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
+  const quota = await consumeAiCredit(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
+
+  const { drafts, source } = await draftWinsFromText(text);
+
+  captureServer(ANALYTICS_EVENTS.backfillDrafted, user.id, {
+    source,
+    count: drafts.length,
+  });
+
+  const values: Partial<WinInput>[] = drafts.map((draft) => ({
+    title: draft.title,
+    situation: draft.situation,
+    action: draft.action,
+    result: draft.result,
+    impactSummary: draft.impactSummary,
+    impactCategory: draft.impactCategory as WinInput["impactCategory"],
+    impactMetric: draft.impactMetric,
+    skills: joinList(draft.skills),
+    peopleInvolved: joinList(draft.peopleInvolved),
+  }));
+
+  return { ok: true as const, drafts: values, source };
+}
+
+/** Persists a reviewed batch of backfill drafts in one insert. No AI credit. */
+export async function createWinsBulk(input: BulkCreateWinsInput) {
+  const user = await requireUser();
+  const { wins: items } = bulkCreateWinsSchema.parse(input);
+
+  const rows = await db
+    .insert(wins)
+    .values(items.map((item) => ({ userId: user.id, ...toValues(item) })))
+    .returning({ id: wins.id });
+
+  captureServer(ANALYTICS_EVENTS.backfillSaved, user.id, { count: rows.length });
+
+  revalidatePath("/wins");
+  revalidatePath("/dashboard");
+  return { ok: true as const, count: rows.length };
 }
 
 /** Runs the AI coach against one of the user's own wins. Reads only, persists nothing. */

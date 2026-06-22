@@ -218,14 +218,18 @@ export default async function DashboardPage() {
                   </EmptyMedia>
                   <EmptyTitle>No wins yet</EmptyTitle>
                   <EmptyDescription>
-                    Capture your first win — a shipped feature, a tricky bug you
-                    fixed, someone you helped. It only takes a minute.
+                    New here? Brain-dump everything you&rsquo;ve done lately and
+                    we&rsquo;ll structure it — or capture one win at a time.
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
-                  <Button render={<Link href="/wins/new" />}>
+                  <Button render={<Link href="/wins/backfill" />}>
+                    <Sparkles data-icon="inline-start" />
+                    Catch up your archive
+                  </Button>
+                  <Button variant="outline" render={<Link href="/wins/new" />}>
                     <Plus data-icon="inline-start" />
-                    Capture your first win
+                    Capture one win
                   </Button>
                 </EmptyContent>
               </Empty>

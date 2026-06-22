@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import { Plus, Trophy, Wand2 } from "lucide-react";
+import { Plus, Sparkles, Trophy, Wand2 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { WinCard } from "@/components/wins/win-card";
@@ -147,14 +147,19 @@ export default async function WinsPage({
             </EmptyMedia>
             <EmptyTitle>No wins captured yet</EmptyTitle>
             <EmptyDescription>
-              Start with something recent — a problem you solved, someone you
-              helped, a decision you drove. Every entry is future evidence.
+              Have months of work to log? Brain-dump everything you remember and
+              we&rsquo;ll turn it into structured wins — or start with one recent
+              thing. Every entry is future evidence.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button render={<Link href="/wins/new" />}>
+            <Button render={<Link href="/wins/backfill" />}>
+              <Sparkles data-icon="inline-start" />
+              Catch up your archive
+            </Button>
+            <Button variant="outline" render={<Link href="/wins/new" />}>
               <Plus data-icon="inline-start" />
-              Capture your first win
+              Capture one win
             </Button>
           </EmptyContent>
         </Empty>

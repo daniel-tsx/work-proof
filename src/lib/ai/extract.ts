@@ -31,7 +31,7 @@ function buildPrompt(text: string): string {
   ].join("\n");
 }
 
-const extractSchema = z.object({
+export const extractSchema = z.object({
   title: z.string(),
   situation: z.string(),
   action: z.string(),
@@ -43,7 +43,7 @@ const extractSchema = z.object({
   peopleInvolved: z.array(z.string()),
 });
 
-type RawExtract = z.infer<typeof extractSchema>;
+export type RawExtract = z.infer<typeof extractSchema>;
 
 export async function extractWinFromText(text: string): Promise<ExtractedWin> {
   const { object } = await generateObject({
@@ -93,7 +93,7 @@ function validCategory(value: unknown): string {
     : "other";
 }
 
-function normalize(raw: RawExtract, fallbackText: string): ExtractedWin {
+export function normalize(raw: RawExtract, fallbackText: string): ExtractedWin {
   return {
     title: (asString(raw.title) || firstSentence(fallbackText)).slice(0, 160),
     situation: asString(raw.situation),

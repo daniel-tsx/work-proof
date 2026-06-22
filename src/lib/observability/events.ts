@@ -13,6 +13,8 @@ export const ANALYTICS_EVENTS = {
   winUpdated: "win_updated",
   winDeleted: "win_deleted",
   quickCaptureUsed: "quick_capture_used",
+  backfillDrafted: "backfill_drafted",
+  backfillSaved: "backfill_saved",
   winCoached: "win_coached",
   bragDocGenerated: "brag_doc_generated",
   reviewCycleCreated: "review_cycle_created",

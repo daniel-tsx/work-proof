@@ -1,3 +1,4 @@
+import { extractWinsFromText, heuristicSplit } from "@/lib/ai/backfill";
 import { generateDoc } from "@/lib/ai/bragdoc";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
 import { isAIEnabled } from "@/lib/ai/provider";
@@ -69,6 +70,28 @@ export async function draftWinFromText(text: string): Promise<DraftWinResult> {
   }
 
   return { draft: heuristicExtract(text), source: "heuristic" };
+}
+
+export type DraftWinsResult = {
+  drafts: ExtractedWin[];
+  source: "ai" | "heuristic";
+};
+
+/**
+ * Backfill: split one freeform recap of a whole period into several structured
+ * win drafts. Uses Gemini when keyed and a deterministic chunk-split otherwise.
+ * Both only restate the user's own words — nothing is persisted here.
+ */
+export async function draftWinsFromText(text: string): Promise<DraftWinsResult> {
+  if (isAIEnabled()) {
+    try {
+      return { drafts: await extractWinsFromText(text), source: "ai" };
+    } catch (error) {
+      console.error("[ai] backfill extraction failed, using heuristic:", error);
+    }
+  }
+
+  return { drafts: heuristicSplit(text), source: "heuristic" };
 }
 
 export type CoachWinResult = {

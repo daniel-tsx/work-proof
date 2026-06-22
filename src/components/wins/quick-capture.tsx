@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Loader2, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { draftWin } from "@/lib/actions/wins";
@@ -115,6 +116,13 @@ export function QuickCapture({
             Draft win
           </Button>
         </div>
+        <Link
+          href="/wins/backfill"
+          className="inline-flex items-center gap-1 self-center text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+        >
+          Have a lot to add? Catch up your archive
+          <ArrowRight className="size-3.5" />
+        </Link>
       </CardContent>
     </Card>
   );

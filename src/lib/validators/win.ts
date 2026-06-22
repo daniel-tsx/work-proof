@@ -43,6 +43,24 @@ export const quickCaptureSchema = z.object({
 
 export type QuickCaptureInput = z.infer<typeof quickCaptureSchema>;
 
+/** Freeform period recap for backfill (AI/heuristic splits it into many wins). */
+export const backfillSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, "Write or paste a recap to draft from.")
+    .max(20000),
+});
+
+export type BackfillInput = z.infer<typeof backfillSchema>;
+
+/** Saving a batch of reviewed backfill drafts. Each reuses the per-win schema. */
+export const bulkCreateWinsSchema = z.object({
+  wins: z.array(winSchema).min(1, "Select at least one win to save.").max(50),
+});
+
+export type BulkCreateWinsInput = z.infer<typeof bulkCreateWinsSchema>;
+
 /** Fields the AI coach can write back to a win (each optional). */
 export const applySuggestionSchema = z.object({
   impactSummary: z.string().trim().max(280).optional(),
