@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { format, parseISO } from "date-fns";
 import { Plus, Trophy, Wand2 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -23,6 +24,31 @@ export const metadata: Metadata = { title: "Wins" };
 
 function str(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" && value ? value : undefined;
+}
+
+/** Groups date-sorted wins into month sections, preserving the incoming order. */
+function groupByMonth<T extends { winDate: string }>(items: T[]) {
+  const groups: { key: string; label: string; items: T[] }[] = [];
+  const index = new Map<string, number>();
+  for (const item of items) {
+    let key = "undated";
+    let label = "Undated";
+    try {
+      const d = parseISO(item.winDate);
+      key = format(d, "yyyy-MM");
+      label = format(d, "MMMM yyyy");
+    } catch {
+      /* fall back to the "Undated" bucket */
+    }
+    let at = index.get(key);
+    if (at === undefined) {
+      at = groups.length;
+      index.set(key, at);
+      groups.push({ key, label, items: [] });
+    }
+    groups[at].items.push(item);
+  }
+  return groups;
 }
 
 export default async function WinsPage({
@@ -51,6 +77,7 @@ export default async function WinsPage({
   ]);
 
   const hasFilters = Object.values(filters).some(Boolean);
+  const months = groupByMonth(wins);
 
   return (
     <div>
@@ -72,9 +99,27 @@ export default async function WinsPage({
       <WinsFilters projects={projects} cycles={cycles} skills={skills} />
 
       {wins.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {wins.map((win) => (
-            <WinCard key={win.id} win={win} />
+        <div className="flex flex-col gap-8">
+          {months.map((month) => (
+            <section key={month.key}>
+              <div className="mb-4 flex items-center gap-4">
+                <div className="flex shrink-0 items-baseline gap-3">
+                  <h2 className="font-display text-lg font-medium tracking-tight">
+                    {month.label}
+                  </h2>
+                  <span className="ledger-label">
+                    {month.items.length}{" "}
+                    {month.items.length === 1 ? "entry" : "entries"}
+                  </span>
+                </div>
+                <span className="rule-brass flex-1" aria-hidden />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {month.items.map((win) => (
+                  <WinCard key={win.id} win={win} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : hasFilters ? (
@@ -88,6 +133,11 @@ export default async function WinsPage({
               Try widening your search or clearing some filters.
             </EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" render={<Link href="/wins" />}>
+              Clear filters
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <Empty className="rounded-xl border border-dashed">
