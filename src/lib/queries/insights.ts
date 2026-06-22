@@ -130,12 +130,7 @@ export async function getInsights(userId: string) {
     else if (s === 3) strength.solid += 1;
     else strength.early += 1;
   }
-  const strengthMix: Labelled[] = [
-    { label: "Strong (4–5)", value: strength.strong },
-    { label: "Solid (3)", value: strength.solid },
-    { label: "Early (1–2)", value: strength.early },
-    { label: "Unrated", value: strength.unrated },
-  ].filter((b) => b.value > 0);
+  const strengthCounts = strength;
 
   // Top skills + projects
   const topSkills = countTop(rows.flatMap((r) => r.skills), 8);
@@ -167,7 +162,7 @@ export async function getInsights(userId: string) {
     winsPerMonth: monthlyBuckets(winDates, todayStr),
     categoryDistribution,
     topSkills,
-    strengthMix,
+    strengthCounts,
     topProjects,
   };
 }

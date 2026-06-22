@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, Plus, TrendingUp, Trophy, Users } from "lucide-react";
+import {
+  Flame,
+  Minus,
+  Plus,
+  TrendingDown,
+  TrendingUp,
+  Trophy,
+  Users,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { Counter } from "@/components/motion/counter";
-import { BarList, MonthBars } from "@/components/insights/charts";
+import {
+  BarList,
+  QualityGate,
+  TrendArea,
+} from "@/components/insights/charts";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,11 +34,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { getInsights } from "@/lib/queries/insights";
+import { cn } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Insights" };
 
-function StatTile({
+/** Compact secondary metric in the summary ledger. */
+function LedgerStat({
   label,
   value,
   suffix,
@@ -40,40 +54,37 @@ function StatTile({
   icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardDescription className="ledger-label flex items-center gap-2">
-          <Icon className="size-3.5 text-brass" />
-          {label}
-        </CardDescription>
-        <CardTitle className="font-display text-4xl font-medium tabular-nums">
-          <Counter value={value} suffix={suffix} />
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="-mt-1 text-sm text-muted-foreground">
-        {hint}
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-1 px-5 first:pl-0 sm:py-1">
+      <span className="ledger-label flex items-center gap-1.5">
+        <Icon className="size-3 text-brass" />
+        {label}
+      </span>
+      <span className="font-display text-2xl font-medium tabular-nums">
+        <Counter value={value} suffix={suffix} />
+      </span>
+      <span className="text-xs text-muted-foreground">{hint}</span>
+    </div>
   );
 }
 
-function ChartCard({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
+/** Period-over-period delta chip for the momentum trend. */
+function DeltaChip({ delta }: { delta: number }) {
+  const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
+  const tone =
+    delta > 0
+      ? "border-brass/40 bg-brass/10 text-brass-foreground"
+      : "border-border bg-muted text-muted-foreground";
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums",
+        tone,
+      )}
+    >
+      <Icon className="size-3.5" />
+      {delta > 0 ? "+" : ""}
+      {delta}% vs prior 6 mo
+    </span>
   );
 }
 
@@ -111,6 +122,16 @@ export default async function InsightsPage() {
     );
   }
 
+  const months = data.winsPerMonth;
+  const recent6 = months.slice(6).reduce((a, b) => a + b.value, 0);
+  const prior6 = months.slice(0, 6).reduce((a, b) => a + b.value, 0);
+  const momentumDelta =
+    prior6 === 0
+      ? recent6 > 0
+        ? 100
+        : 0
+      : Math.round(((recent6 - prior6) / prior6) * 100);
+
   return (
     <div>
       <PageHeader
@@ -119,78 +140,117 @@ export default async function InsightsPage() {
         description="Patterns in your impact — themes, cadence, and where your evidence is strong or thin."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile
-          label="Total wins"
-          value={data.totalWins}
-          hint="Pieces of evidence you can reuse."
-          icon={Trophy}
-        />
-        <StatTile
-          label="This month"
-          value={data.winsThisMonth}
-          hint="Keep a steady cadence."
-          icon={TrendingUp}
-        />
-        <StatTile
-          label="Capture streak"
-          value={data.streakWeeks}
-          suffix=" wk"
-          hint={
-            data.streakWeeks > 0
-              ? "Consecutive weeks with a win."
-              : "Log a win to start a streak."
-          }
-          icon={Flame}
-        />
-        <StatTile
-          label="Collaborators"
-          value={data.collaborators}
-          hint="Distinct people & teams credited."
-          icon={Users}
-        />
-      </div>
+      {/* Summary ledger — a featured headline number, then secondary metrics. */}
+      <Card className="relative overflow-hidden">
+        <span className="wp-grain" aria-hidden />
+        <CardContent className="relative grid gap-6 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center">
+          <div className="flex flex-col gap-1">
+            <span className="ledger-label flex items-center gap-1.5">
+              <Trophy className="size-3 text-brass" />
+              Wins captured
+            </span>
+            <span className="font-display text-5xl font-medium tabular-nums text-letterpress">
+              <Counter value={data.totalWins} />
+            </span>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground text-pretty">
+              Every entry is reusable evidence for your next review, promotion, or
+              resume.
+            </p>
+          </div>
 
-      <div className="mt-6">
-        <ChartCard
-          title="Wins over time"
-          description="Last 12 months. Consistency beats a last-minute scramble."
-        >
-          <MonthBars data={data.winsPerMonth} />
-        </ChartCard>
-      </div>
+          <div className="grid grid-cols-1 gap-4 border-t pt-5 sm:grid-cols-3 sm:divide-x sm:divide-border sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+            <LedgerStat
+              label="This month"
+              value={data.winsThisMonth}
+              hint="Keep a steady cadence."
+              icon={TrendingUp}
+            />
+            <LedgerStat
+              label="Capture streak"
+              value={data.streakWeeks}
+              suffix=" wk"
+              hint={
+                data.streakWeeks > 0
+                  ? "Consecutive weeks."
+                  : "Log a win to start."
+              }
+              icon={Flame}
+            />
+            <LedgerStat
+              label="Collaborators"
+              value={data.collaborators}
+              hint="People & teams credited."
+              icon={Users}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Momentum trend — area + line with a period-over-period delta. */}
+      <Card className="mt-6">
+        <CardHeader className="flex-row items-start justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <CardTitle className="text-base">Wins over time</CardTitle>
+            <CardDescription>
+              Last 12 months. Consistency beats a last-minute scramble.
+            </CardDescription>
+          </div>
+          <DeltaChip delta={momentumDelta} />
+        </CardHeader>
+        <CardContent>
+          <TrendArea data={data.winsPerMonth} />
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Impact by category"
-          description="Where your captured impact concentrates."
-        >
-          <BarList items={data.categoryDistribution} />
-        </ChartCard>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Evidence strength</CardTitle>
+            <CardDescription>
+              How much of your evidence is review-ready.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <QualityGate counts={data.strengthCounts} />
+          </CardContent>
+        </Card>
 
-        <ChartCard
-          title="Evidence strength"
-          description="How much of your evidence is review-ready."
-        >
-          <BarList items={data.strengthMix} />
-        </ChartCard>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Impact by category</CardTitle>
+            <CardDescription>
+              Where your captured impact concentrates.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BarList items={data.categoryDistribution} rank />
+          </CardContent>
+        </Card>
 
         {data.topSkills.length > 0 && (
-          <ChartCard
-            title="Top skills"
-            description="The skills your wins most demonstrate."
-          >
-            <BarList items={data.topSkills} />
-          </ChartCard>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Top skills</CardTitle>
+              <CardDescription>
+                The skills your wins most demonstrate.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <BarList items={data.topSkills} tone="brass" rank />
+            </CardContent>
+          </Card>
         )}
 
         {data.topProjects.length > 0 && (
-          <ChartCard
-            title="Most active projects"
-            description="Where your wins are clustering."
-          >
-            <BarList items={data.topProjects} />
-          </ChartCard>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Most active projects</CardTitle>
+              <CardDescription>Where your wins are clustering.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <BarList items={data.topProjects} rank />
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>
