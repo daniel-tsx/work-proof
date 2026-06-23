@@ -45,7 +45,7 @@ function DeltaChip({ delta }: { delta: number }) {
   const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
   const tone =
     delta > 0
-      ? "border-brass/40 bg-brass/10 text-brass-foreground"
+      ? "border-brass/40 bg-brass/10 text-brass"
       : "border-border bg-muted text-muted-foreground";
   return (
     <span
