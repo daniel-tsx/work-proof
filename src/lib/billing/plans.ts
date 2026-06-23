@@ -55,14 +55,14 @@ export const PRO_PRICING: Record<
   month: {
     interval: "month",
     variantId: billingEnv.proMonthlyVariantId,
-    price: "$9",
+    price: "$9.99",
     suffix: "/mo",
     label: "Monthly",
   },
   year: {
     interval: "year",
     variantId: billingEnv.proAnnualVariantId,
-    price: "$90",
+    price: "$99",
     suffix: "/yr",
     label: "Annual",
     note: "2 months free",
