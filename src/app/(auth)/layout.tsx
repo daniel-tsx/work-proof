@@ -30,7 +30,7 @@ export default function AuthLayout({
         </Link>
 
         <div className="relative max-w-md">
-          <p className="ledger-label text-primary-foreground/60">Why it exists</p>
+          <p className="ledger-label text-primary-foreground/75!">Why it exists</p>
           <p className="mt-5 font-display text-[1.7rem] leading-snug font-medium tracking-tight text-balance">
             &ldquo;The work that usually goes invisible is exactly what you
             forget at review time.&rdquo;
@@ -43,7 +43,7 @@ export default function AuthLayout({
           </p>
         </div>
 
-        <p className="relative ledger-label text-primary-foreground/50">
+        <p className="relative ledger-label text-primary-foreground/70!">
           Private by default · Your wins are yours
         </p>
       </div>
