@@ -28,7 +28,7 @@ export default async function BackfillPage() {
       <PageHeader
         eyebrow="First run"
         title="Catch up your archive"
-        description="New here, or have months of work to log? Write down everything you remember accomplishing and we'll turn it into structured wins you can review before saving — nothing invented, nothing saved until you say so."
+        description="New here, or have months of work to log? Write down everything you remember cooking and we'll turn it into structured wins you can review before saving — nothing invented, nothing saved until you say so."
       />
       <BackfillTool cycles={cycles} defaultPeriod={{ from, to: today() }} />
     </div>

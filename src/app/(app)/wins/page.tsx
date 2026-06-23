@@ -84,7 +84,7 @@ export default async function WinsPage({
       <PageHeader
         eyebrow={`${wins.length} ${wins.length === 1 ? "entry" : "entries"}`}
         title="Wins"
-        description="Your private record of impact. Capture small wins too — they add up."
+        description="Your private record of everything you cook. Log the small stuff too — it adds up."
       >
         <Button variant="outline" render={<Link href="/wins/quick" />}>
           <Wand2 data-icon="inline-start" />

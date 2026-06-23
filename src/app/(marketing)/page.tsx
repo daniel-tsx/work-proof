@@ -11,6 +11,7 @@ import {
 
 import { HeroSeal } from "@/components/marketing/hero-seal";
 import { ProductPreview } from "@/components/marketing/product-preview";
+import { ReviewDraftPreview } from "@/components/marketing/review-draft-preview";
 import { Counter } from "@/components/motion/counter";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -225,6 +226,35 @@ export default function LandingPage() {
               <span className="ledger-label">{stat.label}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Real work → real evidence */}
+      <section className="border-b border-border/60">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-8">
+          <Reveal className="flex flex-col gap-5">
+            <p className="ledger-label">From real work to real evidence</p>
+            <h2 className="font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              You fixed a production bug. Mentored a junior dev. Improved
+              onboarding. Unblocked a client for sales.
+            </h2>
+            <p className="max-w-md text-lg text-muted-foreground text-pretty">
+              It all counts — and most of it fades by review time. Cookd turns
+              those into{" "}
+              <span className="text-foreground">review-ready evidence</span>.
+            </p>
+            <Button
+              variant="outline"
+              className="w-fit"
+              render={<Link href="/example" />}
+            >
+              See the full draft
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <ReviewDraftPreview />
+          </Reveal>
         </div>
       </section>
 

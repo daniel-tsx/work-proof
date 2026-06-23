@@ -71,7 +71,7 @@ export default async function DashboardPage() {
       <PageHeader
         eyebrow="Your archive"
         title={`Welcome back, ${firstName}`}
-        description="A calm overview of the impact you've captured. Add wins as they happen so review season is easy."
+        description="A calm overview of everything you've cooked. Capture wins as they happen, and review season takes care of itself."
       >
         <Button variant="outline" render={<Link href="/wins/quick" />}>
           <Wand2 data-icon="inline-start" />
