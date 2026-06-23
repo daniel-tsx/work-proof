@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ChevronDown, Sparkles } from "lucide-react";
 
 import { Seal } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
@@ -41,11 +41,19 @@ export function ReviewDraftPreview() {
         </Badge>
       </div>
       <div className="relative flex flex-col gap-4 p-5">
-        <div>
-          <h3 className="font-display text-lg font-medium tracking-tight">
-            2026 H1 Performance Review
-          </h3>
-          <p className="ledger-label mt-1.5">Executive summary</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-display text-lg font-medium tracking-tight">
+              2026 H1 Performance Review
+            </h3>
+            <p className="ledger-label mt-1.5">Executive summary</p>
+          </div>
+          {/* Tone chip — styled like a selector so it reads as adjustable. */}
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">
+            <span className="text-muted-foreground">Tone</span>
+            Professional
+            <ChevronDown className="size-3 text-muted-foreground" aria-hidden />
+          </span>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
           Over the first half of 2026, I drove improvements across customer
