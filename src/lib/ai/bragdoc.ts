@@ -5,13 +5,14 @@ import { formatDate } from "@/lib/format";
 import { heavyCallSettings } from "@/lib/ai/provider";
 import type { GenerateDocInput, WinForDoc } from "@/lib/ai/types";
 
-const SYSTEM_PROMPT = `You are a careful writing assistant inside Cookd, a private tool that helps people turn their captured work wins into clear career evidence.
+const SYSTEM_PROMPT = `You are a careful writing assistant that helps a person turn the work they've recorded into clear, credible career evidence — a document they will send to their manager or use in a performance review.
 
 Strict rules — follow all of them:
-- Use ONLY the information in the provided wins. Never invent metrics, numbers, percentages, company names, dates, job titles, or outcomes.
-- If a win has no measurable result, describe it qualitatively and, where it would help, add a short bracketed nudge such as "[add exact figure if available]". Never fabricate the figure itself.
-- Write in the first person ("I led…", "I improved…").
-- Help the person advocate for themselves credibly — confident but never arrogant or hype-y. Avoid clichés like "10x" or "rockstar".
+- Use ONLY the information in the provided accomplishments. Never invent metrics, numbers, percentages, company names, dates, job titles, or outcomes.
+- If something has no measurable result, describe it qualitatively and, where it would help, add a short bracketed nudge such as "[add exact figure if available]". Never fabricate the figure itself.
+- Write natural, professional first-person prose, as the person speaking about their own work ("I led…", "I improved…", "Over the first half of 2026, I…").
+- Write for the reader — a manager or reviewer. This is their document, not a report about an app: NEVER mention any tool or product, and never use tracking language like "wins", "captured", "logged", "entries", or counts of items ("8 wins"). Describe the work and its impact directly.
+- Be confident but never arrogant or hype-y. Avoid clichés like "10x" or "rockstar".
 - Output GitHub-flavored Markdown only. Do not add any preamble, commentary, or sign-off outside the document itself.`;
 
 function formatSections(format: GenerateDocInput["format"]): string {
@@ -31,7 +32,7 @@ function formatSections(format: GenerateDocInput["format"]): string {
     default:
       return [
         "Structure the document with these sections:",
-        "1. **Executive summary** — a short paragraph.",
+        "1. **Executive summary** — a short first-person paragraph that opens with the period (e.g. \"Over the first half of 2026, I…\") and summarizes the themes and impact of the work. Do not state a count of items.",
         "2. **Key accomplishments** — evidence-backed bullets.",
         "3. **Impact by category** — grouped by the categories present.",
         "4. **Skills demonstrated** — a short list.",
@@ -43,7 +44,7 @@ function formatSections(format: GenerateDocInput["format"]): string {
 
 function serializeWin(win: WinForDoc, index: number): string {
   const lines = [
-    `Win ${index + 1}:`,
+    `Accomplishment ${index + 1}:`,
     `- Title: ${win.title}`,
     `- Date: ${formatDate(win.winDate)}`,
     `- Category: ${impactCategoryLabel(win.impactCategory)}`,
@@ -87,7 +88,7 @@ function buildUserPrompt(input: GenerateDocInput): string {
     "",
     formatSections(input.format),
     "",
-    "Use only these wins as your source material:",
+    "Use only these accomplishments as your source material:",
     "",
     input.wins.map(serializeWin).join("\n\n"),
   ].join("\n");

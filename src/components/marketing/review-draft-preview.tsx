@@ -48,9 +48,9 @@ export function ReviewDraftPreview() {
           <p className="ledger-label mt-1.5">Executive summary</p>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-          Over the first half of 2026 I captured wins spanning customer impact,
-          technical depth, collaboration, and mentorship — several backed by
-          clear before-and-after numbers.
+          Over the first half of 2026, I drove improvements across customer
+          impact, technical depth, collaboration, and mentorship — several
+          backed by clear before-and-after numbers.
         </p>
         <hr className="rule-brass" aria-hidden />
         <ul className="flex flex-col gap-2.5">

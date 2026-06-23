@@ -70,26 +70,30 @@ function groupByCategory(wins: WinForDoc[]): Map<string, WinForDoc[]> {
   return map;
 }
 
+function capitalize(value: string): string {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+}
+
+/** Natural "a", "a and b", or "a, b, and c". */
+function listPhrase(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? "";
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
 function executiveSummary(input: GenerateDocInput): string {
-  const count = input.wins.length;
   const categories = groupByCategory(input.wins);
-  const range = rangePhrase(input);
-  const top = [...categories.entries()]
+  const themes = [...categories.entries()]
     .sort((a, b) => b[1].length - a[1].length)
     .slice(0, 3)
-    .map(([cat]) => impactCategoryLabel(cat));
+    .map(([cat]) => impactCategoryLabel(cat).toLowerCase());
+  const range = rangePhrase(input);
+  const lead = range ? capitalize(range) : "Recently";
 
-  const lead = `${input.author.name || "I"} captured ${count} win${
-    count === 1 ? "" : "s"
-  }${range ? ` ${range}` : ""}, spanning ${categories.size} impact area${
-    categories.size === 1 ? "" : "s"
-  }.`;
-
-  const focus = top.length
-    ? ` The strongest themes were ${top.join(", ")}.`
-    : "";
-
-  return lead + focus;
+  if (themes.length === 0) {
+    return `${lead}, I focused on delivering consistent, measurable impact.`;
+  }
+  return `${lead}, my work focused on ${listPhrase(themes)}.`;
 }
 
 function renderFull(input: GenerateDocInput): string {
@@ -151,7 +155,7 @@ function resumeLine(win: WinForDoc): string {
 function renderResumeBullets(input: GenerateDocInput): string {
   const lines: string[] = [`# ${input.title}`, ""];
   lines.push(
-    "_Outcome-first bullets drawn from your wins. Tighten the wording and lead with a strong verb where you can._",
+    "_Outcome-first bullets drawn from your recent work. Tighten the wording and lead with a strong verb where you can._",
     "",
   );
   for (const win of input.wins) {

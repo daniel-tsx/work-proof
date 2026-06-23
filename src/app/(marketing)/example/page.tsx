@@ -58,10 +58,11 @@ export default function ExampleBragDocPage() {
 
           <H>Executive summary</H>
           <p className="text-muted-foreground">
-            Over the first half of 2026 I captured seven wins spanning customer
-            impact, technical depth, collaboration, and mentorship. The
-            strongest themes were technical impact and customer outcomes, with
-            several changes backed by clear before-and-after numbers.
+            Over the first half of 2026, I led work across customer impact,
+            technical depth, collaboration, and mentorship — improving
+            onboarding activation, resolving a production performance issue, and
+            unblocking a cross-team integration, several backed by clear
+            before-and-after numbers.
           </p>
 
           <H>Key accomplishments</H>
