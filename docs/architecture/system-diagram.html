@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>System Architecture Overview · Cookd</title>
+    <link rel="stylesheet" href="assets/style.css" />
+    <style>
+      /* =====================================================================
+         Diagram-only styles. Layered on top of assets/style.css so this file
+         stays consistent with the rest of docs/architecture/. Category accent
+         tokens are local to the map; brass + evergreen remain the product
+         identity (edge + app zones). Muted hues keep 7 layers legible without
+         clutter. No new gradients — fills are solid surface tints.
+         ===================================================================== */
+      .map-wrap {
+        --c-client: #6fb6e6; /* client / browser */
+        --c-edge: #d8b25f; /* vercel / edge / delivery (brass) */
+        --c-app: #4cae8f; /* application / server logic (evergreen) */
+        --c-auth: #d99ab6; /* auth / identity */
+        --c-data: #6ec1c9; /* database / persistence */
+        --c-ext: #e0876a; /* external services */
+        --c-obsv: #b29ad6; /* observability */
+      }
+
+      /* ---- Legend ---- */
+      .legend {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 28px;
+        background: var(--bg-soft);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        margin: 0 0 28px;
+      }
+      .legend h4 {
+        margin: 0 0 10px;
+      }
+      .legend ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .legend li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 7px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend li b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .swatch {
+        width: 13px;
+        height: 13px;
+        border-radius: 4px;
+        flex: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .swatch.dashed {
+        background: transparent !important;
+        border-style: dashed;
+      }
+      .legend .conn {
+        font-family: var(--font-mono);
+        color: var(--text);
+        min-width: 34px;
+        text-align: center;
+        flex: none;
+      }
+
+      /* ---- The map ---- */
+      .archmap {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-soft);
+        padding: 20px;
+        margin: 0 0 10px;
+      }
+      .band {
+        --accent: var(--brass);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 10px;
+        background: var(--surface);
+        padding: 13px 16px;
+      }
+      .band.client {
+        --accent: var(--c-client);
+      }
+      .band.edge {
+        --accent: var(--c-edge);
+      }
+      .band.app {
+        --accent: var(--c-app);
+      }
+      .band.auth {
+        --accent: var(--c-auth);
+      }
+      .band.data {
+        --accent: var(--c-data);
+      }
+      .band-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 11px;
+      }
+      .band-head .tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--accent);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 2px 9px;
+        white-space: nowrap;
+      }
+      .band-head h3 {
+        margin: 0;
+        font-size: 15px;
+        font-family: var(--font-sans);
+      }
+      .band-head .band-sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: auto;
+      }
+      .nodes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .node {
+        background: var(--surface-2);
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 12.5px;
+        color: var(--text);
+        line-height: 1.3;
+      }
+      .node small {
+        display: block;
+        color: var(--faint);
+        font-size: 10.5px;
+        font-family: var(--font-mono);
+        letter-spacing: 0.02em;
+      }
+      .node.db {
+        border-left: 2px solid var(--c-data);
+      }
+      .node.opt {
+        border-style: dashed;
+      }
+      .node.planned {
+        border-style: dashed;
+        color: var(--muted);
+        background: transparent;
+      }
+      .mini-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 0 5px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        vertical-align: 1px;
+        margin-left: 5px;
+      }
+      .mini-badge.opt {
+        color: var(--brass);
+        border-color: rgba(216, 178, 95, 0.4);
+      }
+      .mini-badge.plan {
+        color: var(--c-obsv);
+        border-color: rgba(178, 154, 214, 0.4);
+      }
+
+      /* central flow connector */
+      .spine {
+        text-align: center;
+        color: var(--faint);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        padding: 7px 0;
+      }
+      .spine b {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .spine .arrow {
+        color: var(--brass-dim);
+        font-size: 14px;
+      }
+
+      /* side-channel zone (external + observability) */
+      .side-zone {
+        margin-top: 14px;
+        border-top: 1px dashed var(--border);
+        padding-top: 16px;
+      }
+      .side-note {
+        text-align: center;
+        color: var(--faint);
+        font-size: 11.5px;
+        font-family: var(--font-mono);
+        margin: 0 0 14px;
+      }
+      .side-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .side-col {
+        --accent: var(--c-ext);
+        border: 1px solid var(--border);
+        border-top: 2px solid var(--accent);
+        border-radius: 10px;
+        background: var(--surface);
+        padding: 13px 16px;
+      }
+      .side-col.obsv {
+        --accent: var(--c-obsv);
+      }
+      .side-col .tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 10px;
+      }
+      .svc {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 13px;
+      }
+      .svc:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .svc .svc-name {
+        color: var(--text-strong);
+        font-weight: 600;
+      }
+      .svc .svc-conn {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--accent);
+        text-align: right;
+        white-space: nowrap;
+      }
+      .svc .svc-desc {
+        grid-column: 1 / -1;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      /* cross-cutting security frame */
+      .security-band {
+        margin-top: 14px;
+        border: 1px dashed var(--brass-dim);
+        border-radius: 10px;
+        padding: 13px 16px;
+        background: rgba(216, 178, 95, 0.04);
+      }
+      .security-band .tag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--brass);
+        margin-right: 10px;
+      }
+      .security-band .nodes .node {
+        background: transparent;
+      }
+
+      @media (max-width: 680px) {
+        .legend,
+        .side-grid {
+          grid-template-columns: 1fr;
+        }
+        .band-head .band-sub {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="topbar">
+      <span class="seal">Cookd</span>
+      <span class="crumbs">
+        <span class="sep">/</span>
+        <a href="index.html">Architecture docs</a>
+        <span class="sep">/</span>
+        <span class="here">System diagram</span>
+      </span>
+      <span class="spacer"></span>
+      <a class="home-link" href="index.html">All docs ↗</a>
+    </nav>
+
+    <main class="wrap map-wrap">
+      <header class="doc-header">
+        <div class="eyebrow">Architecture Documentation</div>
+        <h1>System Architecture Overview</h1>
+        <p class="summary">
+          A high-level visual map of how Cookd actually fits together — the
+          layers, where each service sits, and how a request moves through the
+          system. This is the 30-second big picture; the detailed
+          <a href="index.html">architecture docs</a> go deeper on each piece.
+          Grounded in the codebase, not the wish list: only services the code
+          really uses are shown as active.
+        </p>
+        <div class="meta">
+          <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
+          <span class="pill">Last updated: <b>2026-06-26</b></span>
+          <span class="pill">Project: <b>Cookd</b> (work-proof)</span>
+          <span class="pill">Next.js <b>16.2.9</b> · React <b>19.2.4</b></span>
+        </div>
+      </header>
+
+      <div class="callout note">
+        <div class="ctitle">How to read this</div>
+        <p>
+          The product is a private, almost-entirely-authenticated single-user
+          app. Its public surface is tiny: marketing/auth pages plus
+          <strong>three</strong> route handlers (auth, billing webhook, cron).
+          Everything else is an owner-scoped <strong>Server Action</strong>.
+          Most external services are <strong>optional and env-flagged</strong> —
+          unset keys make them no-op, and the app still runs. Those are tagged
+          <span class="mini-badge opt">optional</span>. Things that exist only as
+          a plan are tagged <span class="mini-badge plan">planned</span>.
+        </p>
+      </div>
+
+      <!-- ============================ LEGEND ============================ -->
+      <h2 id="legend">Legend</h2>
+      <div class="legend">
+        <div>
+          <h4>Layers &amp; categories</h4>
+          <ul>
+            <li><span class="swatch" style="background: var(--c-client)"></span> <b>Client</b> — browser, pages, React components</li>
+            <li><span class="swatch" style="background: var(--c-edge)"></span> <b>Vercel / edge</b> — hosting, proxy, cron, web analytics</li>
+            <li><span class="swatch" style="background: var(--c-app)"></span> <b>Application</b> — Server Actions, route handlers, logic</li>
+            <li><span class="swatch" style="background: var(--c-auth)"></span> <b>Auth</b> — BetterAuth, sessions, guards</li>
+            <li><span class="swatch" style="background: var(--c-data)"></span> <b>Database</b> — Neon Postgres + Drizzle</li>
+            <li><span class="swatch" style="background: var(--c-ext)"></span> <b>External service</b> — third-party API</li>
+            <li><span class="swatch" style="background: var(--c-obsv)"></span> <b>Observability</b> — errors, analytics, traffic</li>
+            <li><span class="swatch dashed" style="border-color: var(--brass)"></span> <b>Security</b> — cross-cutting protection</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Status &amp; connectors</h4>
+          <ul>
+            <li><span class="mini-badge opt">optional</span> Env-flagged; no-op until its key is set</li>
+            <li><span class="mini-badge plan">planned</span> Reviewed but not implemented (no code)</li>
+            <li><span class="conn">→</span> Request / call flow (HTTPS, action, query)</li>
+            <li><span class="conn">⇄</span> Two-way (request &amp; response)</li>
+            <li><span class="conn" style="color: var(--c-obsv)">⇢</span> Telemetry / event (fire-and-forget)</li>
+            <li><span class="conn" style="color: var(--c-ext)">↩</span> Inbound webhook / callback</li>
+            <li><span class="conn" style="color: var(--c-data)">⌁</span> Database read / write</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ========================= MAIN MAP ============================= -->
+      <h2 id="map">Main architecture map</h2>
+      <div class="archmap">
+        <!-- CLIENT -->
+        <div class="band client">
+          <div class="band-head">
+            <span class="tag">Client</span>
+            <h3>Browser — React 19 (Server + Client Components)</h3>
+            <span class="band-sub">public · auth · authed · admin</span>
+          </div>
+          <div class="nodes">
+            <div class="node">Marketing<small>(marketing): / · pricing · example · terms · privacy · refund</small></div>
+            <div class="node">Auth pages<small>(auth): login · signup · forgot/reset-password</small></div>
+            <div class="node">App / dashboard<small>(app): wins · projects · cycles · insights · prep · reflect · brag-docs · billing · settings</small></div>
+            <div class="node">Admin<small>(admin): ADMIN_EMAIL-gated dashboard</small></div>
+            <div class="node">Forms<small>React Hook Form + Zod</small></div>
+            <div class="node">3D hero seal<small>R3F + GSAP · flag-gated</small></div>
+          </div>
+        </div>
+
+        <div class="spine"><span class="arrow">▼</span> &nbsp;<b>HTTPS</b> — page load · form submit · Server Action POST</div>
+
+        <!-- EDGE / VERCEL -->
+        <div class="band edge">
+          <div class="band-head">
+            <span class="tag">Edge &amp; delivery</span>
+            <h3>Vercel — Next.js 16 server runtime + CDN</h3>
+            <span class="band-sub">hosting · static assets · functions</span>
+          </div>
+          <div class="nodes">
+            <div class="node">Proxy (middleware)<small>src/proxy.ts · IP rate-limit on /api/auth/*</small></div>
+            <div class="node">Rewrites<small>/ingest → PostHog · /monitoring → Sentry tunnel</small></div>
+            <div class="node">Security headers<small>nosniff · DENY · Referrer · Permissions (no CSP)</small></div>
+            <div class="node">Vercel Cron<small>vercel.json · daily 14:00 UTC → /api/cron</small></div>
+            <div class="node opt">Vercel Analytics + Speed Insights<small>traffic + Web Vitals · auto on Vercel</small></div>
+            <div class="node planned">Cloudflare DNS<span class="mini-badge plan">planned</span><small>DNS-only mode · see cloudflare-review.md</small></div>
+          </div>
+        </div>
+
+        <div class="spine"><span class="arrow">▼</span> &nbsp;route to a Server Action <b>or</b> one of three route handlers</div>
+
+        <!-- APPLICATION -->
+        <div class="band app">
+          <div class="band-head">
+            <span class="tag">Application</span>
+            <h3>Server logic — Actions, handlers, services</h3>
+            <span class="band-sub">"use server" · owner-scoped</span>
+          </div>
+          <div class="nodes">
+            <div class="node">Server Actions<small>src/lib/actions/* · mutations · revalidate</small></div>
+            <div class="node">Queries<small>src/lib/queries/* · owner-scoped reads</small></div>
+            <div class="node">Validators<small>src/lib/validators/* · Zod schemas</small></div>
+            <div class="node">Route: auth<small>api/auth/[...all] · BetterAuth catch-all</small></div>
+            <div class="node">Route: billing webhook<small>api/billing/webhook · HMAC-verified</small></div>
+            <div class="node">Route: cron<small>api/cron/capture-reminders · Bearer secret</small></div>
+            <div class="node">Services<small>ai · billing · email · reminders · admin · observability</small></div>
+          </div>
+        </div>
+
+        <div class="spine"><span class="arrow">▼</span> &nbsp;every authed path runs <b>requireUser()</b> / <b>requireAdmin()</b> first</div>
+
+        <!-- AUTH -->
+        <div class="band auth">
+          <div class="band-head">
+            <span class="tag">Auth &amp; identity</span>
+            <h3>BetterAuth — sessions &amp; guards</h3>
+            <span class="band-sub">email/password (+ optional Google)</span>
+          </div>
+          <div class="nodes">
+            <div class="node">BetterAuth<small>src/lib/auth.ts · drizzleAdapter (pg)</small></div>
+            <div class="node">Session<small>getSession() (React cache) · cookie</small></div>
+            <div class="node">Guards<small>requireUser → /login · requireAdmin → 404</small></div>
+            <div class="node opt">Google OAuth<small>env-gated social provider</small></div>
+            <div class="node opt">dash() plugin<small>@better-auth/infra · audit/analytics</small></div>
+          </div>
+        </div>
+
+        <div class="spine"><span class="arrow">▼</span> &nbsp;<b>Drizzle ORM</b> query (postgres-js · prepare:false · snake_case)</div>
+
+        <!-- DATA -->
+        <div class="band data">
+          <div class="band-head">
+            <span class="tag">Database</span>
+            <h3>Neon PostgreSQL — single source of truth</h3>
+            <span class="band-sub">13 tables · drizzle/0000–0006</span>
+          </div>
+          <div class="nodes">
+            <div class="node db">user</div>
+            <div class="node db">session</div>
+            <div class="node db">account</div>
+            <div class="node db">verification</div>
+            <div class="node db">profiles</div>
+            <div class="node db">projects</div>
+            <div class="node db">review_cycles</div>
+            <div class="node db">rubrics</div>
+            <div class="node db">wins</div>
+            <div class="node db">generated_docs</div>
+            <div class="node db">subscriptions</div>
+            <div class="node db">usage_counters</div>
+            <div class="node db">billing_events</div>
+          </div>
+        </div>
+
+        <!-- SIDE CHANNELS -->
+        <div class="side-zone">
+          <p class="side-note">⇄ side channels — called from the application / auth layers above, not on the main page-render spine</p>
+          <div class="side-grid">
+            <div class="side-col">
+              <span class="tag">External services <span class="mini-badge opt">all optional</span></span>
+              <div class="svc">
+                <span class="svc-name">Google Gemini</span>
+                <span class="svc-conn">server → ⇄</span>
+                <span class="svc-desc">AI flows via Vercel AI SDK (<code>@ai-sdk/google</code>), server-side only. Deterministic fallback when unkeyed.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">Lemon Squeezy</span>
+                <span class="svc-conn">⇄ + ↩ webhook</span>
+                <span class="svc-desc">Free/Pro billing. Checkout + customer portal out; signed webhook in to <code>/api/billing/webhook</code>.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">Resend</span>
+                <span class="svc-conn">server → </span>
+                <span class="svc-desc">Transactional email (reset, verify, reminders) over HTTP. Logs to console when unkeyed.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">Upstash Redis</span>
+                <span class="svc-conn">server ⇄</span>
+                <span class="svc-desc">Rate limiting (auth/AI/billing/webhook) + admin-overview cache. Fails open when unset.</span>
+              </div>
+            </div>
+            <div class="side-col obsv">
+              <span class="tag">Observability <span class="mini-badge opt">all optional</span></span>
+              <div class="svc">
+                <span class="svc-name">Sentry</span>
+                <span class="svc-conn">client+server ⇢</span>
+                <span class="svc-desc">Errors + tracing across client/server/edge. Tunnelled via <code>/monitoring</code>. PII off, no replay.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">PostHog</span>
+                <span class="svc-conn">client+server ⇢</span>
+                <span class="svc-desc">Product analytics. Browser autocapture via <code>/ingest</code> proxy; key conversions captured server-side.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">Vercel Analytics</span>
+                <span class="svc-conn">client ⇢</span>
+                <span class="svc-desc">Traffic / page analytics. Auto-on when deployed to Vercel; no-op elsewhere.</span>
+              </div>
+              <div class="svc">
+                <span class="svc-name">Speed Insights</span>
+                <span class="svc-conn">client ⇢</span>
+                <span class="svc-desc">Real-user Web Vitals (performance). Pairs with Vercel Analytics.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECURITY (cross-cutting) -->
+          <div class="security-band">
+            <div class="band-head" style="margin-bottom: 9px">
+              <span class="tag">Security · cross-cutting</span>
+              <h3 style="margin: 0; font-size: 14px; font-family: var(--font-sans)">Applies across every layer above</h3>
+            </div>
+            <div class="nodes">
+              <div class="node">Auth + owner-scoping<small>requireUser / requireAdmin · userId on every row</small></div>
+              <div class="node">Zod validation<small>all action inputs</small></div>
+              <div class="node">Rate limiting<small>Upstash · auth(IP) ai/billing(user) webhook(IP)</small></div>
+              <div class="node">Webhook HMAC<small>signature + idempotent + ordering guard</small></div>
+              <div class="node">AI cost caps<small>monthly quota + per-user burst + timeouts</small></div>
+              <div class="node">Security headers<small>4 baseline · no CSP</small></div>
+              <div class="node">Secrets via env<small>optional integrations fail safe</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="font-size: 13px; margin-top: 6px">
+        Reading top-to-bottom is the main request spine. The boxed side-channel
+        zone is reached <em>from</em> the application/auth layers (e.g. an AI
+        Server Action calls Gemini; a billing webhook calls in from the side).
+      </p>
+
+      <!-- ===================== CORE REQUEST FLOW ===================== -->
+      <h2 id="flow">Core request flow</h2>
+      <p>The canonical path for an authenticated mutation (e.g. saving a win):</p>
+      <pre class="diagram"><code>User → Browser (Next.js page, RSC)
+  → <span class="accent">Server Action</span> POST  (src/lib/actions/*)
+  → <span class="accent">requireUser()</span>      session check → redirect /login if absent
+  → <span class="accent">Zod validate</span>       parse + reject bad input
+  → <span class="accent">business logic</span>     owner-scoped (userId = session user)
+  → <span class="accent">Drizzle query</span>      postgres-js → Neon PostgreSQL
+  → revalidatePath / redirect
+  → UI updates
+  ⇢ PostHog event (server)   ·   ⇢ Sentry on error   ·   ⇢ Vercel Analytics (client)</code></pre>
+      <p class="muted" style="font-size: 13px">
+        Reads follow the same shape through <code>src/lib/queries/*</code>.
+        Public marketing pages skip the auth + action steps entirely.
+      </p>
+
+      <!-- ===================== IMPORTANT FLOWS ===================== -->
+      <h2 id="flows">Important flows</h2>
+
+      <h3>Authentication</h3>
+      <pre class="diagram"><code>Browser auth form
+  → POST /api/auth/*            (proxy.ts IP rate-limits sensitive POSTs)
+  → <span class="accent">BetterAuth</span> handler        (api/auth/[...all])
+  → Drizzle → user/session/account/verification
+  → set session cookie (nextCookies)
+  ⇢ reset / verify mail → Resend  (or console when unkeyed)</code></pre>
+
+      <h3>AI generation</h3>
+      <pre class="diagram"><code>App page → <span class="accent">AI Server Action</span>   (Quick Capture · Strengthen · Backfill · Readiness · Brag-doc)
+  → requireUser() → billing quota check → Upstash burst check
+  → isAIEnabled()?
+       yes → <span class="accent">Gemini</span> via AI SDK   (timeout 20s light / 45s heavy)
+       no / error → deterministic fallback (no network)
+  → result grounded only in the user's own wins
+  → brag-docs persisted to generated_docs</code></pre>
+
+      <h3>Billing &amp; webhook</h3>
+      <pre class="diagram"><code>Upgrade → Server Action → <span class="accent">Lemon Squeezy</span> checkout URL → hosted checkout
+Lemon Squeezy ↩ POST /api/billing/webhook
+  → Upstash flood guard (IP)
+  → <span class="accent">verify HMAC</span> over raw body  (401 on mismatch)
+  → upsert subscriptions (idempotent, keyed by userId, ordering guard)
+  → record billing_events  ·  ⇢ PostHog subscription_updated
+  → entitlements (plan · aiMonthlyLimit · canExport · canUseCustomRubrics)</code></pre>
+
+      <h3>Reminder cron + email</h3>
+      <pre class="diagram"><code>Vercel Cron (daily 14:00 UTC)
+  → GET /api/cron/capture-reminders   (Authorization: Bearer CRON_SECRET → else 401)
+  → find users due for a nudge (cadence)
+  → <span class="accent">Resend</span> capture-reminder email   (console fallback when unkeyed)</code></pre>
+
+      <h3>Telemetry (errors + analytics)</h3>
+      <pre class="diagram"><code>Client init (instrumentation-client.ts)  → Sentry.init + posthog.init (if keys set)
+Server init (instrumentation.ts)         → Sentry.init (Node + Edge)
+errors        ⇢ Sentry   via /monitoring tunnel
+product events⇢ PostHog  via /ingest reverse proxy (client) + posthog-node (server)
+traffic+vitals⇢ Vercel Analytics + Speed Insights</code></pre>
+
+      <!-- ===================== SERVICE INVENTORY ===================== -->
+      <h2 id="inventory">Service inventory</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Service</th><th>Used for</th><th>Where it appears</th><th>Criticality</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Vercel</b></td><td>Hosting, serverless runtime, CDN, cron</td><td><code>vercel.json</code>, <code>@vercel/*</code> deps</td><td>Core</td><td>Confirmed by <code>vercel.json</code> (cron) + Vercel SDKs; webhook/cron pin <code>nodejs</code>.</td></tr>
+            <tr><td><b>Next.js 16</b></td><td>Frontend + backend (App Router, Server Actions)</td><td><code>src/app/**</code>, <code>src/proxy.ts</code></td><td>Core</td><td>Middleware is renamed <code>proxy.ts</code> in v16.</td></tr>
+            <tr><td><b>Neon PostgreSQL</b></td><td>Source-of-truth relational DB</td><td><code>src/db/index.ts</code></td><td>Core</td><td>postgres-js, pooled, <code>prepare:false</code> for pgbouncer.</td></tr>
+            <tr><td><b>Drizzle ORM</b></td><td>Schema + typed DB access + migrations</td><td><code>src/db/schema/*</code>, <code>drizzle/</code></td><td>Core</td><td>snake_case casing; migrations 0000–0006.</td></tr>
+            <tr><td><b>BetterAuth</b></td><td>Auth: email/password, reset, verify</td><td><code>src/lib/auth.ts</code></td><td>Core</td><td>Drizzle adapter; optional Google + dash().</td></tr>
+            <tr><td><b>Google Gemini</b></td><td>AI flows (capture, coach, readiness, docs)</td><td><code>src/lib/ai/*</code></td><td>Optional</td><td>Via Vercel AI SDK; deterministic fallback when unkeyed.</td></tr>
+            <tr><td><b>Lemon Squeezy</b></td><td>Free/Pro billing + entitlements</td><td><code>src/lib/billing/*</code>, webhook route</td><td>Optional</td><td>HMAC-verified, idempotent webhook.</td></tr>
+            <tr><td><b>Resend</b></td><td>Transactional email</td><td><code>src/lib/email.ts</code></td><td>Optional</td><td>HTTP API; logs to console when unkeyed.</td></tr>
+            <tr><td><b>Upstash Redis</b></td><td>Rate limiting + admin-overview cache</td><td><code>src/lib/rate-limit.ts</code>, <code>upstash/redis.ts</code></td><td>Optional</td><td>Fails open; not a correctness boundary.</td></tr>
+            <tr><td><b>Sentry</b></td><td>Error tracking + tracing</td><td><code>instrumentation*.ts</code>, <code>next.config.ts</code></td><td>Optional</td><td>PII off, no replay; <code>/monitoring</code> tunnel.</td></tr>
+            <tr><td><b>PostHog</b></td><td>Product analytics / events</td><td><code>src/lib/observability/*</code></td><td>Optional</td><td><code>/ingest</code> reverse proxy; identified-only.</td></tr>
+            <tr><td><b>Vercel Analytics</b></td><td>Traffic / page analytics</td><td><code>@vercel/analytics</code></td><td>Optional</td><td>Auto-on when on Vercel.</td></tr>
+            <tr><td><b>Speed Insights</b></td><td>Real-user Web Vitals</td><td><code>@vercel/speed-insights</code></td><td>Optional</td><td>Performance counterpart to Analytics.</td></tr>
+            <tr><td><b>Google OAuth</b></td><td>Social sign-in</td><td><code>src/lib/auth.ts</code></td><td>Optional</td><td>Registered only when client id/secret set.</td></tr>
+            <tr><td>Cloudflare (DNS)</td><td>DNS / DNSSEC / email records</td><td>—</td><td>Planned</td><td>DNS-only recommended; not configured in repo. <a href="cloudflare-review.md">review</a>.</td></tr>
+            <tr><td>Cloudflare R2</td><td>Object storage</td><td>—</td><td>Planned</td><td>No storage/uploads exist yet; deferred until needed.</td></tr>
+            <tr><td>Turnstile / AI Gateway</td><td>Bot challenge / AI spend visibility</td><td>—</td><td>Planned</td><td>Deferred; drop-in sketches in the Cloudflare review.</td></tr>
+            <tr><td>Stripe · OpenAI · Anthropic</td><td>—</td><td>—</td><td>Not used</td><td>Not in dependencies or code. Billing = Lemon Squeezy; AI = Gemini.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===================== LAYER SUMMARY ===================== -->
+      <h2 id="layers">Layer summary</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>What it does</th><th>Key files</th><th>Deep-dive doc</th><th>Watch</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Client</b></td><td>Pages, components, forms; mostly RSC with islands of client UI</td><td><code>src/app/**</code>, <code>src/components/**</code></td><td><a href="frontend-architecture.html">frontend</a></td><td>Flag-gated 3D hero; no CSP tuning yet.</td></tr>
+            <tr><td><b>Edge / Vercel</b></td><td>Hosting, proxy rate-limit, rewrites, cron, web analytics</td><td><code>src/proxy.ts</code>, <code>next.config.ts</code>, <code>vercel.json</code></td><td><a href="deployment.html">deployment</a></td><td>Previews bypass any future CF rules.</td></tr>
+            <tr><td><b>Application</b></td><td>Server Actions, 3 route handlers, validators, services</td><td><code>src/lib/actions/*</code>, <code>src/app/api/*</code></td><td><a href="backend-architecture.html">backend</a> · <a href="api.html">api</a></td><td>Server Actions aren't IP-limited (auth burst is inside actions).</td></tr>
+            <tr><td><b>Auth</b></td><td>Sessions, guards, login/reset/verify, admin gate</td><td><code>src/lib/auth.ts</code>, <code>session.ts</code>, <code>admin/auth.ts</code></td><td><a href="authentication.html">authentication</a></td><td>Local email/password sign-in 500s seen in dev.</td></tr>
+            <tr><td><b>Data</b></td><td>Relational source of truth, owner-scoped</td><td><code>src/db/**</code>, <code>drizzle/**</code></td><td><a href="database.html">database</a> · <a href="data-flow.html">data flow</a></td><td>No private-data caching by design.</td></tr>
+            <tr><td><b>AI</b></td><td>5 grounded flows + deterministic fallbacks</td><td><code>src/lib/ai/*</code></td><td><a href="ai-architecture.html">ai</a></td><td>Cost = quota + burst + timeouts; no per-request gateway yet.</td></tr>
+            <tr><td><b>Billing</b></td><td>Free/Pro, entitlements, webhook</td><td><code>src/lib/billing/*</code></td><td><a href="billing.html">billing</a></td><td>Off until all <code>LEMONSQUEEZY_*</code> set.</td></tr>
+            <tr><td><b>Observability</b></td><td>Errors, product events, traffic, Web Vitals</td><td><code>src/lib/observability/*</code>, <code>instrumentation*.ts</code></td><td><a href="../features/OBSERVABILITY.md">observability</a></td><td>All dormant until keyed.</td></tr>
+            <tr><td><b>Security</b></td><td>Cross-cutting auth, validation, limits, headers</td><td><code>rate-limit.ts</code>, <code>billing/webhook.ts</code>, <code>next.config.ts</code></td><td><a href="security.html">security</a> · <a href="api-review-upstash.md">upstash</a></td><td>No CSP; rate limiting fails open.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===================== RELATED DOCS ===================== -->
+      <h2 id="related">Related docs</h2>
+      <div class="card-grid">
+        <a class="card" href="index.html"><div class="card-kicker">Index</div><h3>Architecture home</h3><p class="muted">All architecture docs + tech stack overview.</p></a>
+        <a class="card" href="system-overview.html"><div class="card-kicker">Overview</div><h3>System Overview</h3><p class="muted">Route groups, boundaries, key decisions.</p></a>
+        <a class="card" href="data-flow.html"><div class="card-kicker">Lifecycle</div><h3>Data Flow</h3><p class="muted">A user action through action → DB → revalidate.</p></a>
+        <a class="card" href="database.html"><div class="card-kicker">Persistence</div><h3>Database</h3><p class="muted">Schema, relations, migrations, queries.</p></a>
+        <a class="card" href="authentication.html"><div class="card-kicker">Identity</div><h3>Authentication</h3><p class="muted">BetterAuth, sessions, guards, flows.</p></a>
+        <a class="card" href="security.html"><div class="card-kicker">Hardening</div><h3>Security</h3><p class="muted">Owner scoping, headers, webhook, gaps.</p></a>
+        <a class="card" href="billing.html"><div class="card-kicker">Monetization</div><h3>Billing</h3><p class="muted">Lemon Squeezy Free/Pro, entitlements.</p></a>
+        <a class="card" href="api.html"><div class="card-kicker">Endpoints</div><h3>API &amp; Actions</h3><p class="muted">Route handlers + Server Action surface.</p></a>
+        <a class="card" href="ai-architecture.html"><div class="card-kicker">Intelligence</div><h3>AI Architecture</h3><p class="muted">Flows, grounding, fallbacks, cost.</p></a>
+        <a class="card" href="integrations.html"><div class="card-kicker">Third-party</div><h3>Integrations</h3><p class="muted">Gemini, Lemon Squeezy, Resend, OAuth.</p></a>
+        <a class="card" href="deployment.html"><div class="card-kicker">Runtime</div><h3>Deployment</h3><p class="muted">Build/dev, runtime, migrations, checklist.</p></a>
+        <a class="card" href="environment.html"><div class="card-kicker">Config</div><h3>Environment</h3><p class="muted">Every env var, required vs optional.</p></a>
+        <a class="card" href="cloudflare-review.md"><div class="card-kicker">Review</div><h3>Cloudflare review</h3><p class="muted">Where CF fits (DNS now; R2/WAF later).</p></a>
+        <a class="card" href="api-review-upstash.md"><div class="card-kicker">Review</div><h3>Upstash review</h3><p class="muted">Rate-limit / cache / QStash adoption notes.</p></a>
+      </div>
+
+      <!-- ===================== GAPS ===================== -->
+      <h2 id="gaps">Gaps &amp; review notes</h2>
+      <div class="callout warn">
+        <div class="ctitle">Real gaps found during review</div>
+        <ul style="margin-bottom: 0">
+          <li><b>No Content-Security-Policy</b> — intentional for now (inline styles, theming, flag-gated WebGL); revisit before scaling public traffic.</li>
+          <li><b>No automated tests</b> — "verification" = typecheck + lint + build + manual QA. See <a href="testing.html">testing</a>.</li>
+          <li><b>Rate limiting fails open</b> — when Upstash is unset, limiters allow all. Recommended in production; the AI quota + webhook HMAC still hold regardless.</li>
+          <li><b>Server Actions aren't IP rate-limited</b> at the edge — only <code>/api/auth/*</code> POSTs are. AI burst limits live inside the actions instead.</li>
+          <li><b>Observability is opt-in</b> — with no keys set there is no error capture or analytics at all. Set Sentry + PostHog in production.</li>
+          <li><b>Local email/password sign-in 500s</b> observed in dev — see <a href="authentication.html#debug">authentication → debugging</a>.</li>
+          <li><b>No storage layer</b> — fine today (no uploads). If avatars/exports ship, R2 is the planned path; mark it active here when built.</li>
+        </ul>
+      </div>
+
+      <!-- ===================== MAINTENANCE ===================== -->
+      <h2 id="maintenance">Keeping this current</h2>
+      <div class="callout tip">
+        <div class="ctitle">Update this diagram when…</div>
+        <ul style="margin-bottom: 0">
+          <li>you add or remove an <b>external service</b> (or flip one from planned → active);</li>
+          <li>you add a <b>route handler</b> or change the Server Action surface;</li>
+          <li>you change <b>auth</b>, sessions, or the admin gate;</li>
+          <li>you change the <b>database schema</b> (add/rename a table) or add migrations;</li>
+          <li>you turn on <b>billing</b>, <b>AI</b>, or a new <b>observability</b> layer;</li>
+          <li>you change <b>hosting / runtime</b> (e.g. adopt Cloudflare proxy, move off Vercel);</li>
+          <li>before a <b>launch</b> — confirm every "optional" box reflects what's actually keyed in production.</li>
+        </ul>
+      </div>
+      <p class="muted" style="font-size: 13px">
+        This is a high-level map by design. When a detail matters, follow the
+        link to the deep-dive doc — and when a doc disagrees with the code, the
+        code wins.
+      </p>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Cookd architecture docs · system diagram · generated from code review</span>
+      <span><a href="index.html">index</a> · <a href="../AGENT_START_HERE.md">AGENT_START_HERE</a></span>
+    </footer>
+  </body>
+</html>
