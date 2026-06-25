@@ -119,6 +119,13 @@ Use docs as durable project memory, but verify against code before acting.
 - Every new or edited doc should make its status clear: `current`, `planned`, `shipped`, `historical`, or `superseded`.
 - Prefer one current source-of-truth doc per feature. Move completed plans and stale reviews to `docs/archive/` instead of leaving them beside current operational docs.
 
+## UI work
+
+For ANY user-facing UI in this repo — pages, components, charts, tables,
+and especially empty / loading / error states — follow the `eastbase-premium-ui`
+skill before writing or editing. Read it via the Skill tool; don't reproduce
+generic shadcn/SaaS defaults from memory.
+
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
