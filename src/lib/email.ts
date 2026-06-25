@@ -8,6 +8,8 @@
  * `GOOGLE_GENERATIVE_AI_API_KEY` is unset (see `src/lib/ai`).
  */
 
+import { EASTBASE_NAME, EASTBASE_URL } from "@/lib/seo";
+
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const DEFAULT_FROM = "Cookd <onboarding@resend.dev>";
 
@@ -81,6 +83,11 @@ function layout({
             <a href="${url}" style="color:#8a8378;">${url}</a>
           </td></tr>
         </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+          <tr><td align="center" style="padding-top:16px;font-size:12px;line-height:1.5;color:#8a8378;">
+            Cookd is a product from <a href="${EASTBASE_URL}" style="color:#8a8378;text-decoration:underline;">${EASTBASE_NAME}</a>.
+          </td></tr>
+        </table>
       </td></tr>
     </table>
   </body>
@@ -95,6 +102,41 @@ export function resetPasswordEmail(url: string): Omit<SendEmailParams, "to"> {
       heading: "Reset your password",
       body: "We received a request to reset your Cookd password. This link is valid for one hour. If you didn't request this, you can safely ignore this email.",
       cta: "Reset password",
+      url,
+    }),
+  };
+}
+
+export function captureReminderEmail({
+  name,
+  cadence,
+  url,
+  settingsUrl,
+}: {
+  name: string;
+  cadence: string;
+  url: string;
+  settingsUrl: string;
+}): Omit<SendEmailParams, "to"> {
+  const firstName = name.split(" ")[0] || "there";
+  const since = cadence === "biweekly" ? "a couple of weeks" : "a week";
+  return {
+    subject: "Add your recent wins to Cookd",
+    text:
+      `Hi ${firstName}, it's been over ${since} since you last added a win to Cookd. ` +
+      `Capture something recent — a problem you solved, someone you helped, a decision ` +
+      `you drove. It only takes a minute: ${url}\n\n` +
+      `Change how often we remind you (or turn it off) in Settings: ${settingsUrl}`,
+    html: layout({
+      heading: "Keep your record current",
+      body:
+        `Hi ${firstName}, it's been over ${since} since you last added a win to Cookd. ` +
+        `A quick note now — a problem you solved, someone you helped, a decision you drove — ` +
+        `is future evidence for your next review, and it only takes a minute.` +
+        `<br /><br />` +
+        `Not the right time? Change how often we remind you (or turn it off) in ` +
+        `<a href="${settingsUrl}" style="color:#8a8378;">Settings</a>.`,
+      cta: "Add a win",
       url,
     }),
   };

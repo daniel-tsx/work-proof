@@ -43,6 +43,13 @@
       "when": 1781842284787,
       "tag": "0005_peaceful_morgan_stark",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782374076361,
+      "tag": "0006_wealthy_timeslip",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,9 @@ export const profiles = pgTable("profiles", {
   captureReminderCadence: text("capture_reminder_cadence")
     .notNull()
     .default("weekly"),
+  // Last time the daily cron emailed a capture reminder. Throttles sends to at
+  // most one per cadence window even though the job runs every 24h.
+  lastReminderSentAt: timestamp("last_reminder_sent_at"),
   defaultReviewCycleId: uuid("default_review_cycle_id").references(
     () => reviewCycles.id,
     { onDelete: "set null" },
