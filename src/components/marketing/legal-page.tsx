@@ -43,10 +43,10 @@ export function LegalLayout({
       <p className="mt-14 border-t border-border/60 pt-6 text-sm text-muted-foreground">
         Questions about this policy? Email{" "}
         <a
-          href="mailto:support@cookd.work"
+          href="mailto:support@eastbase.studio"
           className="text-foreground underline underline-offset-4 transition-colors hover:text-primary"
         >
-          support@cookd.work
+          support@eastbase.studio
         </a>
         .
       </p>

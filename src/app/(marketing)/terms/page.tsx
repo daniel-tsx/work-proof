@@ -171,7 +171,7 @@ export default function TermsPage() {
       <LegalSection title="11. Contact">
         <p>
           Questions about these terms? Email{" "}
-          <a href="mailto:support@cookd.work">support@cookd.work</a>.
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>.
         </p>
       </LegalSection>
     </LegalLayout>

@@ -61,7 +61,7 @@ export default function RefundPolicyPage() {
         <p>
           If Cookd Pro isn&rsquo;t right for you, we offer a refund within{" "}
           <strong>14 days</strong> of your initial purchase. To request one,
-          email <a href="mailto:support@cookd.work">support@cookd.work</a> from
+          email <a href="mailto:support@eastbase.studio">support@eastbase.studio</a> from
           the address on your account and we&rsquo;ll take care of it.
         </p>
         <ul>
@@ -94,7 +94,7 @@ export default function RefundPolicyPage() {
       <LegalSection title="Questions">
         <p>
           Anything unclear about billing? Email{" "}
-          <a href="mailto:support@cookd.work">support@cookd.work</a> — a real
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a> — a real
           person will reply. See also our{" "}
           <LegalLink href="/terms">Terms of Service</LegalLink>.
         </p>

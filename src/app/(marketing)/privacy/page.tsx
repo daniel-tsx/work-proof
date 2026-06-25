@@ -224,7 +224,7 @@ export default function PrivacyPage() {
       <LegalSection title="Contact">
         <p>
           Questions, or want to exercise a privacy right? Email{" "}
-          <a href="mailto:support@cookd.work">support@cookd.work</a>. See also
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>. See also
           our <LegalLink href="/terms">Terms of Service</LegalLink>.
         </p>
       </LegalSection>

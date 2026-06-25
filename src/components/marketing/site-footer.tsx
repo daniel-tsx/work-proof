@@ -26,7 +26,7 @@ const COLUMNS = [
       { label: "Terms of Service", href: "/terms" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Refund & Cancellation", href: "/refund-policy" },
-      { label: "support@cookd.work", href: "mailto:support@cookd.work" },
+      { label: "support@eastbase.studio", href: "mailto:support@eastbase.studio" },
     ],
   },
 ];
