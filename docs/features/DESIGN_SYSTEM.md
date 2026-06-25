@@ -6,6 +6,15 @@ Where the design system actually lives and the conventions to follow for any UI,
 page, or styling work. **Code is the source of truth** — `src/app/globals.css`
 and `components.json` define the system; this doc summarizes it.
 
+**Method vs. signature.** The studio-wide `eastbase-premium-ui` skill is the shared
+*method* and house invariants (structural personality; one signature hue + a small
+semantic palette; atmosphere from texture, not gradients; numerals typeset on purpose;
+bespoke over stock; empty/error/loading states designed, not default; hairline
+restraint; first-class theming; purposeful, reduced-motion-aware motion). **This doc is
+Cookd's own signature** — its implementation of that method, derived from Cookd's own
+domain, not borrowed from any reference example. Read the skill for the *method*; read
+this doc + `globals.css` for Cookd's *specifics*.
+
 ## Signature — "Editorial Archive"
 
 The product's voice is *your career, beautifully kept*. The UI leans into a

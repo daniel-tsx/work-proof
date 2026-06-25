@@ -126,6 +126,12 @@ and especially empty / loading / error states — follow the `eastbase-premium-u
 skill before writing or editing. Read it via the Skill tool; don't reproduce
 generic shadcn/SaaS defaults from memory.
 
+The skill is the studio **method + invariants**; Cookd's own **signature** lives in
+`docs/features/DESIGN_SYSTEM.md` and the design tokens in `src/app/globals.css`. Apply
+the method *through* Cookd's signature — keep its "Editorial Archive" identity (warm
+paper, evergreen, brass, Fraunces + ledger mono, no gradient backgrounds); never swap
+in another product's palette or metaphor.
+
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
