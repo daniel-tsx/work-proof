@@ -1,0 +1,91 @@
+# Cookd
+
+> A private, single-user record of your work wins — captured continuously and
+> turned into performance-review drafts, promotion cases, and resume bullets by
+> AI that only ever uses what you actually did.
+
+Cookd helps individual knowledge workers (beachhead: software engineers and
+tech individual contributors) capture work accomplishments as they happen and
+turn them into career evidence when reviews, promotions, raises, or job changes
+come up. It is private by default, needs no integrations to be useful, and every
+AI feature is grounded only in the user's own captured wins — it never invents
+metrics, names, or outcomes.
+
+Built by Eastbase Studio (https://eastbase.studio). Status: MVP in active
+development.
+
+## Who it is for
+
+- People preparing for a performance review or self-evaluation
+- People building a promotion case or readiness report for a target level
+- People who want to remember and quantify their impact for raise
+  conversations, resume updates, and 1:1s
+- Especially software engineers and individual contributors at companies with
+  formal review and leveling cycles
+
+## Core use cases
+
+- Capture a "win" with light structure (situation / action / result, impact
+  category, metric, skills, people, evidence links), organized by projects and
+  review cycles
+- AI Quick Capture: paste a note, Slack message, or PR description and get a
+  structured win draft to review
+- Strengthen a win: grounded AI coaching — a sharper summary, a tightened STAR
+  rewrite, and what's missing — never invented
+- Insights: trends over time, category and skill distribution, evidence
+  strength, and your capture streak
+- Promotion prep: map wins onto a competency framework (the default rubric or a
+  saved custom one), see coverage and gaps, and save a readiness report
+- Brag docs: generate review drafts, promotion packets, and resume bullets with
+  live Markdown preview, PDF export, and formatted copy
+- Weekly reflection: turn recent wins into a manager update in one click
+
+## Key features
+
+- Continuous, low-friction win capture with light STAR structure
+- AI flows powered by Google Gemini, each with a deterministic, no-network
+  fallback — the app is fully usable with no AI key
+- AI grounded only in your own data; it sharpens wording and flags gaps but
+  never fabricates metrics or facts
+- Private and single-user by design — no team sharing, no required third-party
+  integrations
+- Brag-doc export to PDF and formatted copy for Google Docs / Notion (Pro)
+- Custom company leveling rubrics (Pro)
+
+## Pricing
+
+- Free — $0: unlimited wins, projects, and review cycles; 10 AI generations per
+  month; promotion readiness against the default rubric
+- Pro — $9.99/month or $99/year: unlimited AI, premium PDF and formatted
+  exports, and custom company rubrics
+- No credit card to start. Cancel anytime and keep Pro until the period ends;
+  your data is never deleted on downgrade. Payments are handled by Lemon Squeezy
+  as merchant of record.
+- Pricing page: https://www.cookd.work/pricing
+
+## Important pages
+
+- Home: https://www.cookd.work/
+- Pricing: https://www.cookd.work/pricing
+- Example brag doc: https://www.cookd.work/example
+- Terms of Service: https://www.cookd.work/terms
+- Privacy Policy: https://www.cookd.work/privacy
+- Refund & Cancellation Policy: https://www.cookd.work/refund-policy
+- Expanded AI profile (Markdown): https://www.cookd.work/llms-full.txt
+- Machine-readable profile (JSON): https://www.cookd.work/ai-discovery.json
+
+## Contact
+
+- Support: support@eastbase.studio
+- Studio: Eastbase Studio — https://eastbase.studio
+
+## Scope and limitations
+
+- Single-user only; no team workspaces, sharing, or collaboration
+- No third-party capture integrations (Slack, Jira, GitHub, Google Calendar,
+  Notion) — capture is by paste or manual entry
+- No email or push reminder delivery; nudges are in-app only
+- AI assists with wording and gap-finding; it does not replace human judgment
+  and will not invent facts that aren't in your wins
+- Not an HR or manager review platform, an applicant tracking system, or a
+  template-gallery resume builder
