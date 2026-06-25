@@ -41,7 +41,9 @@ a prep command center (readiness + review-draft CTAs).
 Optional **Free/Pro billing via Lemon Squeezy** (off until the `LEMONSQUEEZY_*`
 env vars are set) — checkout, upgrade/downgrade, cancel/resume, customer portal,
 a signature-verified webhook, and plan gating. See
-[`features/BILLING.md`](features/BILLING.md).
+[`features/BILLING.md`](features/BILLING.md). Public **pricing** is marketed at
+`/pricing` (prices sourced from `src/lib/billing/plans.ts`); public **legal**
+pages live at `/terms`, `/privacy`, and `/refund-policy`.
 
 An internal **admin dashboard** at `/admin`, gated to a single `ADMIN_EMAIL`
 (no DB role), provides cross-account analytics, user + subscriber management,
@@ -93,7 +95,7 @@ As of last-verified date:
 | --- | --- | --- | --- |
 | Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
-| Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. |
+| Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. Public `(marketing)` routes: `/`, `/example`, `/pricing`, `/terms`, `/privacy`, `/refund-policy`. |
 | Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005` (`pnpm db:push` or `db:migrate` to apply). |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,bragdoc,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Gemini via Vercel AI SDK; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |

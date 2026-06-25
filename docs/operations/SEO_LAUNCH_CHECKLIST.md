@@ -1,6 +1,6 @@
 # SEO Launch Checklist
 
-Status: **current** · Last updated: **2026-06-21** · Owner: Daniel (Eastbase Studio)
+Status: **current** · Last updated: **2026-06-25** · Owner: Daniel (Eastbase Studio)
 
 The SEO foundation for Cookd and the manual steps to finish at/after deploy.
 Technical SEO (metadata, sitemap, robots, OG image, icons, structured data,
@@ -26,9 +26,10 @@ Companion docs: [`../strategy/MARKETING_PLAN.md`](../strategy/MARKETING_PLAN.md)
 | **Secondary themes** | resume bullet points, getting promoted (engineer), STAR method, work journal, competency/leveling rubric, invisible/glue work. |
 | **Maturity** | MVP, **pre-launch**. Billing (Lemon Squeezy) and analytics are env-flagged and off by default. No public traction yet — no fake metrics anywhere. |
 
-**Should be indexable:** `/` (home), `/example`, plus future public marketing
-pages (use-case pages, public changelog). Long-form articles live on **Eastbase
-Studio Lab** (separate site), not here.
+**Should be indexable:** `/` (home), `/example`, `/pricing`, `/terms`,
+`/privacy`, `/refund-policy`, plus future public marketing pages (use-case
+pages, public changelog). Long-form articles live on **Eastbase Studio Lab**
+(separate site), not here.
 
 **Should NOT be indexed:** the entire app (`/dashboard`, `/wins`, `/projects`,
 `/review-cycles`, `/brag-docs`, `/insights`, `/prep`, `/reflect`, `/rubrics`,
@@ -46,6 +47,8 @@ proxies (`/ingest/*`, `/monitoring`).
 | Root metadata + theme color | [`src/app/layout.tsx`](../../src/app/layout.tsx) | `metadataBase`, title template, description, OG, Twitter, robots, authors/publisher (Eastbase), `viewport.themeColor`. |
 | Homepage SEO + JSON-LD + FAQ | [`src/app/(marketing)/page.tsx`](../../src/app/(marketing)/page.tsx) | SEO title, canonical, FAQ section, and `WebSite` + `Organization` + `SoftwareApplication` + `FAQPage` structured data. |
 | Example page canonical | [`src/app/(marketing)/example/page.tsx`](../../src/app/(marketing)/example/page.tsx) | `alternates.canonical`. |
+| Pricing page + offers JSON-LD | [`src/app/(marketing)/pricing/page.tsx`](../../src/app/(marketing)/pricing/page.tsx) | Public Free/Pro pricing with value framing; `Product`/`AggregateOffer` JSON-LD; prices sourced from `src/lib/billing/plans.ts`. |
+| Legal pages | `src/app/(marketing)/{terms,privacy,refund-policy}/page.tsx` | Shared `LegalLayout`; reflect the real stack (Gemini, Neon, Vercel, Resend, Lemon Squeezy, PostHog/Sentry); founder/legal TODOs inline. |
 | Sitemap | [`src/app/sitemap.ts`](../../src/app/sitemap.ts) | `/sitemap.xml` — public pages only. |
 | Robots | [`src/app/robots.ts`](../../src/app/robots.ts) | Allows `/`, disallows app/admin/api/proxies; references sitemap. |
 | Web manifest | [`src/app/manifest.ts`](../../src/app/manifest.ts) | Name, theme/background color, SVG icon. |
@@ -84,11 +87,14 @@ A single `@graph` with:
 - **Organization** — Eastbase Studio (publisher).
 - **WebSite** — Cookd.
 - **SoftwareApplication** — Cookd (`applicationCategory: BusinessApplication`, `operatingSystem: Web`).
-- **FAQPage** — the six on-page FAQ Q&As.
+- **FAQPage** — the on-page FAQ Q&As (now nine, incl. pricing/cancellation/export).
 
-**No `offers`, `aggregateRating`, or `review`** — there's no public pricing or
-real reviews yet, and fake values are forbidden. Add `offers` (Free/Pro) to the
-SoftwareApplication node once billing is public and pricing is final.
+**`offers` (Free/Pro) is now present** on the SoftwareApplication node (an
+`AggregateOffer`, $0–$9.99) and a `Product`/`AggregateOffer` ships on `/pricing`,
+both priced from `src/lib/billing/plans.ts` so they can't drift from checkout.
+Still **no `aggregateRating`/`review`** — no real reviews yet, and fake values
+are forbidden. **TODO:** confirm prices are final and `LEMONSQUEEZY_*` is set
+before relying on the offer data publicly.
 
 ---
 
@@ -176,8 +182,8 @@ alternative is DIY). "Brag doc app vs spreadsheet." (Skip generic
 STAR method, competency/leveling framework, self-review.
 
 **FAQ topics already on the homepage:** privacy, AI fabrication, integrations,
-vs Notion, works-without-AI, who's behind it. Expand with pricing once billing
-is public.
+vs Notion, works-without-AI, pricing, cancellation, data export/deletion, who's
+behind it. `/pricing` carries its own billing-focused FAQ.
 
 ---
 
@@ -197,5 +203,6 @@ Domain is **resolved**: `www.cookd.work` (live). Open items:
 
 1. **www vs apex:** confirm the apex `cookd.work` 301-redirects to `www.cookd.work` (Vercel domain settings).
 2. **X/social handle** for `twitter.creator`/`site` and Product Hunt.
-3. **Billing at launch:** if Free/Pro is public on day one, add `offers` JSON-LD + a pricing section/FAQ.
-4. **A proper multi-size `favicon.ico`** is a nice-to-have for legacy clients — generate one from `icon.svg` (e.g. realfavicongenerator.net) if desired; the SVG icon covers modern browsers and Google.
+3. **Billing at launch:** the `/pricing` page, landing pricing section, FAQ, and `offers` JSON-LD are now live — **confirm the $9.99/mo · $99/yr prices are final and the `LEMONSQUEEZY_*` env is configured** before driving traffic to Pro. (When billing is unconfigured the app still runs with no plan limits.)
+4. **Legal pages:** `/terms`, `/privacy`, `/refund-policy` are live with template language — **a human (founder/legal) must review** the marked TODOs: operating entity, jurisdiction/governing law, refund window, and whether an EU/UK cookie-consent banner is required.
+5. **A proper multi-size `favicon.ico`** is a nice-to-have for legacy clients — generate one from `icon.svg` (e.g. realfavicongenerator.net) if desired; the SVG icon covers modern browsers and Google.

@@ -99,6 +99,10 @@ immediately for a responsive UI.
 
 ## UI
 
+- [`/pricing`](../../src/app/(marketing)/pricing/page.tsx) — the **public**
+  marketing pricing page (Free vs Pro, value framing, pricing FAQ). Prices and
+  the Free AI limit come from `plans.ts`, so marketing can't drift from
+  checkout. There's also a pricing section + billing FAQ on the landing page.
 - [`/billing`](../../src/app/(app)/billing/page.tsx) — plan + status, AI usage
   meter, and either Pro pricing cards (Free) or manage controls (Pro).
 - [`billing-panel.tsx`](../../src/components/billing/billing-panel.tsx) — the
