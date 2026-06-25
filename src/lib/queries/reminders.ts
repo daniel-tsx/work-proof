@@ -1,4 +1,4 @@
-import { and, eq, max, ne } from "drizzle-orm";
+import { and, eq, isNull, max, ne, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { profiles, user, wins } from "@/db/schema";
@@ -32,13 +32,18 @@ export async function getUsersDueForReminder(now: Date): Promise<DueReminder[]> 
       lastReminderSentAt: profiles.lastReminderSentAt,
       lastWinAt: max(wins.createdAt),
     })
-    .from(profiles)
-    .innerJoin(user, eq(user.id, profiles.userId))
-    .leftJoin(wins, eq(wins.userId, profiles.userId))
+    .from(user)
+    .leftJoin(profiles, eq(profiles.userId, user.id))
+    .leftJoin(wins, eq(wins.userId, user.id))
     .where(
       and(
-        ne(profiles.captureReminderCadence, "off"),
         eq(user.emailVerified, true),
+        // No profile row yet → treat as the default "weekly" (eligible);
+        // an explicit "off" is the only thing that opts out.
+        or(
+          isNull(profiles.captureReminderCadence),
+          ne(profiles.captureReminderCadence, "off"),
+        ),
       ),
     )
     .groupBy(
@@ -52,7 +57,8 @@ export async function getUsersDueForReminder(now: Date): Promise<DueReminder[]> 
 
   const due: DueReminder[] = [];
   for (const row of rows) {
-    const days = CADENCE_DAYS[row.cadence];
+    const cadence = row.cadence ?? "weekly";
+    const days = CADENCE_DAYS[cadence];
     if (!days) continue;
     const windowMs = days * DAY_MS;
 
@@ -70,7 +76,7 @@ export async function getUsersDueForReminder(now: Date): Promise<DueReminder[]> 
       userId: row.userId,
       email: row.email,
       name: row.name,
-      cadence: row.cadence,
+      cadence,
     });
   }
 

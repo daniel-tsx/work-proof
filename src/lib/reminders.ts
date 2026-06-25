@@ -1,5 +1,4 @@
 import * as Sentry from "@sentry/nextjs";
-import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
@@ -32,10 +31,15 @@ export async function sendCaptureReminders(
           settingsUrl: `${SITE_URL}/settings`,
         }),
       });
+      // Upsert: profiles rows are created lazily, so a user we're reminding may
+      // not have one yet. Insert (default cadence) or update the throttle stamp.
       await db
-        .update(profiles)
-        .set({ lastReminderSentAt: now })
-        .where(eq(profiles.userId, recipient.userId));
+        .insert(profiles)
+        .values({ userId: recipient.userId, lastReminderSentAt: now })
+        .onConflictDoUpdate({
+          target: profiles.userId,
+          set: { lastReminderSentAt: now, updatedAt: now },
+        });
       sent += 1;
     } catch (error) {
       failed += 1;
