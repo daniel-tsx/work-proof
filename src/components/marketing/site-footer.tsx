@@ -19,6 +19,15 @@ const COLUMNS = [
       { label: "Sign in", href: "/login" },
     ],
   },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Refund & Cancellation", href: "/refund-policy" },
+      { label: "support@cookd.work", href: "mailto:support@cookd.work" },
+    ],
+  },
 ];
 
 export function SiteFooter() {
@@ -28,7 +37,7 @@ export function SiteFooter() {
     <footer className="relative mt-px overflow-hidden border-t border-border/60 bg-secondary/30">
       <span className="wp-grain" aria-hidden />
       <div className="relative mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-4">
             <Logo href="/" />
             <p className="max-w-xs font-display text-lg leading-snug text-pretty">
@@ -44,16 +53,27 @@ export function SiteFooter() {
             <div key={col.title} className="flex flex-col gap-3">
               <p className="ledger-label">{col.title}</p>
               <ul className="flex flex-col gap-2.5">
-                {col.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {col.links.map((link) =>
+                  link.href.startsWith("mailto:") ? (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ) : (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ),
+                )}
               </ul>
             </div>
           ))}
