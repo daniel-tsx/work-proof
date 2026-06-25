@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Check,
   FileText,
   PenLine,
   Plus,
@@ -17,6 +18,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Seal } from "@/components/brand";
+import { FREE_AI_MONTHLY_LIMIT, PRO_PRICING } from "@/lib/billing/plans";
 import {
   EASTBASE_NAME,
   EASTBASE_URL,
@@ -54,6 +56,18 @@ const FAQ = [
     a: "Yes. Every AI feature has a deterministic fallback, so the whole product is usable without an API key. AI is an enhancement, not a requirement.",
   },
   {
+    q: "How much does it cost?",
+    a: `Cookd is free to start — unlimited wins, ${FREE_AI_MONTHLY_LIMIT} AI generations a month, and readiness against the default rubric. Pro is ${PRO_PRICING.month.price}${PRO_PRICING.month.suffix} (or ${PRO_PRICING.year.price}${PRO_PRICING.year.suffix}) and adds unlimited AI, premium PDF and formatted exports, and custom company rubrics.`,
+  },
+  {
+    q: "Can I cancel anytime?",
+    a: "Yes. Cancel from your account and keep Pro until the end of your billing period, then move to the Free plan. Your wins and documents are never deleted when you downgrade.",
+  },
+  {
+    q: "Can I export or delete my data?",
+    a: "Anytime. You can export your wins and documents, and delete individual records or your whole account whenever you want. Your data is yours.",
+  },
+  {
     q: "Who's behind Cookd?",
     a: "Cookd is built by Eastbase Studio, a small independent product studio.",
   },
@@ -85,6 +99,14 @@ const jsonLd = {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       publisher: { "@id": `${SITE_URL}/#eastbase` },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "USD",
+        lowPrice: "0",
+        highPrice: PRO_PRICING.month.price.replace(/[^0-9.]/g, ""),
+        offerCount: 2,
+        url: `${SITE_URL}/pricing`,
+      },
     },
     {
       "@type": "FAQPage",
@@ -381,6 +403,105 @@ export default function LandingPage() {
                 </Badge>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section
+        id="pricing"
+        className="scroll-mt-24 border-b border-border/60 bg-secondary/30"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="ledger-label">Pricing</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              Free to keep your record. Pro for when it counts.
+            </h2>
+            <p className="mt-4 max-w-xl text-muted-foreground text-pretty">
+              Capturing your wins is always free. Pro unlocks the AI and export
+              power you reach for right before a review or promotion.
+            </p>
+          </div>
+
+          <Reveal className="mt-12 overflow-hidden rounded-3xl border border-border bg-card shadow-archive">
+            <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              {/* Free */}
+              <div className="flex flex-col gap-5 p-8">
+                <div className="flex items-baseline justify-between">
+                  <span className="ledger-label">Free</span>
+                  <span className="font-display text-3xl font-medium tabular-nums">
+                    $0
+                  </span>
+                </div>
+                <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    Unlimited wins, projects &amp; review cycles
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    {FREE_AI_MONTHLY_LIMIT} AI generations a month
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                    Readiness against the default rubric
+                  </li>
+                </ul>
+              </div>
+
+              {/* Pro */}
+              <div className="flex flex-col gap-5 bg-secondary/40 p-8 ring-1 ring-inset ring-brass/30">
+                <div className="flex items-baseline justify-between">
+                  <span className="ledger-label text-brass">Pro</span>
+                  <span className="font-display text-3xl font-medium tabular-nums">
+                    {PRO_PRICING.month.price}
+                    <span className="text-base font-normal text-muted-foreground">
+                      {PRO_PRICING.month.suffix}
+                    </span>
+                  </span>
+                </div>
+                <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
+                    <span>
+                      <span className="font-medium text-foreground">
+                        Unlimited AI
+                      </span>{" "}
+                      — no monthly ceiling when you&rsquo;re prepping
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
+                    <span>
+                      <span className="font-medium text-foreground">
+                        Premium exports
+                      </span>{" "}
+                      — PDF + formatted copy for Docs &amp; Notion
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
+                    <span>
+                      <span className="font-medium text-foreground">
+                        Custom rubrics
+                      </span>{" "}
+                      — map wins to your company&rsquo;s own levels
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </Reveal>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button render={<Link href="/signup" />}>
+              Start free
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+            <Button variant="outline" render={<Link href="/pricing" />}>
+              See full pricing
+            </Button>
           </div>
         </div>
       </section>
