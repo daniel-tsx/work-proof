@@ -8,8 +8,11 @@ noindex) is **already wired in code** — this doc records what's there, what to
 verify in production, and what's left for a human to do.
 
 Companion docs: [`../strategy/MARKETING_PLAN.md`](../strategy/MARKETING_PLAN.md)
-(positioning, channels, full content backlog) and
-[`DEPLOY.md`](DEPLOY.md) (production deploy).
+(positioning, channels, full content backlog),
+[`DEPLOY.md`](DEPLOY.md) (production deploy), and
+[`ai-discoverability.md`](ai-discoverability.md) (the AI-agent layer —
+`/llms.txt`, `/llms-full.txt`, `/ai-discovery.json` — that sits on top of this
+SEO foundation).
 
 ---
 
