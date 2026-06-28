@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 56" fill="none" role="img" aria-label="Cookd">
+  <g transform="translate(6,4)">
+    <circle cx="24" cy="24" r="21.5" stroke="#b0894c" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="18" stroke="#2a2622" stroke-opacity="0.13" stroke-width="0.75"/>
+    <path d="M17.6 16 H30.6" stroke="#b0894c" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 16 V32" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 32 H29.8" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M21 21.4 H29.2" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.5"/>
+    <path d="M21 25.8 H25.6" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.4"/>
+  </g>
+  <text x="66" y="37" font-family="Fraunces, 'Hoefler Text', Georgia, 'Times New Roman', serif" font-size="30" font-weight="500" letter-spacing="-0.6" fill="#2a2622">Cookd</text>
+</svg>

@@ -27,7 +27,8 @@ premium, editorial-archive aesthetic on the existing warm-paper + evergreen base
   Never a background fill; no gradient page backgrounds.
 - **Texture & motion**: subtle paper grain, letterpress headings, fine brass
   hairline rules, layered "archive" shadows, and tasteful GSAP reveals.
-- **A custom engraved seal** is the brand mark (replaces the stock shield).
+- **A custom "kept-ledger" seal** is the brand mark — an open ledger struck into a
+  brass coin that reads as a **C** (see `docs/architecture/logo-brand-notes.md`).
 
 ## Foundations
 
@@ -120,9 +121,14 @@ can't load `globals.css`.
 
 ## Brand seal & 3D hero
 
-- `Seal` / `Logo` (`src/components/brand.tsx`) render the engraved monogram seal.
-  `Seal` takes a `tone` (`"default" | "onPrimary"`) so the monogram reads on the
-  evergreen auth panel.
+- `Seal` / `Logo` (`src/components/brand.tsx`) render the "kept-ledger" seal — an
+  open ledger (brass header rule + evergreen spine, base, and two logged entries)
+  struck into a brass coin, reading as a **C**. `Seal` takes `tone`
+  (`"default" | "onPrimary"`, so it reads on the evergreen auth panel) plus
+  `animated` (a one-time write-in + faint brass glint) and `idle` (a slow breathe).
+  Animation is pure CSS, reduced-motion-aware, and degrades to the finished mark.
+  Use `animated` only on the navbar, hero, and loader; keep it static everywhere
+  dense or repeated. Full rationale + the asset map: `docs/architecture/logo-brand-notes.md`.
 - The hero can show a **3D** gold seal: `HeroSealStage` renders the SVG seal by
   default and swaps in `HeroSeal3D` (React-Three-Fiber, loads
   `public/models/seal.glb`) when `HERO_3D_ENABLED` is true. See

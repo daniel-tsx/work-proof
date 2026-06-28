@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 56" fill="none" role="img" aria-label="Cookd">
+  <style>
+    .rim,.ink,.rule{animation:cookd-draw .62s cubic-bezier(.65,0,.35,1) both}
+    .rim{animation-duration:.9s}
+    .i2{animation-delay:.12s}.i3{animation-delay:.22s}.i4{animation-delay:.36s}.i5{animation-delay:.46s}
+    .rule{animation:cookd-draw .62s cubic-bezier(.65,0,.35,1) .06s both, cookd-glint 7s ease-in-out 1.6s infinite}
+    .word{animation:cookd-rise .7s ease-out .5s both}
+    @keyframes cookd-draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+    @keyframes cookd-glint{0%,100%{opacity:1}46%{opacity:.6}}
+    @keyframes cookd-rise{from{opacity:0;transform:translateX(4px)}to{opacity:1;transform:translateX(0)}}
+    @media (prefers-reduced-motion:reduce){.rim,.ink,.rule{animation:none}.word{opacity:1;animation:none}}
+  </style>
+  <g transform="translate(6,4)">
+    <circle class="rim" pathLength="1" cx="24" cy="24" r="21.5" stroke="#b0894c" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="18" stroke="#2a2622" stroke-opacity="0.13" stroke-width="0.75"/>
+    <path class="rule" pathLength="1" d="M17.6 16 H30.6" stroke="#b0894c" stroke-width="2.8" stroke-linecap="round"/>
+    <path class="ink i2" pathLength="1" d="M17.6 16 V32" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path class="ink i3" pathLength="1" d="M17.6 32 H29.8" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path class="ink i4" pathLength="1" d="M21 21.4 H29.2" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.5"/>
+    <path class="ink i5" pathLength="1" d="M21 25.8 H25.6" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.4"/>
+  </g>
+  <text class="word" x="66" y="37" font-family="Fraunces, 'Hoefler Text', Georgia, 'Times New Roman', serif" font-size="30" font-weight="500" letter-spacing="-0.6" fill="#2a2622">Cookd</text>
+</svg>

@@ -266,6 +266,57 @@
   }
 }
 
+/* Cookd seal — a one-time "write-in" reveal (the rim draws, the ledger fills
+   line by line) plus a faint recurring brass glint on the header rule, and an
+   optional slow breathe for high-visibility spots. Pure CSS, motion-safe only;
+   under reduced-motion the marks render fully drawn (see the media block below).
+   Paths carry pathLength="1", so dashoffset 1 → 0 traces each stroke. */
+@media (prefers-reduced-motion: no-preference) {
+  .wp-seal--animated .wp-rim,
+  .wp-seal--animated .wp-ink,
+  .wp-seal--animated .wp-rule-brass {
+    animation: wp-ink-in 0.62s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .wp-seal--animated .wp-rim {
+    animation-duration: 0.9s;
+  }
+  .wp-seal--animated .wp-ink-2 { animation-delay: 0.12s; }
+  .wp-seal--animated .wp-ink-3 { animation-delay: 0.22s; }
+  .wp-seal--animated .wp-ink-4 { animation-delay: 0.36s; }
+  .wp-seal--animated .wp-ink-5 { animation-delay: 0.46s; }
+  /* the brass "kept" rule draws in, then keeps a faint recurring glint */
+  .wp-seal--animated .wp-rule-brass {
+    animation:
+      wp-ink-in 0.62s cubic-bezier(0.65, 0, 0.35, 1) 0.06s both,
+      wp-glint 7s ease-in-out 1.6s infinite;
+  }
+  .wp-seal--idle .wp-seal-glyph {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wp-breathe 6.5s ease-in-out 1.6s infinite;
+  }
+}
+/* Hidden state lives inside the keyframe — so a mark that never animates
+   (reduced-motion, unsupported, or a frozen renderer) stays fully visible. */
+@keyframes wp-ink-in {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes wp-glint {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 0.62; }
+}
+@keyframes wp-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
 /* Respect reduced-motion: GSAP reveals fall back to fully visible. */
 @media (prefers-reduced-motion: reduce) {
   .wp-reveal {

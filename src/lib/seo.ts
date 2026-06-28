@@ -50,12 +50,16 @@ export const BRAND = {
 /**
  * The Cookd seal as a standalone SVG string (literal colors, no CSS vars) so it
  * can be reused by the static favicon, the OG image, and the apple icon.
- * Mirrors <Seal> in components/brand.tsx.
+ * Mirrors <Seal> in components/brand.tsx — a "kept ledger" struck into a brass
+ * coin: a header rule that's kept (brass), an evergreen spine + base, and two
+ * ragged logged entries, reading together as a C.
  */
 export const SEAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <circle cx="24" cy="24" r="22.25" stroke="${BRAND.brass}" stroke-width="1.25"/>
-  <circle cx="24" cy="24" r="19" stroke="${BRAND.brass}" stroke-width="2.5" stroke-dasharray="0.6 2.9" opacity="0.75"/>
-  <circle cx="24" cy="24" r="15.5" stroke="${BRAND.ink}" stroke-opacity="0.25" stroke-width="1"/>
-  <path d="M24 7.4 L25.9 10.6 L24 13.8 L22.1 10.6 Z" fill="${BRAND.brass}"/>
-  <path d="M29 18.4 A 7.9 7.9 0 1 0 29 30.4" stroke="${BRAND.evergreen}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="21.5" stroke="${BRAND.brass}" stroke-width="1.5"/>
+  <circle cx="24" cy="24" r="18" stroke="${BRAND.ink}" stroke-opacity="0.13" stroke-width="0.75"/>
+  <path d="M17.6 16 H30.6" stroke="${BRAND.brass}" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M17.6 16 V32" stroke="${BRAND.evergreen}" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M17.6 32 H29.8" stroke="${BRAND.evergreen}" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M21 21.4 H29.2" stroke="${BRAND.evergreen}" stroke-width="1.9" stroke-linecap="round" opacity="0.5"/>
+  <path d="M21 25.8 H25.6" stroke="${BRAND.evergreen}" stroke-width="1.9" stroke-linecap="round" opacity="0.4"/>
 </svg>`;

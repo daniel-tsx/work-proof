@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cookd — brand mark preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#faf9f5; --paper-2:#f3f1ea; --ink:#2a2622; --muted:#6b645b;
+    --evergreen:#37685b; --brass:#b0894c; --ink-dark:#211e1b; --paper-on-dark:#efe9df;
+    --border:#e3ddd0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;}
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 28px 96px}
+  .serif{font-family:"Fraunces",Georgia,serif}
+  .mono{font-family:"Geist Mono",ui-monospace,monospace;text-transform:uppercase;
+    letter-spacing:.16em;font-size:11px;color:var(--muted)}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:40px;letter-spacing:-.5px;margin:.2em 0 .1em}
+  h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:22px;margin:0}
+  .lead{color:var(--muted);font-size:16px;max-width:60ch;line-height:1.6}
+  .rule{height:1px;border:0;background:linear-gradient(to right,transparent,rgba(176,137,76,.5),transparent);margin:40px 0}
+  section{margin-top:44px}
+  .panel{border:1px solid var(--border);border-radius:16px;background:#fff;padding:26px;
+    box-shadow:0 1px 2px rgba(42,38,34,.04),0 14px 34px -22px rgba(42,38,34,.2)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .row{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .wordmark{font-family:"Fraunces",Georgia,serif;font-weight:500;letter-spacing:-1px}
+  /* navbar mock */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border:1px solid var(--border);border-radius:14px;background:rgba(250,249,245,.7);backdrop-filter:blur(8px)}
+  .nav .links{display:flex;gap:22px;color:var(--muted);font-size:14px}
+  .lock{display:inline-flex;align-items:center;gap:10px}
+  .btn{background:var(--evergreen);color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:13px}
+  /* dark surface */
+  .dark{background:var(--ink-dark);color:var(--paper-on-dark);border-color:#36302a}
+  .ever{background:var(--evergreen)}
+  /* browser tab mock */
+  .tab{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);
+    border-bottom:none;border-radius:9px 9px 0 0;padding:8px 12px;font-size:13px;color:var(--ink)}
+  .tabbar{border-bottom:1px solid var(--border);padding-top:8px}
+  /* sidebar mock */
+  .shell{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--border);border-radius:16px;overflow:hidden;min-height:200px}
+  .side{background:var(--paper-2);border-right:1px solid var(--border);padding:16px}
+  .side .item{font-size:13px;color:var(--muted);padding:7px 8px;border-radius:8px}
+  .side .item.on{color:var(--ink);box-shadow:inset 2px 0 0 0 var(--brass);background:#fff}
+  .body{padding:20px}
+  /* the draw + glint animation, mirrors globals.css */
+  .anim .rim,.anim .ink,.anim .rule{animation:draw .62s cubic-bezier(.65,0,.35,1) both}
+  .anim .rim{animation-duration:.9s}
+  .anim .i2{animation-delay:.12s}.anim .i3{animation-delay:.22s}.anim .i4{animation-delay:.36s}.anim .i5{animation-delay:.46s}
+  .anim .rule{animation:draw .62s cubic-bezier(.65,0,.35,1) .06s both,glint 7s ease-in-out 1.6s infinite}
+  .anim .word{animation:rise .7s ease-out .5s both}
+  @keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+  @keyframes glint{0%,100%{opacity:1}46%{opacity:.6}}
+  @keyframes rise{from{opacity:0;transform:translateX(5px)}to{opacity:1;transform:translateX(0)}}
+  @media (prefers-reduced-motion:reduce){.anim .rim,.anim .ink,.anim .rule,.anim .word{animation:none}}
+  .replay{margin-left:8px;font-size:12px;color:var(--evergreen);background:none;border:1px solid var(--border);border-radius:7px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<!-- shared mark definitions -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="m" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21.5" fill="none" stroke="#b0894c" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="18" fill="none" stroke="#2a2622" stroke-opacity="0.13" stroke-width="0.75"/>
+    <path d="M17.6 16 H30.6" fill="none" stroke="#b0894c" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 16 V32" fill="none" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 32 H29.8" fill="none" stroke="#37685b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M21 21.4 H29.2" fill="none" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.5"/>
+    <path d="M21 25.8 H25.6" fill="none" stroke="#37685b" stroke-width="1.9" stroke-linecap="round" opacity="0.4"/>
+  </symbol>
+  <symbol id="md" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="21.5" fill="none" stroke="#d2ab68" stroke-width="1.5"/>
+    <circle cx="24" cy="24" r="18" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.75"/>
+    <path d="M17.6 16 H30.6" fill="none" stroke="#d2ab68" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 16 V32" fill="none" stroke="#6cab95" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M17.6 32 H29.8" fill="none" stroke="#6cab95" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M21 21.4 H29.2" fill="none" stroke="#6cab95" stroke-width="1.9" stroke-linecap="round" opacity="0.55"/>
+    <path d="M21 25.8 H25.6" fill="none" stroke="#6cab95" stroke-width="1.9" stroke-linecap="round" opacity="0.42"/>
+  </symbol>
+</defs></svg>
+
+<div class="wrap">
+  <p class="mono">Eastbase Studio · brand mark</p>
+  <h1>Cookd — the kept ledger</h1>
+  <p class="lead">An open ledger struck into a brass coin: a header rule that's <em>kept</em>,
+  a spine, and the wins you've logged — reading together as a C. Static everywhere
+  that needs calm; a one-time write-in and a faint brass glint where it's worth being a little alive.</p>
+
+  <hr class="rule" />
+
+  <section>
+    <p class="mono">In the header — animated</p>
+    <div class="nav" style="margin-top:14px">
+      <span class="lock anim" id="navlock">
+        <svg width="34" height="34"><use href="#m"/></svg>
+        <span class="word wordmark" style="font-size:22px;color:#2a2622">Cookd</span>
+      </span>
+      <span class="links"><span>How it works</span><span>Why it matters</span><span>Pricing</span></span>
+      <button class="btn">Start tracking wins</button>
+    </div>
+    <button class="replay" onclick="replay()">Replay write-in</button>
+  </section>
+
+  <section>
+    <h2>Scales down cleanly</h2>
+    <div class="panel" style="margin-top:14px">
+      <div class="row">
+        <span class="stack"><svg width="96" height="96"><use href="#m"/></svg><span class="mono">96</span></span>
+        <span class="stack"><svg width="48" height="48"><use href="#m"/></svg><span class="mono">48</span></span>
+        <span class="stack"><svg width="32" height="32"><use href="#m"/></svg><span class="mono">32</span></span>
+        <span class="stack"><svg width="24" height="24"><use href="#m"/></svg><span class="mono">24</span></span>
+        <span class="stack"><svg width="16" height="16"><use href="#m"/></svg><span class="mono">16</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <p class="mono">Light · paper</p>
+      <div class="lock" style="margin-top:16px">
+        <svg width="44" height="44"><use href="#m"/></svg>
+        <span class="wordmark" style="font-size:30px;color:#2a2622">Cookd</span>
+      </div>
+    </div>
+    <div class="panel dark">
+      <p class="mono" style="color:#9b948a">Dark · evergreen</p>
+      <div class="lock ever" style="margin-top:16px;border-radius:12px;padding:14px 16px">
+        <svg width="44" height="44"><use href="#md"/></svg>
+        <span class="wordmark" style="font-size:30px;color:#efe9df">Cookd</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Browser tab</h2>
+    <div class="tabbar" style="margin-top:14px">
+      <span class="tab"><svg width="16" height="16"><use href="#m"/></svg>Cookd — keep the receipts</span>
+      <span class="tab" style="opacity:.55"><svg width="16" height="16"><use href="#m"/></svg>Dashboard</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>App shell</h2>
+    <div class="shell" style="margin-top:14px">
+      <div class="side">
+        <div class="lock" style="margin-bottom:14px">
+          <svg width="30" height="30"><use href="#m"/></svg>
+          <span class="wordmark" style="font-size:19px">Cookd</span>
+        </div>
+        <div class="item on">Dashboard</div>
+        <div class="item">Wins</div>
+        <div class="item">Insights</div>
+        <div class="item">Brag docs</div>
+      </div>
+      <div class="body"><p class="lead" style="margin:0">Dense UI keeps the static mark — calm over clever.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+  <p class="mono">Reduced motion → the mark renders fully drawn, no animation. Files in <code>/public/brand</code>.</p>
+</div>
+
+<script>
+  function replay(){
+    const el=document.getElementById('navlock');
+    el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');
+  }
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-        <Logo href="/" />
+        <Logo href="/" animated />
 
         <nav className="hidden items-center gap-7 md:flex">
           {NAV.map((item) => (
