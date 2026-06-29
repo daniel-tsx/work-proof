@@ -22,8 +22,10 @@ product with two variants (monthly + annual). Entitlements live in
 Free users keep readiness analysis against the **default** Cookd rubric; saving
 and analyzing against **custom** rubrics is Pro-only.
 
-"AI generations" covers Quick Capture, Strengthen-a-win, Promotion prep, and
-brag-doc generation. The effective plan is derived from the subscription's
+"AI generations" covers Quick Capture, Backfill, Universal Capture,
+Strengthen-a-win, Promotion prep, and brag-doc generation — each `draft…` run
+or generation reserves one credit (Universal Capture is one credit per run, not
+per draft). The effective plan is derived from the subscription's
 Lemon Squeezy status (`planFromSubscription`): `active` / `on_trial` /
 `past_due` → Pro; `cancelled` keeps Pro until `ends_at`; everything else → Free.
 

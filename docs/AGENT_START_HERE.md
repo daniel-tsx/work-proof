@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-21** (against code at this commit; Upstash rate limiting + admin-overview cache added, env-flagged/fail-open)
+Status: **current** · Last verified: **2026-06-29** (work-memory expansion added: Universal Capture `/capture`, Goals `/goals`, Learning `/learning`; schema migration `0007`)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -27,10 +27,13 @@ resume bullets / etc.). Status: **MVP in active development.**
 
 Core objects: **wins** (situation/action/result + impact category, metric,
 skills, people, evidence links) organized by **projects** and **review cycles**,
-plus generated **brag docs**.
+plus generated **brag docs**. The **work-memory** layer adds owner-scoped
+**goals** (`/goals`, personal goals/OKRs) and **learning entries** (`/learning`,
+a skill-growth log), both able to link the wins that are evidence for them.
 
 AI-assisted capabilities (Gemini when keyed, deterministic fallback otherwise):
-**Quick Capture** (`/wins/quick`, text → structured win draft), **Strengthen a
+**Universal Capture** (`/capture`, one messy recap → reviewed win / goal /
+learning drafts), **Quick Capture** (`/wins/quick`, text → structured win draft), **Strengthen a
 win** (AI coaching on the win detail page), **Insights** (`/insights`, trends/
 themes/streak), **Promotion prep** (`/prep`, competency gap analysis against the
 default Cookd rubric or a saved **custom rubric** managed at `/rubrics`),
@@ -64,7 +67,7 @@ integrations — out of MVP scope by design.
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
 | Auth | **BetterAuth** 1.6.20, Drizzle adapter (`provider: "pg"`); plugins: `@better-auth/infra` `dash()` (hosted dashboard/analytics, no-op until `BETTER_AUTH_API_KEY` set) then `nextCookies()` last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
-| AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash` for light flows, `gemini-3.5-flash` for brag docs + readiness; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); four flows (brag docs, quick-capture, coaching, readiness), each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
+| AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash` for light flows, `gemini-3.5-flash` for brag docs + readiness + capture; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); flows for brag docs, quick-capture / backfill / universal-capture, coaching, and readiness — each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | No `vercel.json` / CI in-repo, but the target is **Vercel + Neon** and there's now a runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `operations/DEPLOY.md` |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
@@ -96,9 +99,9 @@ As of last-verified date:
 | Architecture / layering | `src/app/**`, `src/db/**`, `src/lib/**` | `docs/features/ARCHITECTURE.md` | Layer map + data-access rules live in the doc. |
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. Public `(marketing)` routes: `/`, `/example`, `/pricing`, `/terms`, `/privacy`, `/refund-policy`. |
-| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005` (`pnpm db:push` or `db:migrate` to apply). |
+| Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005`; the owner-scoped `goals` + `learning_entries` tables (work-memory expansion) are migration `0007` (`pnpm db:push` or `db:migrate` to apply). |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
-| AI generation | `src/lib/ai/{index,provider,bragdoc,templates,extract,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Gemini via Vercel AI SDK; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
+| AI generation | `src/lib/ai/{index,provider,bragdoc,templates,extract,backfill,capture,strengthen,readiness,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Gemini via Vercel AI SDK; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. |
 | Admin | `src/lib/admin/*`, `src/app/(admin)/admin/**` | [`features/ADMIN.md`](features/ADMIN.md) | Gated by `requireAdmin()` (env `ADMIN_EMAIL`, no DB role; non-admins 404). Queries are **cross-account, not owner-scoped** — admin-only by design. Safe actions only (no deletes). |
