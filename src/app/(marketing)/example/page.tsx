@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FileText, Inbox, Sparkles } from "lucide-react";
 
 import { Seal } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
@@ -8,11 +8,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Example brag doc",
+  title: "Example — from messy notes to career evidence",
   description:
-    "A sample performance-review draft generated from a handful of captured wins.",
+    "See how a messy work recap becomes organized wins, goals, and learning — then a review-ready draft. Grounded only in your own work; nothing invented.",
   alternates: { canonical: "/example" },
 };
+
+const FLOW = [
+  {
+    icon: Inbox,
+    title: "Paste a messy recap",
+    body: "Drop in whatever you remember — shipped work, goals you're chasing, things you learned.",
+  },
+  {
+    icon: Sparkles,
+    title: "Cookd sorts it",
+    body: "AI splits it into wins, goals, and learning drafts you review before anything is saved.",
+  },
+  {
+    icon: FileText,
+    title: "Make your case",
+    body: "Turn the organized record into review drafts, readiness reports, and resume bullets — like the draft below.",
+  },
+];
 
 function H({ children }: { children: React.ReactNode }) {
   return (
@@ -29,14 +47,40 @@ export default function ExampleBragDocPage() {
         <div>
           <Badge variant="brass">Example output</Badge>
           <p className="mt-2 text-sm text-muted-foreground">
-            Generated from a handful of sample wins. Yours stays grounded in
-            your own work — nothing is invented.
+            How a few weeks of messy notes become organized career evidence.
+            Yours stays grounded in your own work — nothing is invented.
           </p>
         </div>
         <Button render={<Link href="/signup" />}>
           Start your own
           <ArrowRight data-icon="inline-end" />
         </Button>
+      </div>
+
+      {/* From messy recap → organized evidence → review-ready draft */}
+      <div className="mb-8 overflow-hidden rounded-2xl border border-border shadow-archive">
+        <div className="grid gap-px bg-border sm:grid-cols-3">
+          {FLOW.map((step, i) => (
+            <div key={step.title} className="flex flex-col gap-3 bg-card p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground ring-1 ring-brass/20">
+                  <step.icon className="size-4" />
+                </div>
+                <span className="font-display text-2xl font-medium tabular-nums text-border">
+                  0{i + 1}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1">
+                <h2 className="font-display text-base font-medium">
+                  {step.title}
+                </h2>
+                <p className="text-sm text-muted-foreground text-pretty">
+                  {step.body}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <Card>

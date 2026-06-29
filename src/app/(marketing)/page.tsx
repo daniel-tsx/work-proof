@@ -4,10 +4,14 @@ import {
   ArrowRight,
   Check,
   FileText,
+  Goal,
+  GraduationCap,
+  Inbox,
   PenLine,
   Plus,
   Sparkles,
   TrendingUp,
+  Trophy,
 } from "lucide-react";
 
 import { HeroSeal } from "@/components/marketing/hero-seal";
@@ -29,7 +33,7 @@ import {
 
 export const metadata: Metadata = {
   // SEO-clear title for the tab/search result; the brand hook lives in the H1.
-  title: { absolute: "Cookd — Brag docs & performance review prep" },
+  title: { absolute: "Cookd — your private work memory for career evidence" },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };
@@ -48,8 +52,8 @@ const FAQ = [
     a: "No. There are no required integrations. Paste a note, message, or PR description and Cookd structures it into a win — you get value on day one with nothing connected.",
   },
   {
-    q: "How is this different from a Notion doc or a spreadsheet?",
-    a: "A doc is easy to start and easy to abandon. Cookd is built around the habit — quick capture, light structure, and gentle weekly nudges — and turns your raw log into review drafts, promotion-readiness reports, and resume bullets.",
+    q: "How is this different from a Notion doc, a spreadsheet, or an AI chat?",
+    a: "A doc or spreadsheet is easy to start and easy to abandon. An AI chat is great for a one-off answer but turns into a messy, scattered thread you can't maintain. Cookd gives that AI structure and continuity — your wins, goals, learning, and evidence stay organized and owned by you, ready to become review drafts, promotion-readiness reports, and resume bullets.",
   },
   {
     q: "Does it work without AI?",
@@ -57,7 +61,7 @@ const FAQ = [
   },
   {
     q: "How much does it cost?",
-    a: `Cookd is free to start — unlimited wins, ${FREE_AI_MONTHLY_LIMIT} AI generations a month, and readiness against the default rubric. Pro is ${PRO_PRICING.month.price}${PRO_PRICING.month.suffix} (or ${PRO_PRICING.year.price}${PRO_PRICING.year.suffix}) and adds unlimited AI, premium PDF and formatted exports, and custom company rubrics.`,
+    a: `Cookd is free to start — unlimited wins, goals, and learning entries, ${FREE_AI_MONTHLY_LIMIT} AI generations a month, and readiness against the default rubric. Pro is ${PRO_PRICING.month.price}${PRO_PRICING.month.suffix} (or ${PRO_PRICING.year.price}${PRO_PRICING.year.suffix}) and adds unlimited AI capture plus the work-memory coach — goal evidence analysis, learning-to-skill synthesis, premium exports, and custom company rubrics.`,
   },
   {
     q: "Can I cancel anytime?",
@@ -148,13 +152,13 @@ const PROBLEMS = [
 const STEPS = [
   {
     icon: PenLine,
-    title: "Capture in seconds",
-    body: "Paste a note, Slack message, or PR — AI drafts a structured win you can tweak.",
+    title: "Capture the recap",
+    body: "Paste a messy note or recap — AI sorts it into wins, goals, and learning you review before anything is saved.",
   },
   {
     icon: Sparkles,
     title: "Strengthen with AI",
-    body: "Grounded suggestions sharpen your wording and flag what's missing — nothing invented.",
+    body: "Grounded AI sharpens wins, reads your goal evidence, and turns learning into skill growth — nothing invented.",
   },
   {
     icon: TrendingUp,
@@ -178,6 +182,29 @@ const USE_CASES = [
   "Weekly / monthly update",
 ];
 
+const PILLARS = [
+  {
+    icon: Inbox,
+    title: "Universal Capture",
+    body: "Paste a messy recap and Cookd sorts it into wins, goals, and learning to review — nothing is saved until you confirm.",
+  },
+  {
+    icon: Trophy,
+    title: "Wins & evidence",
+    body: "Capture wins with light structure, metrics, skills, and evidence links — organized by projects and review cycles.",
+  },
+  {
+    icon: Goal,
+    title: "Goals & OKRs",
+    body: "Track what you're working toward and see which goals already have proof and which still need more.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Learning & skill growth",
+    body: "Log courses, books, and lessons as skill-growth evidence, linked to the wins they produced.",
+  },
+];
+
 export default function LandingPage() {
   return (
     <>
@@ -194,7 +221,7 @@ export default function LandingPage() {
             <Reveal as="div" y={10}>
               <span className="inline-flex items-center gap-2 ledger-label">
                 <span className="h-px w-6 bg-brass" />
-                Your private career archive
+                Your private work memory
               </span>
             </Reveal>
             <Reveal as="h1" delay={0.08}>
@@ -207,25 +234,25 @@ export default function LandingPage() {
             </Reveal>
             <Reveal as="p" delay={0.16}>
               <span className="block max-w-xl text-lg text-muted-foreground text-pretty">
-                Cookd captures everything you cook at work in seconds,
-                strengthens it with AI, and turns it into review drafts,
-                promotion cases, and resume bullets — so the proof is there when
-                it counts.
+                Cookd is your private work memory — wins, goals, learning, and
+                the evidence behind them. Capture the messy version in seconds,
+                and Cookd keeps it structured and ready for reviews, promotions,
+                and resumes.
               </span>
             </Reveal>
             <Reveal as="div" delay={0.24} className="flex flex-col gap-3 sm:flex-row">
               <Button size="lg" render={<Link href="/signup" />}>
-                Start tracking wins
+                Start your record
                 <ArrowRight data-icon="inline-end" />
               </Button>
               <Button size="lg" variant="outline" render={<Link href="/example" />}>
-                View example brag doc
+                See an example
               </Button>
             </Reveal>
             <Reveal as="p" delay={0.32}>
               <span className="block text-sm text-muted-foreground">
-                Private by default. No integrations required to get value on day
-                one.
+                Private by default. Come back weekly, biweekly, or whenever
+                something meaningful happens — Cookd keeps the thread.
               </span>
             </Reveal>
           </div>
@@ -354,6 +381,45 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* What Cookd keeps */}
+      <section className="border-b border-border/60">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="ledger-label">More than a brag doc</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              Save the context behind your achievements.
+            </h2>
+            <p className="mt-4 max-w-xl text-muted-foreground text-pretty">
+              Most tools track only what you shipped. Cookd keeps the whole
+              story — the goals you&rsquo;re chasing, the skills you&rsquo;re
+              growing, and the wins that prove both.
+            </p>
+          </div>
+          <Reveal className="mt-12 overflow-hidden rounded-3xl border border-border shadow-archive">
+            <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+              {PILLARS.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="flex flex-col gap-4 bg-card p-7"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground ring-1 ring-brass/20">
+                    <pillar.icon className="size-5" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-display text-lg font-medium">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground text-pretty">
+                      {pillar.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Product preview */}
       <section className="border-b border-border/60 bg-secondary/30">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-8">
@@ -407,6 +473,40 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Why Cookd — differentiation */}
+      <section className="border-b border-border/60">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="ledger-label">Why Cookd</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              More structure than a brag doc. More continuity than an AI chat.
+            </h2>
+          </div>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-archive md:grid-cols-2">
+            <div className="flex flex-col gap-3 bg-card p-8">
+              <p className="ledger-label text-brass">Why not just a brag doc?</p>
+              <p className="text-muted-foreground text-pretty">
+                Brag-doc apps list achievements and stop there. Cookd keeps the
+                context around them — goals, learning, skills, evidence links,
+                projects, and review cycles — so you understand what your work{" "}
+                <span className="text-foreground">proves</span>, not just what
+                happened.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 bg-card p-8">
+              <p className="ledger-label text-brass">Why not just an AI chat?</p>
+              <p className="text-muted-foreground text-pretty">
+                You can paste work notes into a chatbot, but threads get messy,
+                scattered, and hard to maintain. Cookd is AI-assisted{" "}
+                <span className="text-foreground">structure</span>{" "}for your
+                career evidence — organized into wins, goals, skills, and
+                promotion-ready proof that&rsquo;s yours to keep.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing */}
       <section
         id="pricing"
@@ -419,8 +519,8 @@ export default function LandingPage() {
               Free to keep your record. Pro for when it counts.
             </h2>
             <p className="mt-4 max-w-xl text-muted-foreground text-pretty">
-              Capturing your wins is always free. Pro unlocks the AI and export
-              power you reach for right before a review or promotion.
+              Capturing your work by hand is always free. Pro is the AI
+              work-memory coach you reach for right before a review or promotion.
             </p>
           </div>
 
@@ -437,7 +537,7 @@ export default function LandingPage() {
                 <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2.5">
                     <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    Unlimited wins, projects &amp; review cycles
+                    Unlimited wins, goals &amp; learning
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -466,27 +566,27 @@ export default function LandingPage() {
                     <Check className="mt-0.5 size-4 shrink-0 text-brass" />
                     <span>
                       <span className="font-medium text-foreground">
-                        Unlimited AI
+                        Unlimited AI capture
                       </span>{" "}
-                      — no monthly ceiling when you&rsquo;re prepping
+                      — messy recaps into wins, goals &amp; learning, no ceiling
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="mt-0.5 size-4 shrink-0 text-brass" />
                     <span>
                       <span className="font-medium text-foreground">
-                        Premium exports
+                        Work-memory coach
                       </span>{" "}
-                      — PDF + formatted copy for Docs &amp; Notion
+                      — goal evidence analysis &amp; learning-to-skill synthesis
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="mt-0.5 size-4 shrink-0 text-brass" />
                     <span>
                       <span className="font-medium text-foreground">
-                        Custom rubrics
+                        Premium exports + custom rubrics
                       </span>{" "}
-                      — map wins to your company&rsquo;s own levels
+                      — PDF, formatted copy &amp; your company&rsquo;s levels
                     </span>
                   </li>
                 </ul>
@@ -541,8 +641,8 @@ export default function LandingPage() {
             <span className="wp-grain" aria-hidden />
             <Seal className="relative size-14" />
             <h2 className="relative max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-letterpress sm:text-4xl">
-              Be ready for review season — capture your wins before you forget
-              them.
+              Be ready for review season — save the work you&rsquo;ll need
+              before you forget it.
             </h2>
             <p className="relative max-w-xl text-muted-foreground text-pretty">
               Start a private record of your impact today. It takes a minute, and
@@ -550,7 +650,7 @@ export default function LandingPage() {
             </p>
             <hr className="rule-brass relative my-1 w-24" />
             <Button size="lg" className="relative" render={<Link href="/signup" />}>
-              Start tracking wins
+              Start your record
               <ArrowRight data-icon="inline-end" />
             </Button>
           </Reveal>

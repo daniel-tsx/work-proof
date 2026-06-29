@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Cookd is free to start — capture unlimited wins and prep reviews. Upgrade to Pro for unlimited AI, premium exports, and custom promotion rubrics.",
+    "Cookd is free to start — capture wins, goals, and learning by hand. Upgrade to Pro for the AI work-memory coach: unlimited capture, goal evidence analysis, learning synthesis, premium exports, and custom rubrics.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 // turned on (LEMONSQUEEZY_* env vars) before pointing real traffic at Pro.
 
 const FREE_FEATURES = [
-  "Unlimited wins, projects & review cycles",
+  "Unlimited wins, goals, learning & review cycles",
+  "Universal Capture, Quick Capture & Backfill (within your monthly AI allowance)",
   `${FREE_AI_MONTHLY_LIMIT} AI generations a month`,
   "Promotion readiness against the default Cookd rubric",
   "Markdown copy & download of any brag doc",
@@ -30,16 +31,24 @@ const FREE_FEATURES = [
 
 const PRO_FEATURES = [
   {
-    title: "Unlimited AI",
-    body: "Draft, strengthen, and generate as much as you need — no monthly ceiling the week before a review.",
+    title: "Unlimited AI capture",
+    body: "Turn messy recaps into wins, goals, and learning all month long — no ceiling the week before a review.",
+  },
+  {
+    title: "Goal evidence analysis & review summaries",
+    body: "See which goals already have proof and which need more, and generate a review-ready summary of a goal's progress.",
+  },
+  {
+    title: "Learning-to-skill synthesis",
+    body: "Turn your learning log into a polished skill-growth story, backed by the wins it produced.",
   },
   {
     title: "Premium exports",
     body: "Polished PDF export plus formatted copy you can paste straight into Google Docs, Notion, or your review tool.",
   },
   {
-    title: "Custom promotion rubrics",
-    body: "Map your wins against your own company's leveling framework — not just a generic one — to see exactly where you stand.",
+    title: "Custom rubrics & advanced evidence links",
+    body: "Map your wins and goals against your own company's leveling framework — not just a generic one.",
   },
 ];
 
@@ -48,7 +57,7 @@ const jsonLd = {
   "@type": "Product",
   name: "Cookd Pro",
   description:
-    "Pro plan for Cookd — unlimited AI, premium PDF and formatted exports, and custom promotion rubrics.",
+    "Pro plan for Cookd — the AI work-memory coach: unlimited AI capture, goal evidence analysis, learning-to-skill synthesis, premium PDF and formatted exports, and custom promotion rubrics.",
   brand: { "@type": "Brand", name: "Cookd" },
   offers: {
     "@type": "AggregateOffer",
@@ -86,8 +95,9 @@ export default function PricingPage() {
           </Reveal>
           <Reveal as="p" delay={0.12}>
             <span className="mx-auto mt-4 block max-w-xl text-lg text-muted-foreground text-pretty">
-              Capturing your work is always free. Pro unlocks the AI and export
-              power you want exactly when promotion or review season hits.
+              Building your work memory by hand — wins, goals, and learning — is
+              always free. Pro adds the AI coach and exports you want exactly
+              when promotion or review season hits.
             </span>
           </Reveal>
         </div>
@@ -182,10 +192,12 @@ export default function PricingPage() {
           </Reveal>
 
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground text-pretty">
-            &ldquo;AI generations&rdquo; means Quick Capture, Strengthen a win,
-            Promotion prep, and brag-doc generation. Capturing wins by hand is
-            never limited — and every AI feature has a deterministic fallback, so
-            Cookd stays useful even with no AI key configured.
+            &ldquo;AI generations&rdquo; means Universal Capture, Quick Capture,
+            Strengthen a win, promotion prep, brag-doc generation, and — on Pro —
+            the goal coach and learning synthesis. Capturing wins, goals, and
+            learning by hand is never limited, and every AI feature has a
+            deterministic fallback, so Cookd stays useful even with no AI key
+            configured.
           </p>
         </div>
       </section>
@@ -205,10 +217,11 @@ export default function PricingPage() {
               </Link>
               .
             </PricingNote>
-            <PricingNote title="What happens to my wins if I downgrade?">
-              Nothing is deleted. You keep full access to your record on Free;
-              only Pro-only features (unlimited AI, premium exports, custom
-              rubrics) become unavailable.
+            <PricingNote title="What happens to my record if I downgrade?">
+              Nothing is deleted. You keep full access to your wins, goals, and
+              learning on Free; only Pro-only features (unlimited AI capture, the
+              goal &amp; learning coach, premium exports, and custom rubrics)
+              become unavailable.
             </PricingNote>
             <PricingNote title="Do I need a credit card to start?">
               No. The Free plan needs no card. You only enter payment details if
@@ -234,7 +247,7 @@ export default function PricingPage() {
             minute.
           </p>
           <Button size="lg" className="mt-6" render={<Link href="/signup" />}>
-            Start tracking wins
+            Start your record
             <ArrowRight data-icon="inline-end" />
           </Button>
         </div>
