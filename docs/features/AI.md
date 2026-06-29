@@ -42,7 +42,10 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 | Backfill (text → many wins) | `draftWinsFromText` | `backfill.ts` | `heuristicSplit` | `actions/wins.ts` `draftBackfill` → `/wins/backfill` |
 | Universal Capture (text → typed drafts) | `draftCaptureItems` | `capture.ts` | `heuristicCapture` | `actions/capture.ts` `draftCapture` → `/capture` |
 | Strengthen a win | `coachWin` | `strengthen.ts` | `rulesCoach` | `actions/wins.ts` `coachWinAction` → win detail |
-| Promotion readiness | `analyzeReadiness` | `readiness.ts` | `rulesReadiness` | `actions/readiness.ts` → `/prep` |
+| Promotion readiness | `analyzeReadiness` | `readiness.ts` | `rulesReadiness` | `actions/readiness.ts` → `/prep`; **reused** by `mapGoalToCompetencies` (goal → competencies) |
+| Goal evidence (Pro) | `analyzeGoalEvidence` | `goal-evidence.ts` | `rulesGoalEvidence` | `actions/goals.ts` `analyzeGoalEvidenceAction` → goal detail |
+| Goal/review summary (Pro) | `generateGoalSummary` | `goal-summary.ts` | `templateGoalSummary` | `actions/goals.ts` `generateGoalSummaryAction` → goal detail |
+| Learning synthesis (Pro) | `synthesizeLearning` | `learning-synthesis.ts` | `rulesLearningSynthesis` | `actions/learning.ts` `synthesizeLearningAction` → learning detail |
 
 ### Notes per flow
 
@@ -74,6 +77,16 @@ All flows are surfaced through `src/lib/ai/index.ts`.
   against the competency label/description (still only ever referencing real win
   ids). Custom rubrics are Pro-gated at the action layer (see
   [`BILLING.md`](BILLING.md)).
+- **Work-memory coach (Pro)** — `analyzeGoalEvidence` rates how well a goal's
+  linked wins evidence it (strength + supporting win ids + gaps + next steps);
+  `generateGoalSummary` writes a review-ready Markdown progress summary;
+  `synthesizeLearning` turns a learning entry (plus same-skill entries) into a
+  skill-growth statement backed by linked wins. The "advanced evidence link"
+  (`mapGoalToCompetencies`) **reuses** `analyzeReadiness` on the goal's linked
+  wins. All are grounded only in the user's own data, return a `source` tag, and
+  are **Pro-gated at the action layer** (`canUseAdvancedGoalAnalysis` /
+  `canUseLearningSynthesis` / `canUseAdvancedEvidenceLinks`) — the entitlement is
+  checked **before** the AI credit is consumed. See [`BILLING.md`](BILLING.md).
 
 ## Adding a new flow
 

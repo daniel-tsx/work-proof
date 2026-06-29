@@ -83,8 +83,10 @@ door: one AI run sorts a messy recap into reviewed win / goal / learning drafts.
 `lib/ai/index.ts` exposes flows for brag-doc generation (`generateBragDoc`),
 text → win draft(s) (`draftWinFromText` for Quick Capture, `draftWinsFromText`
 for Backfill), text → typed drafts (`draftCaptureItems` for Universal Capture,
-which classifies into win / goal / learning), win coaching (`coachWin`), and
-promotion readiness (`analyzeReadiness`). Each uses Gemini when
+which classifies into win / goal / learning), win coaching (`coachWin`),
+promotion readiness (`analyzeReadiness`), and the **Pro** work-memory coach
+(`analyzeGoalEvidence`, `generateGoalSummary`, `synthesizeLearning`; goal →
+competency mapping reuses `analyzeReadiness`). Each uses Gemini when
 `GOOGLE_GENERATIVE_AI_API_KEY` is set and falls back to a deterministic path
 otherwise, returning a `source` tag.
 All paths are grounded **only** in the user's own data — no invented metrics.
