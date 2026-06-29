@@ -189,6 +189,62 @@ export function competencyLabel(value: string): string {
 /** Display name for Cookd's built-in competency framework (vs a saved rubric). */
 export const DEFAULT_RUBRIC_NAME = "Default Cookd rubric";
 
+// --- Goals ----------------------------------------------------------------
+
+export const GOAL_STATUSES = [
+  { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
+  { value: "completed", label: "Completed" },
+] as const;
+
+export type GoalStatus = (typeof GOAL_STATUSES)[number]["value"];
+
+export const GOAL_STATUS_VALUES = GOAL_STATUSES.map(
+  (s) => s.value,
+) as [GoalStatus, ...GoalStatus[]];
+
+export function goalStatusLabel(value: string): string {
+  return GOAL_STATUSES.find((s) => s.value === value)?.label ?? value;
+}
+
+export const GOAL_CONFIDENCE_LEVELS = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+] as const;
+
+export type GoalConfidence = (typeof GOAL_CONFIDENCE_LEVELS)[number]["value"];
+
+export const GOAL_CONFIDENCE_VALUES = GOAL_CONFIDENCE_LEVELS.map(
+  (c) => c.value,
+) as [GoalConfidence, ...GoalConfidence[]];
+
+export function goalConfidenceLabel(value: string): string {
+  return GOAL_CONFIDENCE_LEVELS.find((c) => c.value === value)?.label ?? value;
+}
+
+// --- Learning & skill growth ----------------------------------------------
+
+export const LEARNING_SOURCE_TYPES = [
+  { value: "course", label: "Course" },
+  { value: "book", label: "Book" },
+  { value: "project", label: "Project" },
+  { value: "mentorship", label: "Mentorship" },
+  { value: "experiment", label: "Experiment" },
+  { value: "article", label: "Article" },
+  { value: "other", label: "Other" },
+] as const;
+
+export type LearningSourceType = (typeof LEARNING_SOURCE_TYPES)[number]["value"];
+
+export const LEARNING_SOURCE_TYPE_VALUES = LEARNING_SOURCE_TYPES.map(
+  (s) => s.value,
+) as [LearningSourceType, ...LearningSourceType[]];
+
+export function learningSourceTypeLabel(value: string): string {
+  return LEARNING_SOURCE_TYPES.find((s) => s.value === value)?.label ?? value;
+}
+
 // --- Capture cadence ------------------------------------------------------
 
 export const REMINDER_CADENCES = [
