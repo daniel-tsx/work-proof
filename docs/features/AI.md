@@ -16,8 +16,9 @@ The provider is isolated so flows stay small and the app works **with no API key
   settings (`isAIEnabled`, plus `lightCallSettings`/`heavyCallSettings` which
   bundle the model, a wall-clock timeout, and thinking level); the
   `@ai-sdk/google` provider reads the key from `GOOGLE_GENERATIVE_AI_API_KEY`
-  automatically. The three JSON flows use `generateObject` with a Zod schema (no
-  manual parsing); brag-doc generation uses `generateText`.
+  automatically. The structured (JSON) flows use `generateObject` with a Zod
+  schema (no manual parsing); brag-doc and goal-summary generation use
+  `generateText`.
 - **Graceful fallback.** Every flow has a deterministic, no-network fallback, so
   the product is fully usable when `GOOGLE_GENERATIVE_AI_API_KEY` is unset. Each
   entry point returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so
