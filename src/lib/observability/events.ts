@@ -20,6 +20,7 @@ export const ANALYTICS_EVENTS = {
   reviewCycleCreated: "review_cycle_created",
   projectCreated: "project_created",
   goalCreated: "goal_created",
+  learningLogged: "learning_logged",
   prepReadinessRun: "prep_readiness_run",
   reflectionGenerated: "reflection_generated",
   checkoutStarted: "checkout_started",

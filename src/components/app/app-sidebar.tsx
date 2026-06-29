@@ -7,6 +7,7 @@ import {
   FileText,
   FolderKanban,
   Goal,
+  GraduationCap,
   LayoutDashboard,
   ListChecks,
   Plus,
@@ -43,7 +44,10 @@ const NAV_GROUPS = [
   },
   {
     label: "Growth",
-    items: [{ title: "Goals", href: "/goals", icon: Goal }],
+    items: [
+      { title: "Goals", href: "/goals", icon: Goal },
+      { title: "Learning", href: "/learning", icon: GraduationCap },
+    ],
   },
   {
     label: "Make your case",
