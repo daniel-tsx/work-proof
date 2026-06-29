@@ -5,11 +5,20 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { goals, learningEntries } from "@/db/schema";
+import { synthesizeLearning } from "@/lib/ai";
+import { getEntitlements } from "@/lib/billing/queries";
+import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
+import { getLearningEntry, listLearningBySkill } from "@/lib/queries/learning";
+import { listWinDetailsByIds } from "@/lib/queries/wins";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import { learningSchema, type LearningInput } from "@/lib/validators/learning";
+
+const LEARNING_SYNTHESIS_UPGRADE =
+  "AI learning synthesis is a Pro feature. Upgrade to turn your learning into a skill-growth statement — see Billing.";
 
 /** Maps the "none" select sentinel to null. */
 function selectToNull(value: string): string | null {
@@ -118,4 +127,50 @@ export async function createLearningEntriesBulk(input: LearningInput[]) {
 
   revalidatePath("/learning");
   return { ok: true as const, count: rows.length };
+}
+
+/**
+ * Pro: synthesize a learning entry (and other entries for the same skill) into a
+ * review-ready skill-growth statement, backed by linked wins. Reads only the
+ * user's own data, consumes one AI credit, and persists nothing. Gated by
+ * `canUseLearningSynthesis` server-side (the UI also gates the button).
+ */
+export async function synthesizeLearningAction(entryId: string) {
+  const user = await requireUser();
+
+  const { canUseLearningSynthesis } = await getEntitlements(user.id);
+  if (!canUseLearningSynthesis) {
+    return { ok: false as const, error: LEARNING_SYNTHESIS_UPGRADE, upgrade: true as const };
+  }
+
+  const entry = await getLearningEntry(entryId, user.id);
+  if (!entry) return { ok: false as const, error: "Learning entry not found." };
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
+  const quota = await consumeAiCredit(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
+
+  const related = entry.skill
+    ? await listLearningBySkill(user.id, entry.skill, entry.id)
+    : [];
+  const linkedWins = await listWinDetailsByIds(user.id, entry.linkedWinIds);
+
+  const { synthesis, source } = await synthesizeLearning({
+    entry: {
+      title: entry.title,
+      skill: entry.skill,
+      sourceType: entry.sourceType,
+      summary: entry.summary,
+      lesson: entry.lesson,
+      nextStep: entry.nextStep,
+    },
+    relatedEntries: related,
+    linkedWins,
+  });
+
+  captureServer(ANALYTICS_EVENTS.learningSynthesized, user.id, { source });
+
+  return { ok: true as const, synthesis, source };
 }

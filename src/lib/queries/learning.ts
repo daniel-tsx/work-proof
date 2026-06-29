@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 
 import { db } from "@/db";
 import { learningEntries } from "@/db/schema";
@@ -26,4 +26,34 @@ export async function getLearningEntry(id: string, userId: string) {
       goal: { columns: { id: true, title: true } },
     },
   });
+}
+
+/**
+ * Other owned learning entries for the same skill (excluding `excludeId`), most
+ * recent first — context for the AI learning-to-skill synthesis. Owner-scoped.
+ */
+export async function listLearningBySkill(
+  userId: string,
+  skill: string,
+  excludeId: string,
+) {
+  return db
+    .select({
+      title: learningEntries.title,
+      skill: learningEntries.skill,
+      sourceType: learningEntries.sourceType,
+      summary: learningEntries.summary,
+      lesson: learningEntries.lesson,
+      nextStep: learningEntries.nextStep,
+    })
+    .from(learningEntries)
+    .where(
+      and(
+        eq(learningEntries.userId, userId),
+        eq(learningEntries.skill, skill),
+        ne(learningEntries.id, excludeId),
+      ),
+    )
+    .orderBy(desc(learningEntries.entryDate), desc(learningEntries.createdAt))
+    .limit(20);
 }

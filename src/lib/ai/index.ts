@@ -7,6 +7,10 @@ import {
   rulesGoalEvidence,
 } from "@/lib/ai/goal-evidence";
 import { generateGoalSummaryDoc, templateGoalSummary } from "@/lib/ai/goal-summary";
+import {
+  rulesLearningSynthesis,
+  synthesizeLearningWithGemini,
+} from "@/lib/ai/learning-synthesis";
 import { isAIEnabled } from "@/lib/ai/provider";
 import { analyzeReadinessWithGemini, rulesReadiness } from "@/lib/ai/readiness";
 import { coachWithGemini, rulesCoach } from "@/lib/ai/strengthen";
@@ -20,6 +24,8 @@ import type {
   GoalEvidenceInput,
   GoalEvidenceResult,
   GoalSummaryInput,
+  LearningSynthesisInput,
+  LearningSynthesisResult,
   ReadinessInput,
   ReadinessResult,
   WinForCoach,
@@ -208,6 +214,31 @@ export async function generateGoalSummary(
   }
 
   return { content: templateGoalSummary(input), source: "template" };
+}
+
+export type LearningSynthesis = {
+  synthesis: LearningSynthesisResult;
+  source: "ai" | "rules";
+};
+
+/**
+ * Learning-to-skill synthesis (Pro): turn a person's learning notes for one
+ * skill into a review/resume-ready skill-growth statement. Uses Gemini when
+ * keyed and a deterministic restatement otherwise. Both are grounded only in the
+ * user's own learning entries and linked wins.
+ */
+export async function synthesizeLearning(
+  input: LearningSynthesisInput,
+): Promise<LearningSynthesis> {
+  if (isAIEnabled()) {
+    try {
+      return { synthesis: await synthesizeLearningWithGemini(input), source: "ai" };
+    } catch (error) {
+      console.error("[ai] learning synthesis failed, using rules:", error);
+    }
+  }
+
+  return { synthesis: rulesLearningSynthesis(input), source: "rules" };
 }
 
 export type ReadinessAnalysis = {

@@ -6,6 +6,7 @@ import { Pencil } from "lucide-react";
 import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { PageHeader } from "@/components/app/page-header";
 import { LearningSourceBadge } from "@/components/learning/learning-source-badge";
+import { LearningSynthesisPanel } from "@/components/learning/learning-synthesis-panel";
 import { WinListItem } from "@/components/wins/win-list-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { deleteLearningEntry } from "@/lib/actions/learning";
+import { getEntitlements } from "@/lib/billing/queries";
 import { formatDate } from "@/lib/format";
 import { getLearningEntry } from "@/lib/queries/learning";
 import { listWinsByIds } from "@/lib/queries/wins";
@@ -39,7 +41,10 @@ export default async function LearningDetailPage({
   const entry = await getLearningEntry(id, user.id);
   if (!entry) notFound();
 
-  const linkedWins = await listWinsByIds(user.id, entry.linkedWinIds);
+  const [linkedWins, { canUseLearningSynthesis }] = await Promise.all([
+    listWinsByIds(user.id, entry.linkedWinIds),
+    getEntitlements(user.id),
+  ]);
 
   return (
     <div>
@@ -117,6 +122,12 @@ export default async function LearningDetailPage({
               )}
             </CardContent>
           </Card>
+
+          <LearningSynthesisPanel
+            entryId={entry.id}
+            canSynthesize={canUseLearningSynthesis}
+            linkedWins={linkedWins.map((w) => ({ id: w.id, title: w.title }))}
+          />
         </div>
 
         <div className="flex flex-col gap-6">
