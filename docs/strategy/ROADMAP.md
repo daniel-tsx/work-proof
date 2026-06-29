@@ -1,6 +1,6 @@
 # Cookd — Roadmap
 
-Status: **current** · Last updated: **2026-06-19**
+Status: **current** · Last updated: **2026-06-29**
 
 Where the product is and what's next. The MVP logbook has grown into a career
 co-pilot; this tracks what shipped and what's intentionally deferred.
@@ -53,16 +53,84 @@ high-stakes preparation workflow:
    strengthening) and CTAs to analyze the cycle (scoped `/prep` deep link) or
    generate a review draft from its wins.
 
+## Shipped — Work memory (2026-06)
+
+The "work memory, not daily work app" expansion (rationale below) shipped — Cookd
+now captures the context around achievements, not just the achievements, and the
+marketing repositions it as a **private work-memory / career-evidence** product
+(more structured than a brag doc, more continuity than an AI chat):
+
+1. **Universal Capture** (`/capture`) — paste a messy recap; one AI run sorts it
+   into reviewed win / goal / learning drafts. Free within the monthly AI cap,
+   unlimited on Pro; nothing is saved until confirmed.
+2. **Personal Goals / OKR Tracker** (`/goals`) — owner-scoped goals (status,
+   confidence, target date, success metric, optional review cycle) linked to the
+   wins that prove progress. Manual CRUD is free.
+3. **Learning & Skill Growth Log** (`/learning`) — private skill-growth entries
+   (course / book / project / mentorship / experiment / article) linked to wins
+   and goals. Manual CRUD is free.
+4. **Pro "work-memory coach"** — AI goal-evidence analysis, goal/review
+   summaries, learning-to-skill synthesis, and goal→competency mapping, gated by
+   `canUseAdvancedGoalAnalysis` / `canUseLearningSynthesis` /
+   `canUseAdvancedEvidenceLinks`. Pro AI usage is now recorded for visibility.
+
+Schema in migration `0007`. See [`features/BILLING.md`](../features/BILLING.md)
+for the Free vs Pro split (manual capture/goals/learning stay free; the AI coach
+is the paid layer).
+
 ## Deferred (intentionally out of scope, structured to slot in later)
 
-- **Capture integrations** — GitHub/Jira/Linear/Slack/Calendar/Notion auto-import
-  (the manual analogue is Quick Capture). Add an `imports` table + per-source
-  adapters under `lib/integrations/`.
+- **Capture integrations** — Calendar, Slack, Jira/Linear, GitHub, and email
+  forward-in. Defer until Cookd has real user traction; the manual analogue is
+  Quick Capture / Backfill. Add an `imports` table + per-source adapters under
+  `lib/integrations/` when this becomes worth the OAuth, sync, privacy, and
+  source-specific maintenance cost. Notion/Docs imports can remain a later
+  adjacent source if users ask for document-based capture.
 - **Reminder delivery** — email/push for the cadence preference (today it's an
   in-app nudge only).
 - **Teams / sharing** — collaborator visibility, manager views.
 - **Automated tests** — no runner exists yet; verification is typecheck + lint +
   build + manual.
+
+## Expansion rationale — "Work memory, not daily work app"
+
+**Shipped** (see "Shipped — Work memory" above) — kept here as the rationale and
+non-goals behind that work. The expansion made Cookd more useful for employees
+who open it after a week or a few weeks to save meaningful work, without forcing
+a daily habit. The product stays centered on private career evidence, while
+letting users capture adjacent work context that makes their achievements easier
+to remember and explain.
+
+Selected features:
+
+1. **Universal Capture Inbox** — one freeform capture surface for wins, goals,
+   learning notes, blockers, decisions, feedback, and other work context. AI
+   should classify the note, extract one or more reviewed drafts, and save
+   nothing until the user confirms.
+2. **Personal Goals / OKR Tracker** — user-owned goals with status, target
+   dates, measurable outcomes, and links to wins or learning notes. This should
+   help users see which goals have evidence and which need more proof.
+3. **Learning & Skill Growth Log** — private skill-growth notes for courses,
+   books, experiments, lessons learned, practice, mentorship takeaways, and
+   proof of progress. Skill entries should connect back to wins and review /
+   promotion evidence.
+
+Intentional non-goals for this direction:
+
+- No Daily / Weekly Work Journal as a required workflow.
+- No 1:1 Prep Workspace for now.
+- No full task manager, shared project management, or team workspace.
+
+Packaging direction:
+
+- **Free** — manual goals, manual learning entries, normal win capture, and the
+  existing monthly AI generation allowance. The product should remain useful
+  before a user pays.
+- **Pro / Premium** — unlimited AI-assisted Universal Capture, multi-item
+  extraction from messy recaps, AI goal evidence analysis, AI learning-to-skill
+  synthesis, generated goal/review summaries, and advanced links from goals /
+  learning entries into promotion prep and custom rubrics. Treat Pro as the
+  "AI work-memory coach" layer, not as a paywall around basic note storage.
 
 ## Near-term candidates (next)
 

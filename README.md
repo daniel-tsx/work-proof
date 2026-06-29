@@ -1,16 +1,25 @@
 # Cookd
 
-> A private, structured record of your work impact — so you are ready for
-> performance reviews, promotions, raises, resumes, and career conversations.
+> Your private work memory — capture wins, goals, and learning, then turn them
+> into career evidence for performance reviews, promotions, raises, resumes, and
+> career conversations.
 
-Cookd helps knowledge workers capture work wins continuously and turn them
-into structured career evidence: brag docs, performance-review drafts, promotion
-packets, resume bullets, and more.
+Cookd is a private work-memory tool for people who come back after a week or a
+few weeks to save meaningful work — not a daily planner. Capture wins, goals, and
+learning (the messy version in seconds) and Cookd keeps it structured as career
+evidence: brag docs, performance-review drafts, promotion packets, resume
+bullets, and more.
 
 **Status:** MVP in active development.
 
 ## What it does
 
+- **Universal Capture** — paste a messy recap and Cookd sorts it into reviewed
+  win, goal, and learning drafts; nothing is saved until you confirm.
+- **Goals & OKRs** — track what you're working toward and link the wins that
+  prove progress; Pro adds AI goal-evidence analysis and review summaries.
+- **Learning & skill growth** — log courses, books, and lessons as skill-growth
+  evidence linked to wins; Pro adds AI learning-to-skill synthesis.
 - **Capture wins** with light situation/action/result structure, impact category,
   metric, skills, people, and evidence links — organized by projects and review
   cycles.
@@ -29,7 +38,7 @@ packets, resume bullets, and more.
 
 AI features use Google Gemini when `GOOGLE_GENERATIVE_AI_API_KEY` is set and fall
 back to deterministic, no-network generation otherwise — the app is fully usable
-with no key. Everything is grounded only in your own wins.
+with no key. Everything is grounded only in your own work — never invented.
 
 ## Tech stack
 
