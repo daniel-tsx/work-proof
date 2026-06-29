@@ -22,7 +22,7 @@
         <div class="eyebrow">Intelligence</div>
         <h1>AI Architecture</h1>
         <p class="summary">
-          Four AI flows powered by Google Gemini (via the Vercel AI SDK), each
+          AI flows powered by Google Gemini (via the Vercel AI SDK), each
           isolated behind a small provider layer and backed by a deterministic,
           no-network fallback.
           Everything is grounded strictly in the user's own wins — the app is
@@ -30,7 +30,7 @@
         </p>
         <div class="meta">
           <span class="pill"><span class="dot current"></span> Status: <b>current · optional feature</b></span>
-          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Last updated: <b>2026-06-29</b></span>
           <span class="pill">See also: <b><a href="../features/AI.md">AI.md</a></b></span>
         </div>
       </header>
@@ -40,7 +40,7 @@
         <ol>
           <li><a href="#provider">Provider &amp; model</a></li>
           <li><a href="#grounding">Grounding rules</a></li>
-          <li><a href="#flows">The four flows</a></li>
+          <li><a href="#flows">The flows</a></li>
           <li><a href="#prompt">Prompt flow</a></li>
           <li><a href="#io">Input / output shape</a></li>
           <li><a href="#fallback">Fallbacks</a></li>
@@ -74,7 +74,7 @@
         </p>
       </div>
 
-      <h2 id="flows">The four flows</h2>
+      <h2 id="flows">The flows</h2>
       <p>All surfaced through <a href="../../src/lib/ai/index.ts" class="path">ai/index.ts</a>:</p>
       <div class="table-wrap">
         <table>
@@ -82,6 +82,8 @@
           <tbody>
             <tr><td>Brag-doc generation</td><td><code>generateBragDoc</code></td><td><code>bragdoc.ts</code></td><td><code>templates.ts</code></td><td><code>actions/generated-docs.ts</code> → /brag-docs/new, /reflect</td></tr>
             <tr><td>Quick Capture (text→win)</td><td><code>draftWinFromText</code></td><td><code>extract.ts</code></td><td><code>heuristicExtract</code></td><td><code>actions/wins.ts</code> <code>draftWin</code> → /wins/quick</td></tr>
+            <tr><td>Backfill (text→many wins)</td><td><code>draftWinsFromText</code></td><td><code>backfill.ts</code></td><td><code>heuristicSplit</code></td><td><code>actions/wins.ts</code> <code>draftBackfill</code> → /wins/backfill</td></tr>
+            <tr><td>Universal Capture (text→typed drafts)</td><td><code>draftCaptureItems</code></td><td><code>capture.ts</code></td><td><code>heuristicCapture</code></td><td><code>actions/capture.ts</code> <code>draftCapture</code> → /capture</td></tr>
             <tr><td>Strengthen a win</td><td><code>coachWin</code></td><td><code>strengthen.ts</code></td><td><code>rulesCoach</code></td><td><code>actions/wins.ts</code> <code>coachWinAction</code> → win detail</td></tr>
             <tr><td>Promotion readiness</td><td><code>analyzeReadiness</code></td><td><code>readiness.ts</code></td><td><code>rulesReadiness</code></td><td><code>actions/readiness.ts</code> → /prep</td></tr>
           </tbody>
