@@ -5,12 +5,33 @@ export type BillingInterval = "month" | "year";
 
 export type Entitlements = {
   plan: Plan;
-  /** Max AI generations per calendar month; `null` = unlimited. */
+  /**
+   * Max AI generations per calendar month; `null` = unlimited. This is the cap
+   * that makes Universal Capture (and Quick Capture / Backfill / Strengthen)
+   * usable on Free within an allowance and unlimited on Pro — there is no
+   * separate "unlimited capture" flag; `aiMonthlyLimit === null` is it.
+   */
   aiMonthlyLimit: number | null;
   /** Whether premium brag-doc exports (PDF / formatted copy) are allowed. */
   canExport: boolean;
   /** Whether saving and analyzing against custom promotion rubrics is allowed. */
   canUseCustomRubrics: boolean;
+  /**
+   * The Pro "work-memory coach" layer over goals: AI goal-evidence analysis and
+   * generated goal/review summaries. Manual goal CRUD stays free regardless.
+   */
+  canUseAdvancedGoalAnalysis: boolean;
+  /**
+   * Pro AI learning-to-skill synthesis (turn learning entries into a skill-growth
+   * statement). Manual learning CRUD stays free regardless.
+   */
+  canUseLearningSynthesis: boolean;
+  /**
+   * Pro advanced evidence links: map a goal's evidence onto promotion-prep
+   * competencies / a custom rubric. Basic manual links (goal↔win, learning↔win,
+   * learning↔goal) stay free.
+   */
+  canUseAdvancedEvidenceLinks: boolean;
 };
 
 /** Free plan's monthly cap on AI generations (Quick Capture, Strengthen, etc.). */
@@ -22,12 +43,18 @@ const ENTITLEMENTS: Record<Plan, Entitlements> = {
     aiMonthlyLimit: FREE_AI_MONTHLY_LIMIT,
     canExport: false,
     canUseCustomRubrics: false,
+    canUseAdvancedGoalAnalysis: false,
+    canUseLearningSynthesis: false,
+    canUseAdvancedEvidenceLinks: false,
   },
   pro: {
     plan: "pro",
     aiMonthlyLimit: null,
     canExport: true,
     canUseCustomRubrics: true,
+    canUseAdvancedGoalAnalysis: true,
+    canUseLearningSynthesis: true,
+    canUseAdvancedEvidenceLinks: true,
   },
 };
 
