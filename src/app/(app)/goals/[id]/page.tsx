@@ -28,6 +28,7 @@ import { getEntitlements } from "@/lib/billing/queries";
 import { goalConfidenceLabel, learningSourceTypeLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { getGoal } from "@/lib/queries/goals";
+import { listRubricOptions } from "@/lib/queries/rubrics";
 import { listWinsByIds } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
 
@@ -43,9 +44,10 @@ export default async function GoalDetailPage({
   const goal = await getGoal(id, user.id);
   if (!goal) notFound();
 
-  const [linkedWins, { canUseAdvancedGoalAnalysis }] = await Promise.all([
+  const [linkedWins, entitlements, rubrics] = await Promise.all([
     listWinsByIds(user.id, goal.linkedWinIds),
     getEntitlements(user.id),
+    listRubricOptions(user.id),
   ]);
 
   return (
@@ -96,8 +98,10 @@ export default async function GoalDetailPage({
 
           <GoalCoachPanel
             goalId={goal.id}
-            canAnalyze={canUseAdvancedGoalAnalysis}
+            canAnalyze={entitlements.canUseAdvancedGoalAnalysis}
+            canMapEvidence={entitlements.canUseAdvancedEvidenceLinks}
             linkedWins={linkedWins.map((w) => ({ id: w.id, title: w.title }))}
+            rubrics={rubrics.map((r) => ({ id: r.id, name: r.name }))}
           />
 
           {goal.learningEntries.length > 0 && (

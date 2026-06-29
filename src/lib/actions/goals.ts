@@ -5,13 +5,20 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { goals } from "@/db/schema";
-import { analyzeGoalEvidence, generateGoalSummary } from "@/lib/ai";
+import {
+  analyzeGoalEvidence,
+  analyzeReadiness,
+  generateGoalSummary,
+  type CompetencyDef,
+} from "@/lib/ai";
 import { getEntitlements } from "@/lib/billing/queries";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
+import { COMPETENCIES, DEFAULT_RUBRIC_NAME } from "@/lib/constants";
 import { emptyToNull, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
 import { getGoal } from "@/lib/queries/goals";
+import { getRubric } from "@/lib/queries/rubrics";
 import { listWinDetailsByIds } from "@/lib/queries/wins";
 import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
@@ -19,6 +26,19 @@ import { goalSchema, type GoalInput } from "@/lib/validators/goal";
 
 const GOAL_ANALYSIS_UPGRADE =
   "AI goal analysis is a Pro feature. Upgrade to analyze a goal's evidence and generate summaries — see Billing.";
+
+const EVIDENCE_LINKS_UPGRADE =
+  "Mapping a goal to promotion competencies is a Pro feature. Upgrade to link your goals into promotion prep — see Billing.";
+
+const CUSTOM_RUBRIC_UPGRADE =
+  "Custom rubrics are a Pro feature. Upgrade to map against your own rubric — see Billing.";
+
+/** Cookd's generic competencies as `CompetencyDef`s (the default framework). */
+const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
+  key: c.value,
+  label: c.label,
+  description: c.description,
+}));
 
 /** Maps the "none" select sentinel to null. */
 function selectToNull(value: string): string | null {
@@ -189,4 +209,74 @@ export async function generateGoalSummaryAction(goalId: string) {
   captureServer(ANALYTICS_EVENTS.goalSummaryGenerated, user.id, { source });
 
   return { ok: true as const, content, source };
+}
+
+/**
+ * Pro advanced evidence link: map a goal's linked wins onto promotion-prep
+ * competencies (the default Cookd framework, or a saved custom rubric), reusing
+ * the readiness flow. Consumes one AI credit; persists nothing. Gated by
+ * `canUseAdvancedEvidenceLinks` (and `canUseCustomRubrics` for a saved rubric).
+ */
+export async function mapGoalToCompetencies(goalId: string, rubricId?: string) {
+  const user = await requireUser();
+
+  const ent = await getEntitlements(user.id);
+  if (!ent.canUseAdvancedEvidenceLinks) {
+    return { ok: false as const, error: EVIDENCE_LINKS_UPGRADE, upgrade: true as const };
+  }
+
+  // Resolve the framework: a saved custom rubric (Pro), or the default.
+  let competencies: CompetencyDef[] | undefined;
+  let rubricText: string | undefined;
+  let rubricName = DEFAULT_RUBRIC_NAME;
+  let track = "ic";
+  let level = "senior";
+
+  if (rubricId) {
+    if (!ent.canUseCustomRubrics) {
+      return { ok: false as const, error: CUSTOM_RUBRIC_UPGRADE, upgrade: true as const };
+    }
+    const rubric = await getRubric(rubricId, user.id);
+    if (!rubric) return { ok: false as const, error: "Rubric not found." };
+    competencies = rubric.competencies;
+    rubricText = rubric.sourceText ?? undefined;
+    rubricName = rubric.name;
+    track = rubric.track;
+    level = rubric.targetLevel;
+  }
+
+  const goal = await getGoal(goalId, user.id);
+  if (!goal) return { ok: false as const, error: "Goal not found." };
+
+  const linkedWins = await listWinDetailsByIds(user.id, goal.linkedWinIds);
+  if (linkedWins.length === 0) {
+    return {
+      ok: false as const,
+      error: "Link some wins to this goal first — there's nothing to map yet.",
+    };
+  }
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
+  const quota = await consumeAiCredit(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
+
+  const { readiness, source } = await analyzeReadiness({
+    track,
+    level,
+    wins: linkedWins,
+    competencies,
+    rubricText,
+  });
+
+  captureServer(ANALYTICS_EVENTS.goalEvidenceMapped, user.id, { source });
+
+  return {
+    ok: true as const,
+    readiness,
+    source,
+    competencies: competencies ?? DEFAULT_DEFS,
+    rubricName,
+  };
 }
