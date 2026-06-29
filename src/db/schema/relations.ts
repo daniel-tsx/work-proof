@@ -3,6 +3,8 @@ import { relations } from "drizzle-orm";
 import { user } from "./auth";
 import { subscriptions } from "./billing";
 import { generatedDocs } from "./generated-docs";
+import { goals } from "./goals";
+import { learningEntries } from "./learning";
 import { profiles } from "./profiles";
 import { projects } from "./projects";
 import { reviewCycles } from "./review-cycles";
@@ -22,6 +24,8 @@ export const userRelations = relations(user, ({ one, many }) => ({
   wins: many(wins),
   reviewCycles: many(reviewCycles),
   rubrics: many(rubrics),
+  goals: many(goals),
+  learningEntries: many(learningEntries),
   generatedDocs: many(generatedDocs),
 }));
 
@@ -49,6 +53,21 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
 export const reviewCyclesRelations = relations(reviewCycles, ({ one, many }) => ({
   user: one(user, { fields: [reviewCycles.userId], references: [user.id] }),
   wins: many(wins),
+  goals: many(goals),
+}));
+
+export const goalsRelations = relations(goals, ({ one, many }) => ({
+  user: one(user, { fields: [goals.userId], references: [user.id] }),
+  reviewCycle: one(reviewCycles, {
+    fields: [goals.reviewCycleId],
+    references: [reviewCycles.id],
+  }),
+  learningEntries: many(learningEntries),
+}));
+
+export const learningEntriesRelations = relations(learningEntries, ({ one }) => ({
+  user: one(user, { fields: [learningEntries.userId], references: [user.id] }),
+  goal: one(goals, { fields: [learningEntries.goalId], references: [goals.id] }),
 }));
 
 export const winsRelations = relations(wins, ({ one }) => ({
