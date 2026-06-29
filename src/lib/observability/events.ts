@@ -15,6 +15,8 @@ export const ANALYTICS_EVENTS = {
   quickCaptureUsed: "quick_capture_used",
   backfillDrafted: "backfill_drafted",
   backfillSaved: "backfill_saved",
+  captureDrafted: "capture_drafted",
+  captureSaved: "capture_saved",
   winCoached: "win_coached",
   bragDocGenerated: "brag_doc_generated",
   reviewCycleCreated: "review_cycle_created",

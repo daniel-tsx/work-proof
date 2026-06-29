@@ -117,3 +117,45 @@ export type ExtractedWin = {
   skills: string[];
   peopleInvolved: string[];
 };
+
+/**
+ * Universal Capture drafts: messy notes sorted into typed items the user reviews
+ * before anything is saved. Each is one of win / goal / learning, shaped to map
+ * onto that entity's form. Unknown fields stay "" — nothing is fabricated.
+ */
+export type CaptureWinDraft = {
+  kind: "win";
+  title: string;
+  impactSummary: string;
+  impactCategory: string;
+  impactMetric: string;
+  situation: string;
+  action: string;
+  result: string;
+  skills: string[];
+  peopleInvolved: string[];
+};
+
+export type CaptureGoalDraft = {
+  kind: "goal";
+  title: string;
+  description: string;
+  successMetric: string;
+  targetDate: string;
+  skills: string[];
+};
+
+export type CaptureLearningDraft = {
+  kind: "learning";
+  title: string;
+  skill: string;
+  sourceType: string;
+  summary: string;
+  lesson: string;
+  nextStep: string;
+};
+
+export type CaptureDraft =
+  | CaptureWinDraft
+  | CaptureGoalDraft
+  | CaptureLearningDraft;

@@ -1,11 +1,13 @@
 import { extractWinsFromText, heuristicSplit } from "@/lib/ai/backfill";
 import { generateDoc } from "@/lib/ai/bragdoc";
+import { extractCaptureItems, heuristicCapture } from "@/lib/ai/capture";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
 import { isAIEnabled } from "@/lib/ai/provider";
 import { analyzeReadinessWithGemini, rulesReadiness } from "@/lib/ai/readiness";
 import { coachWithGemini, rulesCoach } from "@/lib/ai/strengthen";
 import { renderTemplate } from "@/lib/ai/templates";
 import type {
+  CaptureDraft,
   CoachResult,
   ExtractedWin,
   GenerateDocInput,
@@ -16,6 +18,10 @@ import type {
 } from "@/lib/ai/types";
 
 export type {
+  CaptureDraft,
+  CaptureGoalDraft,
+  CaptureLearningDraft,
+  CaptureWinDraft,
   CoachResult,
   CompetencyDef,
   ExtractedWin,
@@ -92,6 +98,31 @@ export async function draftWinsFromText(text: string): Promise<DraftWinsResult> 
   }
 
   return { drafts: heuristicSplit(text), source: "heuristic" };
+}
+
+export type DraftCaptureResult = {
+  drafts: CaptureDraft[];
+  source: "ai" | "heuristic";
+};
+
+/**
+ * Universal Capture: sort one blob of messy notes into typed drafts (wins,
+ * goals, learning entries). Uses Gemini when keyed and a deterministic
+ * keyword-classified chunk-split otherwise. Both only restate the user's own
+ * words — nothing is persisted here.
+ */
+export async function draftCaptureItems(
+  text: string,
+): Promise<DraftCaptureResult> {
+  if (isAIEnabled()) {
+    try {
+      return { drafts: await extractCaptureItems(text), source: "ai" };
+    } catch (error) {
+      console.error("[ai] capture extraction failed, using heuristic:", error);
+    }
+  }
+
+  return { drafts: heuristicCapture(text), source: "heuristic" };
 }
 
 export type CoachWinResult = {
