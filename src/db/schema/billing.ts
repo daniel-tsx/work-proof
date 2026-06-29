@@ -53,9 +53,9 @@ export type Subscription = typeof subscriptions.$inferSelect;
 export type NewSubscription = typeof subscriptions.$inferInsert;
 
 /**
- * Per-user, per-month usage counters used to enforce the Free plan's limits
- * (e.g. AI generations / month). `period` is a UTC `YYYY-MM` bucket. Pro is
- * unlimited, so rows only accrue meaning for Free users.
+ * Per-user, per-month usage counters. `period` is a UTC `YYYY-MM` bucket.
+ * Enforces the Free plan's AI cap, and also records Pro generations (which are
+ * uncapped) so per-user AI usage stays observable on `/billing` and in admin.
  */
 export const usageCounters = pgTable(
   "usage_counters",

@@ -129,8 +129,10 @@ immediately for a responsive UI.
 ## Gating points
 
 - AI actions call `consumeAiCredit()` once up front
-  ([`usage.ts`](../../src/lib/billing/usage.ts)): it checks the Free monthly cap
-  and reserves the credit in a single read. Pro is unlimited and untracked.
+  ([`usage.ts`](../../src/lib/billing/usage.ts)): for Free it checks the monthly
+  cap (a single read) and reserves the credit; Pro is unlimited (no cap, no usage
+  read) but the generation is **still recorded** in `usage_counters`, so per-user
+  AI usage stays observable on `/billing` and in admin.
 - Brag-doc PDF + formatted-copy exports are gated by `canExport`
   ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
 - Custom rubrics are gated by `canUseCustomRubrics`: the rubric create/update

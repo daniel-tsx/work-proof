@@ -13,21 +13,26 @@ export function aiQuotaError(check: Extract<QuotaCheck, { ok: false }>): string 
 }
 
 /**
- * Reserves one AI generation for the current month, enforcing the Free plan's
- * cap. Pro (unlimited) always passes without touching the counter. Call once at
- * the start of an AI action: the credit is consumed on attempt, which is
- * equivalent to "on success" here because every AI flow has a deterministic
- * fallback and so always returns a result (nothing to refund).
+ * Reserves one AI generation for the current month and records it. Free also
+ * enforces the monthly cap (refusing once the limit is hit); Pro is unlimited
+ * but the generation is still recorded, so per-user AI usage stays observable
+ * (the `/billing` meter and admin overview read this counter). Call once at the
+ * start of an AI action: the credit is consumed on attempt, which is equivalent
+ * to "on success" here because every AI flow has a deterministic fallback and so
+ * always returns a result (nothing to refund).
  *
- * Reserving up front (rather than recording afterward) also avoids a second
- * entitlements/subscription read per generation.
+ * Only Free needs the usage read up front (for the cap); reserving up front
+ * (rather than recording afterward) avoids a second entitlements/subscription
+ * read per generation.
  */
 export async function consumeAiCredit(userId: string): Promise<QuotaCheck> {
   const { aiMonthlyLimit } = await getEntitlements(userId);
-  if (aiMonthlyLimit === null) return { ok: true };
 
-  const used = await getUsage(userId);
-  if (used >= aiMonthlyLimit) return { ok: false, limit: aiMonthlyLimit, used };
+  // Free enforces the monthly cap; Pro (null) is unlimited but still recorded.
+  if (aiMonthlyLimit !== null) {
+    const used = await getUsage(userId);
+    if (used >= aiMonthlyLimit) return { ok: false, limit: aiMonthlyLimit, used };
+  }
 
   await db
     .insert(usageCounters)
