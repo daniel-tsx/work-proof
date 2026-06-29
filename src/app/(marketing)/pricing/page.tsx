@@ -193,11 +193,11 @@ export default function PricingPage() {
 
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground text-pretty">
             &ldquo;AI generations&rdquo; means Universal Capture, Quick Capture,
-            Strengthen a win, promotion prep, brag-doc generation, and — on Pro —
-            the goal coach and learning synthesis. Capturing wins, goals, and
-            learning by hand is never limited, and every AI feature has a
-            deterministic fallback, so Cookd stays useful even with no AI key
-            configured.
+            Backfill, Strengthen a win, promotion prep, brag-doc generation, and
+            — on Pro — the goal coach and learning synthesis. Capturing wins,
+            goals, and learning by hand is never limited, and every AI feature
+            has a deterministic fallback, so Cookd stays useful even with no AI
+            key configured.
           </p>
         </div>
       </section>

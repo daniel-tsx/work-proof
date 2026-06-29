@@ -41,11 +41,11 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Is my data private?",
-    a: "Cookd is single-user by design — no team sharing and no required integrations. AI features can be turned off entirely, and even with AI on, it only ever uses your own captured wins.",
+    a: "Cookd is single-user by design — no team sharing and no required integrations. AI features can be turned off entirely, and even with AI on, it only ever uses your own captured work.",
   },
   {
     q: "Does the AI make things up?",
-    a: "No. Every AI feature is grounded only in the wins you've captured. It sharpens your wording and flags what's missing, but it never invents metrics, names, or outcomes — where a number is missing, it asks.",
+    a: "No. Every AI feature is grounded only in the work you've captured — your wins, goals, and learning. It sharpens and organizes what's there and flags what's missing, but it never invents metrics, names, or outcomes — where a number is missing, it asks.",
   },
   {
     q: "Do I need to connect Slack, GitHub, or Jira?",
@@ -482,28 +482,32 @@ export default function LandingPage() {
               More structure than a brag doc. More continuity than an AI chat.
             </h2>
           </div>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-border bg-border shadow-archive md:grid-cols-2">
-            <div className="flex flex-col gap-3 bg-card p-8">
-              <p className="ledger-label text-brass">Why not just a brag doc?</p>
-              <p className="text-muted-foreground text-pretty">
-                Brag-doc apps list achievements and stop there. Cookd keeps the
-                context around them — goals, learning, skills, evidence links,
-                projects, and review cycles — so you understand what your work{" "}
-                <span className="text-foreground">proves</span>, not just what
-                happened.
-              </p>
+          <Reveal className="mt-12 overflow-hidden rounded-3xl border border-border shadow-archive">
+            <div className="grid gap-px bg-border md:grid-cols-2">
+              <div className="flex flex-col gap-3 bg-card p-8">
+                <p className="ledger-label text-brass">
+                  Why not just a brag doc?
+                </p>
+                <p className="text-muted-foreground text-pretty">
+                  Brag-doc apps list achievements and stop there. Cookd keeps the
+                  context around them — goals, learning, skills, evidence links,
+                  projects, and review cycles — so you understand what your work{" "}
+                  <span className="text-foreground">proves</span>, not just what
+                  happened.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 bg-card p-8">
+                <p className="ledger-label text-brass">Why not just an AI chat?</p>
+                <p className="text-muted-foreground text-pretty">
+                  You can paste work notes into a chatbot, but threads get messy,
+                  scattered, and hard to maintain. Cookd is AI-assisted{" "}
+                  <span className="text-foreground">structure</span>{" "}for your
+                  career evidence — organized into wins, goals, skills, and
+                  promotion-ready proof that&rsquo;s yours to keep.
+                </p>
+              </div>
             </div>
-            <div className="flex flex-col gap-3 bg-card p-8">
-              <p className="ledger-label text-brass">Why not just an AI chat?</p>
-              <p className="text-muted-foreground text-pretty">
-                You can paste work notes into a chatbot, but threads get messy,
-                scattered, and hard to maintain. Cookd is AI-assisted{" "}
-                <span className="text-foreground">structure</span>{" "}for your
-                career evidence — organized into wins, goals, skills, and
-                promotion-ready proof that&rsquo;s yours to keep.
-              </p>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
