@@ -19,7 +19,7 @@ export const goalSchema = z.object({
   targetDate: optionalText,
   successMetric: z.string().trim().max(280).optional().or(z.literal("")),
   reviewCycleId: z.string(),
-  linkedWinIds: z.array(z.string()).default([]),
+  linkedWinIds: z.array(z.string()),
   skills: optionalText,
   notes: z.string().trim().max(4000).optional().or(z.literal("")),
 });

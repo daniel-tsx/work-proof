@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   FileText,
   FolderKanban,
+  Goal,
   LayoutDashboard,
   ListChecks,
   Plus,
@@ -39,6 +40,10 @@ const NAV_GROUPS = [
       { title: "Projects", href: "/projects", icon: FolderKanban },
       { title: "Review cycles", href: "/review-cycles", icon: CalendarCheck },
     ],
+  },
+  {
+    label: "Growth",
+    items: [{ title: "Goals", href: "/goals", icon: Goal }],
   },
   {
     label: "Make your case",

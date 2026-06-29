@@ -19,6 +19,7 @@ export const ANALYTICS_EVENTS = {
   bragDocGenerated: "brag_doc_generated",
   reviewCycleCreated: "review_cycle_created",
   projectCreated: "project_created",
+  goalCreated: "goal_created",
   prepReadinessRun: "prep_readiness_run",
   reflectionGenerated: "reflection_generated",
   checkoutStarted: "checkout_started",

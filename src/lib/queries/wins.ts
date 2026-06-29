@@ -1,4 +1,15 @@
-import { and, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { db } from "@/db";
 import { wins } from "@/db/schema";
@@ -59,6 +70,39 @@ export async function getWin(id: string, userId: string) {
       reviewCycle: { columns: { id: true, name: true } },
     },
   });
+}
+
+/**
+ * Compact owned-win rows for the given ids, newest first. Used to resolve the
+ * `linkedWinIds` array on goals / learning entries into displayable rows. Always
+ * owner-scoped, so a stale id from another account can never leak.
+ */
+export async function listWinsByIds(userId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db
+    .select({
+      id: wins.id,
+      title: wins.title,
+      winDate: wins.winDate,
+      impactCategory: wins.impactCategory,
+    })
+    .from(wins)
+    .where(and(eq(wins.userId, userId), inArray(wins.id, ids)))
+    .orderBy(desc(wins.winDate), desc(wins.createdAt));
+}
+
+/** Compact owned-win rows for the win multi-select (goal / learning linking). */
+export async function listWinsForLinking(userId: string) {
+  return db
+    .select({
+      id: wins.id,
+      title: wins.title,
+      winDate: wins.winDate,
+      impactCategory: wins.impactCategory,
+    })
+    .from(wins)
+    .where(eq(wins.userId, userId))
+    .orderBy(desc(wins.winDate), desc(wins.createdAt));
 }
 
 /** Distinct skills used across a user's wins (for the skill filter). */
