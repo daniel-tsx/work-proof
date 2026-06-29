@@ -91,6 +91,29 @@ export async function listWinsByIds(userId: string, ids: string[]) {
     .orderBy(desc(wins.winDate), desc(wins.createdAt));
 }
 
+/**
+ * Owned wins for the given ids with the fields the AI work-memory flows need
+ * (goal-evidence analysis, goal summary, learning synthesis). Owner-scoped, so a
+ * stale/foreign id can never pull another account's win.
+ */
+export async function listWinDetailsByIds(userId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db
+    .select({
+      id: wins.id,
+      title: wins.title,
+      winDate: wins.winDate,
+      impactCategory: wins.impactCategory,
+      impactSummary: wins.impactSummary,
+      result: wins.result,
+      impactMetric: wins.impactMetric,
+      skills: wins.skills,
+    })
+    .from(wins)
+    .where(and(eq(wins.userId, userId), inArray(wins.id, ids)))
+    .orderBy(desc(wins.winDate), desc(wins.createdAt));
+}
+
 /** Compact owned-win rows for the win multi-select (goal / learning linking). */
 export async function listWinsForLinking(userId: string) {
   return db

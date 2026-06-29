@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 
 import { ConfirmDelete } from "@/components/app/confirm-delete";
 import { PageHeader } from "@/components/app/page-header";
+import { GoalCoachPanel } from "@/components/goals/goal-coach-panel";
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
 import { WinListItem } from "@/components/wins/win-list-item";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { deleteGoal } from "@/lib/actions/goals";
+import { getEntitlements } from "@/lib/billing/queries";
 import { goalConfidenceLabel, learningSourceTypeLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { getGoal } from "@/lib/queries/goals";
@@ -41,7 +43,10 @@ export default async function GoalDetailPage({
   const goal = await getGoal(id, user.id);
   if (!goal) notFound();
 
-  const linkedWins = await listWinsByIds(user.id, goal.linkedWinIds);
+  const [linkedWins, { canUseAdvancedGoalAnalysis }] = await Promise.all([
+    listWinsByIds(user.id, goal.linkedWinIds),
+    getEntitlements(user.id),
+  ]);
 
   return (
     <div>
@@ -88,6 +93,12 @@ export default async function GoalDetailPage({
               )}
             </CardContent>
           </Card>
+
+          <GoalCoachPanel
+            goalId={goal.id}
+            canAnalyze={canUseAdvancedGoalAnalysis}
+            linkedWins={linkedWins.map((w) => ({ id: w.id, title: w.title }))}
+          />
 
           {goal.learningEntries.length > 0 && (
             <Card>

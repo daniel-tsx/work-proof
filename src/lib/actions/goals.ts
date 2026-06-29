@@ -5,15 +5,43 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { goals } from "@/db/schema";
+import { analyzeGoalEvidence, generateGoalSummary } from "@/lib/ai";
+import { getEntitlements } from "@/lib/billing/queries";
+import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
+import { getGoal } from "@/lib/queries/goals";
+import { listWinDetailsByIds } from "@/lib/queries/wins";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import { goalSchema, type GoalInput } from "@/lib/validators/goal";
+
+const GOAL_ANALYSIS_UPGRADE =
+  "AI goal analysis is a Pro feature. Upgrade to analyze a goal's evidence and generate summaries — see Billing.";
 
 /** Maps the "none" select sentinel to null. */
 function selectToNull(value: string): string | null {
   return value && value !== "none" ? value : null;
+}
+
+/** Flattens a goal row to the shape the AI work-memory flows consume. */
+function goalForAI(goal: {
+  title: string;
+  description: string | null;
+  successMetric: string | null;
+  targetDate: string | null;
+  status: string;
+  skills: string[];
+}) {
+  return {
+    title: goal.title,
+    description: goal.description,
+    successMetric: goal.successMetric,
+    targetDate: goal.targetDate,
+    status: goal.status,
+    skills: goal.skills,
+  };
 }
 
 function toValues(data: GoalInput) {
@@ -88,4 +116,77 @@ export async function createGoalsBulk(input: GoalInput[]) {
 
   revalidatePath("/goals");
   return { ok: true as const, count: rows.length };
+}
+
+/**
+ * Pro: analyze how well a goal's linked wins evidence it. Reads only the user's
+ * own goal + wins, consumes one AI credit, and persists nothing. Gated by
+ * `canUseAdvancedGoalAnalysis` server-side (the UI also gates the button).
+ */
+export async function analyzeGoalEvidenceAction(goalId: string) {
+  const user = await requireUser();
+
+  const { canUseAdvancedGoalAnalysis } = await getEntitlements(user.id);
+  if (!canUseAdvancedGoalAnalysis) {
+    return { ok: false as const, error: GOAL_ANALYSIS_UPGRADE, upgrade: true as const };
+  }
+
+  const goal = await getGoal(goalId, user.id);
+  if (!goal) return { ok: false as const, error: "Goal not found." };
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
+  const quota = await consumeAiCredit(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
+
+  const linkedWins = await listWinDetailsByIds(user.id, goal.linkedWinIds);
+  const { evidence, source } = await analyzeGoalEvidence({
+    goal: goalForAI(goal),
+    linkedWins,
+  });
+
+  captureServer(ANALYTICS_EVENTS.goalEvidenceAnalyzed, user.id, { source });
+
+  return { ok: true as const, evidence, source };
+}
+
+/**
+ * Pro: generate a review-ready Markdown progress summary for a goal, grounded in
+ * its linked wins + learning. Consumes one AI credit; persists nothing. Gated by
+ * `canUseAdvancedGoalAnalysis` server-side.
+ */
+export async function generateGoalSummaryAction(goalId: string) {
+  const user = await requireUser();
+
+  const { canUseAdvancedGoalAnalysis } = await getEntitlements(user.id);
+  if (!canUseAdvancedGoalAnalysis) {
+    return { ok: false as const, error: GOAL_ANALYSIS_UPGRADE, upgrade: true as const };
+  }
+
+  const goal = await getGoal(goalId, user.id);
+  if (!goal) return { ok: false as const, error: "Goal not found." };
+
+  const burst = await checkAiRateLimit(user.id);
+  if (!burst.ok) return { ok: false as const, error: burst.error };
+
+  const quota = await consumeAiCredit(user.id);
+  if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
+
+  const linkedWins = await listWinDetailsByIds(user.id, goal.linkedWinIds);
+  const linkedLearning = goal.learningEntries.map((l) => ({
+    title: l.title,
+    lesson: l.lesson,
+    skill: l.skill,
+  }));
+
+  const { content, source } = await generateGoalSummary({
+    goal: goalForAI(goal),
+    linkedWins,
+    linkedLearning,
+  });
+
+  captureServer(ANALYTICS_EVENTS.goalSummaryGenerated, user.id, { source });
+
+  return { ok: true as const, content, source };
 }

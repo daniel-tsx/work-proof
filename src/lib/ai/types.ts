@@ -159,3 +159,71 @@ export type CaptureDraft =
   | CaptureWinDraft
   | CaptureGoalDraft
   | CaptureLearningDraft;
+
+// --- Pro work-memory coach flows ------------------------------------------
+
+/** A goal flattened to what the AI coach needs. */
+export type GoalForAI = {
+  title: string;
+  description: string | null;
+  successMetric: string | null;
+  targetDate: string | null;
+  status: string;
+  skills: string[];
+};
+
+export type GoalEvidenceInput = {
+  goal: GoalForAI;
+  /** The wins currently linked to the goal (the evidence to assess). */
+  linkedWins: WinForReadiness[];
+};
+
+/** AI/heuristic assessment of how well a goal's linked wins evidence it. */
+export type GoalEvidenceResult = {
+  assessment: string;
+  /** How strong the current evidence is (reuses the coverage scale). */
+  strength: CompetencyCoverage;
+  /** Subset of linked win ids that genuinely support the goal. */
+  supportingWinIds: string[];
+  /** Concrete things missing to make the goal's evidence convincing. */
+  gaps: string[];
+  /** Concrete suggestions (wins to capture or strengthen). */
+  nextSteps: string[];
+};
+
+/** A learning entry flattened to what the synthesis needs. */
+export type LearningForAI = {
+  title: string;
+  skill: string | null;
+  sourceType: string;
+  summary: string | null;
+  lesson: string | null;
+  nextStep: string | null;
+};
+
+export type LearningSynthesisInput = {
+  entry: LearningForAI;
+  /** Other entries for the same skill, to synthesize growth across them. */
+  relatedEntries: LearningForAI[];
+  /** Wins the entry (or its skill) produced — concrete proof of the growth. */
+  linkedWins: WinForReadiness[];
+};
+
+/** AI/heuristic synthesis of learning into a skill-growth statement. */
+export type LearningSynthesisResult = {
+  /** A polished, review/resume-ready statement of the skill growth. */
+  skillStatement: string;
+  /** The recurring themes across the learning. */
+  themes: string[];
+  /** Subset of provided win ids that prove the growth. */
+  evidenceWinIds: string[];
+  /** Concrete suggestions to keep growing the skill. */
+  nextSteps: string[];
+};
+
+/** Goal/review summary generation (Markdown), grounded in the goal's evidence. */
+export type GoalSummaryInput = {
+  goal: GoalForAI;
+  linkedWins: WinForReadiness[];
+  linkedLearning: { title: string; lesson: string | null; skill: string | null }[];
+};

@@ -2,6 +2,11 @@ import { extractWinsFromText, heuristicSplit } from "@/lib/ai/backfill";
 import { generateDoc } from "@/lib/ai/bragdoc";
 import { extractCaptureItems, heuristicCapture } from "@/lib/ai/capture";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
+import {
+  analyzeGoalEvidenceWithGemini,
+  rulesGoalEvidence,
+} from "@/lib/ai/goal-evidence";
+import { generateGoalSummaryDoc, templateGoalSummary } from "@/lib/ai/goal-summary";
 import { isAIEnabled } from "@/lib/ai/provider";
 import { analyzeReadinessWithGemini, rulesReadiness } from "@/lib/ai/readiness";
 import { coachWithGemini, rulesCoach } from "@/lib/ai/strengthen";
@@ -12,6 +17,9 @@ import type {
   ExtractedWin,
   GenerateDocInput,
   GenerateDocResult,
+  GoalEvidenceInput,
+  GoalEvidenceResult,
+  GoalSummaryInput,
   ReadinessInput,
   ReadinessResult,
   WinForCoach,
@@ -26,6 +34,13 @@ export type {
   CompetencyDef,
   ExtractedWin,
   GenerateDocInput,
+  GoalEvidenceInput,
+  GoalEvidenceResult,
+  GoalForAI,
+  GoalSummaryInput,
+  LearningForAI,
+  LearningSynthesisInput,
+  LearningSynthesisResult,
   ReadinessInput,
   ReadinessResult,
   WinForCoach,
@@ -145,6 +160,54 @@ export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
   }
 
   return { coaching: rulesCoach(win), source: "rules" };
+}
+
+export type GoalEvidenceAnalysis = {
+  evidence: GoalEvidenceResult;
+  source: "ai" | "rules";
+};
+
+/**
+ * Goal-evidence analysis (Pro): assess how well a goal's linked wins evidence
+ * it. Uses Gemini when keyed and a deterministic count-based read otherwise.
+ * Both are grounded only in the goal and wins provided.
+ */
+export async function analyzeGoalEvidence(
+  input: GoalEvidenceInput,
+): Promise<GoalEvidenceAnalysis> {
+  if (isAIEnabled()) {
+    try {
+      return { evidence: await analyzeGoalEvidenceWithGemini(input), source: "ai" };
+    } catch (error) {
+      console.error("[ai] goal evidence analysis failed, using rules:", error);
+    }
+  }
+
+  return { evidence: rulesGoalEvidence(input), source: "rules" };
+}
+
+export type GoalSummaryResult = {
+  content: string;
+  source: "ai" | "template";
+};
+
+/**
+ * Goal/review summary (Pro): a review-ready Markdown summary of a goal's
+ * progress. Uses Gemini when keyed and a deterministic template otherwise. Both
+ * are grounded only in the goal's own linked wins and learning.
+ */
+export async function generateGoalSummary(
+  input: GoalSummaryInput,
+): Promise<GoalSummaryResult> {
+  if (isAIEnabled()) {
+    try {
+      return { content: await generateGoalSummaryDoc(input), source: "ai" };
+    } catch (error) {
+      console.error("[ai] goal summary failed, using template:", error);
+    }
+  }
+
+  return { content: templateGoalSummary(input), source: "template" };
 }
 
 export type ReadinessAnalysis = {
