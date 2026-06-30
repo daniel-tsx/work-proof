@@ -9,39 +9,50 @@ import {
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What Cookd collects, how it's used, who processes it, and the controls you have — including exporting and deleting your data.",
+    "What Cookd collects, how it's used, who processes it, and the controls you have — including how to export and delete your data.",
   alternates: { canonical: "/privacy" },
 };
 
-// TODO (founder/legal review): confirm the operating legal entity and its
-// address, and whether a GDPR/UK data controller and an EU/UK representative
-// are needed. If you target the EU/UK, also decide whether a cookie-consent
-// banner is required (today analytics are first-party-proxied and conservative;
-// see "Cookies & analytics" below).
+// Operator/controller is "Eastbase Studio" (no separate registered entity
+// claimed). TODO (founder/legal): if you target the EU/UK, confirm whether a
+// named data-controller entity, an EU/UK representative, or a cookie-consent
+// banner is required before launch (analytics are first-party-proxied and
+// conservative today — see "Cookies & analytics").
 
 export default function PrivacyPage() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      updated="June 25, 2026"
+      updated="June 30, 2026"
       intro="Cookd holds a record of your work — so privacy isn't a footnote, it's the point. This explains what we collect, why, who helps us run the service, and the control you keep over your data."
     >
+      <LegalSection title="Who we are">
+        <p>
+          <strong>Eastbase Studio</strong> operates Cookd and is the controller
+          responsible for the personal data described in this policy. You can
+          reach us about privacy any time at{" "}
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>.
+        </p>
+      </LegalSection>
+
       <LegalSection title="The short version">
         <ul>
           <li>
-            Your wins and documents are <strong>private to your account</strong>
-            . Cookd is single-user — there&rsquo;s no team sharing.
+            Your content is <strong>private to your account</strong>. Cookd is
+            single-user — there&rsquo;s no team sharing.
           </li>
           <li>
-            We never sell your data, and we don&rsquo;t use your content to train
-            AI models.
+            We don&rsquo;t sell your data and we don&rsquo;t use it for
+            advertising.
           </li>
           <li>
-            AI features send only your own captured text to our AI provider to
-            generate a response — nothing more.
+            AI features run on a <strong>paid Google Gemini API tier</strong>;
+            under Google&rsquo;s paid-API terms, your content isn&rsquo;t used to
+            train its models.
           </li>
           <li>
-            You can export everything and delete your account at any time.
+            You can export the documents you generate and ask us to delete your
+            account at any time.
           </li>
         </ul>
       </LegalSection>
@@ -55,8 +66,8 @@ export default function PrivacyPage() {
             email and identifier).
           </li>
           <li>
-            <strong>Your content</strong> — the wins, projects, review cycles,
-            rubrics, notes, and documents you create.
+            <strong>Your content</strong> — the wins, goals, learning, projects,
+            review cycles, rubrics, notes, and documents you create.
           </li>
           <li>
             <strong>Billing data</strong> — if you subscribe, our payment
@@ -66,16 +77,16 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Technical &amp; usage data</strong> — basic logs, device and
-            browser information, and (where analytics are enabled) anonymized or
-            pseudonymous product-usage events to help us understand and improve
-            the product.
+            browser information, and (where analytics are enabled) product-usage
+            events tied to your account, to help us understand and improve the
+            product.
           </li>
         </ul>
       </LegalSection>
 
       <LegalSection title="How we use it">
         <ul>
-          <li>To provide the core product — storing and organizing your wins.</li>
+          <li>To provide the core product — storing and organizing your work.</li>
           <li>
             To generate AI-assisted drafts, coaching, readiness analysis, and
             documents from <em>your own</em> content.
@@ -88,21 +99,34 @@ export default function PrivacyPage() {
           <li>To understand usage and improve the product.</li>
         </ul>
         <p>
-          We don&rsquo;t sell your personal data, and we don&rsquo;t use your
-          content to train any AI model.
+          We don&rsquo;t sell your personal data or use it for advertising, and
+          your content isn&rsquo;t used to train AI models when it&rsquo;s
+          processed on our paid Gemini tier (see{" "}
+          <strong>AI processing</strong>, below).
         </p>
       </LegalSection>
 
       <LegalSection title="AI processing">
+        {/* TODO (founder): the no-training claim below relies on using the PAID,
+            billing-enabled Gemini API tier. Confirm the production
+            GOOGLE_GENERATIVE_AI_API_KEY is on a paid tier before launch — free-
+            tier keys may be used by Google to improve its products. */}
         <p>
-          When you use an AI feature (Quick Capture, Strengthen a win, Promotion
-          prep, or brag-doc generation), the relevant text you&rsquo;ve captured
-          is sent to our AI provider, <strong>Google</strong> (via the Gemini
-          API), to generate a response. Only the content needed for that request
-          is sent, output is grounded only in your own data, and your content
-          isn&rsquo;t used to train models. AI is optional — where no provider is
-          configured, Cookd uses a built-in deterministic fallback and no data
-          leaves for AI processing.
+          When you use an AI feature — capturing or strengthening your work,
+          analyzing goals or promotion readiness, or generating a document — the
+          relevant text you&rsquo;ve captured is sent to Google&rsquo;s{" "}
+          <strong>Gemini API</strong> to generate a response. We use a{" "}
+          <strong>paid, billing-enabled</strong> Gemini API tier. Under
+          Google&rsquo;s terms for paid Gemini API use, Google states that it
+          does <strong>not</strong> use your prompts or the responses to train or
+          improve its models, and applies only limited processing for abuse
+          monitoring. Those terms are set by Google and may change. Only the
+          content needed for a given request is sent, and output is grounded in
+          your own data.
+        </p>
+        <p>
+          AI is optional. Where no provider is configured, Cookd uses a built-in
+          deterministic fallback and nothing is sent out for AI processing.
         </p>
       </LegalSection>
 
@@ -150,9 +174,9 @@ export default function PrivacyPage() {
         <p>
           Cookd uses a small number of essential cookies to keep you signed in
           and to secure forms — these are required for the product to work. Where
-          product analytics are enabled, we capture pseudonymous usage events to
-          understand how features are used and where they fall short. Our posture
-          is deliberately conservative:
+          product analytics are enabled, we capture usage events tied to your
+          account to understand how features are used and where they fall short.
+          Our posture is deliberately conservative:
         </p>
         <ul>
           <li>No session-recording or screen-replay tools.</li>
@@ -165,8 +189,6 @@ export default function PrivacyPage() {
             we don&rsquo;t use this data for advertising.
           </li>
         </ul>
-        {/* TODO (founder/legal review): if you target the EU/UK, evaluate
-            whether a cookie-consent banner is legally required before launch. */}
         <p>
           You can block non-essential cookies in your browser without breaking
           core functionality.
@@ -176,17 +198,19 @@ export default function PrivacyPage() {
       <LegalSection title="Your rights and controls">
         <ul>
           <li>
-            <strong>Access &amp; export</strong> — you can view your data in the
-            app and export your wins and documents at any time.
+            <strong>Access &amp; export</strong> — view your data in the app,
+            export the documents you generate, and request a copy of your account
+            data by email.
           </li>
           <li>
             <strong>Correction</strong> — edit or update your content and account
             details whenever you like.
           </li>
           <li>
-            <strong>Deletion</strong> — delete individual records, or delete your
-            account to remove your data. Some records may be retained briefly
-            where required for legal, security, or accounting reasons.
+            <strong>Deletion</strong> — you can delete individual records
+            yourself in the app at any time; to delete your whole account and
+            personal data, email us and we&rsquo;ll action it within the windows
+            in <strong>Data retention</strong>, below.
           </li>
           <li>
             Depending on where you live, you may have additional rights under
@@ -196,12 +220,36 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="Data retention">
-        <p>
-          We keep your data for as long as your account is active. When you
-          delete your account, we delete or anonymize your personal data within a
-          reasonable period, except where we&rsquo;re required to retain certain
-          records (for example, billing records for tax and accounting).
-        </p>
+        {/* TODO (founder): confirm these windows match your providers' actual
+            settings (Neon backup retention on your plan; Sentry/Vercel log
+            retention; the legal retention period in your jurisdiction). */}
+        <ul>
+          <li>
+            <strong>While active</strong> — we keep your data for as long as your
+            account is open.
+          </li>
+          <li>
+            <strong>Account deletion</strong> — when you ask us to delete your
+            account, we remove or anonymize your personal data from our live
+            systems within <strong>30 days</strong>.
+          </li>
+          <li>
+            <strong>Backups</strong> — encrypted backups are rotated on a rolling
+            basis, and any residual copies of deleted data are purged within{" "}
+            <strong>90 days</strong>.
+          </li>
+          <li>
+            <strong>Operational logs</strong> — server and security logs (for
+            example, error and request logs) are retained for a limited period,
+            typically <strong>up to 30 days</strong>.
+          </li>
+          <li>
+            <strong>Billing &amp; legal exception</strong> — invoices and
+            transaction records are kept for as long as the law requires
+            (commonly <strong>up to 7 years</strong> for tax and accounting),
+            even after account deletion.
+          </li>
+        </ul>
       </LegalSection>
 
       <LegalSection title="Security">
@@ -209,7 +257,10 @@ export default function PrivacyPage() {
           Passwords are stored hashed, traffic is encrypted in transit,
           sensitive actions are rate-limited, and access to your content is
           scoped to your account. No system is perfectly secure, but we take
-          reasonable, layered measures to protect your data.
+          reasonable, layered measures to protect your data. Please also help us
+          keep it safe — don&rsquo;t store other people&rsquo;s confidential
+          information in Cookd (see the{" "}
+          <LegalLink href="/terms">Terms of Service</LegalLink>).
         </p>
       </LegalSection>
 
@@ -224,8 +275,8 @@ export default function PrivacyPage() {
       <LegalSection title="Contact">
         <p>
           Questions, or want to exercise a privacy right? Email{" "}
-          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>. See also
-          our <LegalLink href="/terms">Terms of Service</LegalLink>.
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>.
+          See also our <LegalLink href="/terms">Terms of Service</LegalLink>.
         </p>
       </LegalSection>
     </LegalLayout>

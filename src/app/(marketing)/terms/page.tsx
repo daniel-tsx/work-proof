@@ -13,24 +13,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-// TODO (founder/legal review): confirm the operating legal entity, its
-// jurisdiction, and the governing law before launch. Placeholders are marked
-// [ENTITY] and [JURISDICTION] below.
+// Operator/brand is "Eastbase Studio" — no separate registered company is
+// claimed, so do NOT add an Inc/LLC/Ltd suffix unless one is confirmed.
+// TODO (founder/legal): once a registered entity and home jurisdiction exist,
+// set the specific governing-law jurisdiction in the "Governing law" section.
 
 export default function TermsPage() {
   return (
     <LegalLayout
       title="Terms of Service"
-      updated="June 25, 2026"
-      intro="These terms govern your use of Cookd. By creating an account or using the product, you agree to them. Please read them — they're written to be readable."
+      updated="June 30, 2026"
+      intro="These terms govern your use of Cookd. By creating an account or using the product, you agree to them. They're written to be readable — please read them."
     >
       <LegalSection title="1. Who we are">
         <p>
-          Cookd (&ldquo;Cookd&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a
-          product operated by Eastbase Studio
-          {" [ENTITY — confirm legal name]"}. Cookd is a private tool for
-          capturing your work accomplishments and turning them into documents
-          like performance-review drafts, promotion cases, and resume bullets.
+          Cookd is operated by <strong>Eastbase Studio</strong>
+          {" "}
+          (&ldquo;Eastbase Studio&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;,
+          &ldquo;our&rdquo;), an independent product studio and the provider of
+          the Cookd service. Cookd is a private tool for capturing your work —
+          your wins, goals, and learning — and turning it into documents like
+          performance-review drafts, promotion cases, and resume bullets.
         </p>
       </LegalSection>
 
@@ -53,8 +56,8 @@ export default function TermsPage() {
 
       <LegalSection title="3. Your content is yours">
         <p>
-          Everything you capture in Cookd — your wins, notes, projects, and the
-          documents you generate — belongs to you. We don&rsquo;t claim
+          Everything you capture in Cookd — your wins, goals, learning, notes,
+          and the documents you generate — belongs to you. We don&rsquo;t claim
           ownership of it. We only process it to provide the product to you, as
           described in our{" "}
           <LegalLink href="/privacy">Privacy Policy</LegalLink>. Cookd is{" "}
@@ -65,27 +68,27 @@ export default function TermsPage() {
 
       <LegalSection title="4. AI-assisted features">
         <p>
-          Some features use AI to draft and strengthen your wins, analyze
-          promotion readiness, and generate documents. When you use these
-          features, the relevant text you&rsquo;ve captured is sent to our AI
-          provider (Google, via the Gemini API) to generate a response.
-          Importantly:
+          Some features use AI to help you capture and strengthen your work,
+          analyze goals and promotion readiness, and generate documents. When
+          you use them, the relevant text you&rsquo;ve captured is sent to our AI
+          provider, Google, via the Gemini API, to generate a response. A few
+          things to know:
         </p>
         <ul>
           <li>
-            AI output is grounded only in the content you provide. It sharpens
-            wording and flags gaps; it does not invent metrics, names, or
-            outcomes.
-          </li>
-          <li>
-            AI output is generated text and may contain errors. You are
-            responsible for reviewing anything you rely on or share — treat
-            drafts as a starting point, not final copy.
+            Cookd is <strong>designed to ground AI output in the content you
+            provide</strong> rather than to fabricate details. Even so, AI output
+            can be incomplete or incorrect — always review it before you rely on
+            it or share it. You are responsible for the final content.
           </li>
           <li>
             AI features are optional. Where no AI provider is configured, Cookd
             falls back to deterministic generation and the product remains
             usable.
+          </li>
+          <li>
+            Don&rsquo;t present AI-assisted text as something it isn&rsquo;t in a
+            way that misleads others.
           </li>
         </ul>
       </LegalSection>
@@ -94,32 +97,45 @@ export default function TermsPage() {
         <p>You agree not to:</p>
         <ul>
           <li>
-            Use Cookd for anything unlawful, or to store content you don&rsquo;t
-            have the right to store.
+            Use Cookd for anything unlawful, or to store or process content you
+            don&rsquo;t have the right to store or process.
+          </li>
+          <li>
+            <strong>
+              Upload confidential or sensitive information that isn&rsquo;t yours
+              to share.
+            </strong>{" "}
+            Cookd is for recording <em>your own</em> work and accomplishments —
+            so please keep out employer confidential information, trade secrets,
+            passwords or credentials, private customer or other third-party
+            personal data, proprietary source code, and regulated data (such as
+            health, financial, or government-classified information). When in
+            doubt, paraphrase the outcome rather than pasting the source
+            material.
           </li>
           <li>
             Attempt to access other users&rsquo; data, probe or disrupt the
             service, or bypass security or rate limits.
           </li>
           <li>
-            Resell, scrape, or build a competing service from the product, or
-            misrepresent AI-generated text as something it isn&rsquo;t in a way
-            that deceives others.
+            Resell, scrape, or build a competing service from the product.
           </li>
         </ul>
       </LegalSection>
 
       <LegalSection title="6. Plans, billing, and cancellation">
         <p>
-          Cookd offers a Free plan and a paid Pro plan. Payments are handled by
-          our payment processor, Lemon Squeezy, who acts as the merchant of
-          record. By subscribing you also agree to their terms at checkout. You
-          can cancel anytime and keep Pro access until the end of your current
+          Cookd offers a Free plan and a paid Pro plan.{" "}
+          <strong>Lemon Squeezy is the merchant of record</strong> for all Cookd
+          purchases and handles payment and checkout, so your purchase is also
+          subject to the Lemon Squeezy buyer terms shown at checkout. Pro plans
+          renew automatically (monthly or annually) until you cancel; you can
+          cancel anytime and keep Pro access until the end of your current
           billing period. See our{" "}
           <LegalLink href="/refund-policy">
             Refund &amp; Cancellation Policy
           </LegalLink>{" "}
-          for the details, and{" "}
+          for refunds, auto-renewal, and processing times, and{" "}
           <LegalLink href="/pricing">Pricing</LegalLink> for what each plan
           includes.
         </p>
@@ -149,22 +165,28 @@ export default function TermsPage() {
 
       <LegalSection title="9. Termination">
         <p>
-          You can stop using Cookd and delete your account at any time. We may
-          suspend or terminate access if you breach these terms or use the
-          product in a way that risks harm to others or to the service. You can
-          export your data before deleting your account — see the{" "}
-          <LegalLink href="/privacy">Privacy Policy</LegalLink>.
+          You can stop using Cookd at any time. To delete your account and
+          personal data, email{" "}
+          <a href="mailto:support@eastbase.studio">support@eastbase.studio</a>{" "}
+          and we&rsquo;ll take care of it — the{" "}
+          <LegalLink href="/privacy">Privacy Policy</LegalLink> explains what
+          happens to your data and our retention windows. Before deleting, you
+          can export the documents you&rsquo;ve generated. We may suspend or
+          terminate access if you breach these terms or use the product in a way
+          that risks harm to others or to the service.
         </p>
       </LegalSection>
 
       <LegalSection title="10. Governing law and changes to these terms">
         <p>
-          These terms are governed by the laws of{" "}
-          {"[JURISDICTION — confirm before launch]"}. We may update these terms
-          as the product evolves; when we do, we&rsquo;ll change the
-          &ldquo;Updated&rdquo; date above and, for material changes, give notice
-          in-app or by email. Continuing to use Cookd after a change means you
-          accept the updated terms.
+          These terms are governed by the laws applicable at Eastbase
+          Studio&rsquo;s principal place of business, without regard to
+          conflict-of-laws rules, and any disputes will be handled by the courts
+          with jurisdiction there. We may update these terms as the product
+          evolves; when we do, we&rsquo;ll change the &ldquo;Updated&rdquo; date
+          above and, for material changes, give notice in-app or by email.
+          Continuing to use Cookd after a change means you accept the updated
+          terms.
         </p>
       </LegalSection>
 

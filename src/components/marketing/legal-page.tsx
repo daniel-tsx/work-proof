@@ -5,6 +5,9 @@ import Link from "next/link";
  * they read as one set: ledger eyebrow, serif title, "last updated" stamp, a
  * brass hairline, then typeset long-form sections. Matches the editorial-archive
  * signature used across the marketing site.
+ *
+ * Each page supplies its own tailored Contact section, so the layout deliberately
+ * does NOT append a generic contact line (that would duplicate it).
  */
 export function LegalLayout({
   eyebrow = "Legal",
@@ -15,7 +18,7 @@ export function LegalLayout({
 }: {
   eyebrow?: string;
   title: string;
-  /** Human-readable last-updated date, e.g. "June 25, 2026". */
+  /** Human-readable last-updated date, e.g. "June 30, 2026". */
   updated: string;
   intro: React.ReactNode;
   children: React.ReactNode;
@@ -39,17 +42,6 @@ export function LegalLayout({
       </header>
 
       <div className="mt-12 flex flex-col gap-10">{children}</div>
-
-      <p className="mt-14 border-t border-border/60 pt-6 text-sm text-muted-foreground">
-        Questions about this policy? Email{" "}
-        <a
-          href="mailto:support@eastbase.studio"
-          className="text-foreground underline underline-offset-4 transition-colors hover:text-primary"
-        >
-          support@eastbase.studio
-        </a>
-        .
-      </p>
     </div>
   );
 }
