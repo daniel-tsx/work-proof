@@ -79,9 +79,11 @@ export default async function SettingsPage() {
         <CardContent className="text-sm leading-relaxed text-muted-foreground">
           Your wins are private to your account and are never shared. Documents
           are generated only from the wins you select. When AI generation is
-          enabled, only the wins you choose are sent to the provider to draft
-          your document — nothing is invented, and no data is used to train
-          models.
+          enabled, only the wins you choose are sent to the provider —
+          Google&apos;s paid Gemini API, which under Google&apos;s terms
+          doesn&apos;t use your content to train its models. Cookd is designed to
+          ground drafts in your wins rather than invent details; always review AI
+          output before you rely on it.
         </CardContent>
       </Card>
     </div>

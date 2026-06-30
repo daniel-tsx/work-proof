@@ -45,7 +45,7 @@ const FAQ = [
   },
   {
     q: "Does the AI make things up?",
-    a: "No. Every AI feature is grounded only in the work you've captured — your wins, goals, and learning. It sharpens and organizes what's there and flags what's missing, but it never invents metrics, names, or outcomes — where a number is missing, it asks.",
+    a: "It's designed not to. Every AI feature works only from the work you've captured — your wins, goals, and learning — and asks for a missing number rather than guessing it. No AI is perfect, though, so treat drafts as a strong starting point and review them before you rely on them.",
   },
   {
     q: "Do I need to connect Slack, GitHub, or Jira?",
@@ -158,7 +158,7 @@ const STEPS = [
   {
     icon: Sparkles,
     title: "Strengthen with AI",
-    body: "Grounded AI sharpens wins, reads your goal evidence, and turns learning into skill growth — nothing invented.",
+    body: "Grounded AI sharpens wins, reads your goal evidence, and turns learning into skill growth — drawn from your work, always yours to review.",
   },
   {
     icon: TrendingUp,

@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const metadata: Metadata = {
   title: "Example — from messy notes to career evidence",
   description:
-    "See how a messy work recap becomes organized wins, goals, and learning — then a review-ready draft. Grounded only in your own work; nothing invented.",
+    "See how a messy work recap becomes organized wins, goals, and learning — then a review-ready draft. Grounded in your own work, and always yours to review.",
   alternates: { canonical: "/example" },
 };
 
@@ -48,7 +48,8 @@ export default function ExampleBragDocPage() {
           <Badge variant="brass">Example output</Badge>
           <p className="mt-2 text-sm text-muted-foreground">
             How a few weeks of messy notes become organized career evidence.
-            Yours stays grounded in your own work — nothing is invented.
+            Yours stays grounded in your own work — and it&rsquo;s yours to
+            review.
           </p>
         </div>
         <Button render={<Link href="/signup" />}>
