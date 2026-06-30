@@ -15,23 +15,26 @@ export const SITE_TAGLINE = "Keep the receipts on your best work";
 
 /** ~155 chars — fits a meta description without truncation. */
 export const SITE_DESCRIPTION =
-  "A private record of your work wins — turned into review drafts, promotion cases, and resume bullets by AI that only ever uses what you actually did.";
+  "Your private work memory: save wins, goals, and learning, then turn them into review drafts, promotion cases, and resume bullets — grounded only in your work.";
 
 /** Punchier line for social cards (X / LinkedIn / Reddit / Product Hunt). */
-export const OG_TITLE = "Cookd — keep the receipts on your best work";
+export const OG_TITLE = "Cookd — your private work memory for career evidence";
 
 export const EASTBASE_URL = "https://eastbase.studio";
 export const EASTBASE_NAME = "Eastbase Studio";
 
 /** Honest category terms — not stuffed; metadata `keywords` is low-weight. */
 export const SEO_KEYWORDS = [
+  "work memory",
+  "career evidence",
   "brag document",
   "performance review prep",
-  "work accomplishments tracker",
-  "promotion packet",
+  "promotion prep",
+  "goal tracker",
+  "OKR tracker",
+  "learning and skill growth log",
   "resume bullet points",
   "self review",
-  "career wins log",
 ];
 
 /**

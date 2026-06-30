@@ -21,7 +21,10 @@ Route groups under `src/app`:
   Login/signup redirect to `/dashboard` when signed in.
 - `(app)` — authenticated product. The group `layout.tsx` calls `requireUser()`
   and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
-  `dashboard`, `wins` (+ `wins/new`, `wins/quick`, `wins/[id]`), `insights`,
+  `dashboard`, `capture` (Universal Capture inbox), `wins` (+ `wins/new`,
+  `wins/quick`, `wins/backfill`, `wins/[id]`), `goals`
+  (+ `goals/new`, `goals/[id]`, `goals/[id]/edit`), `learning`
+  (+ `learning/new`, `learning/[id]`, `learning/[id]/edit`), `insights`,
   `projects`, `review-cycles`, `prep` (promotion readiness), `rubrics`
   (+ `rubrics/new`, `rubrics/[id]/edit` — saved custom promotion rubrics),
   `reflect` (weekly reflection), `brag-docs`, `billing`, `settings`.
@@ -58,12 +61,34 @@ src/
   adapter resolves models/fields by the camelCase JS keys, so auth table consts
   must stay named `user`/`session`/`account`/`verification`.
 
+### Owner-scoped entities
+
+Alongside **wins**, **projects**, and **review cycles**, the work-memory layer
+adds two private, owner-scoped entities (schema in `db/schema/goals.ts` +
+`db/schema/learning.ts`, migration `0007`):
+
+- **goals** — personal goals / OKRs (status, confidence, target date, success
+  metric, optional review cycle, jsonb `linkedWinIds` + `skills`). CRUD at
+  `/goals`.
+- **learning_entries** — a career-growth learning log (entry date, skill,
+  source type, summary / lesson / next step, jsonb `linkedWinIds`, optional
+  `goalId`). CRUD at `/learning`.
+
+Both follow the same owner-scoping rules below and feed the same career-evidence
+goal as wins. The **Universal Capture** inbox (`/capture`) is the shared front
+door: one AI run sorts a messy recap into reviewed win / goal / learning drafts.
+
 ### AI layer
 
-`lib/ai/index.ts` exposes four flows — `generateBragDoc`, `draftWinFromText`
-(Quick Capture), `coachWin` (strengthen a win), and `analyzeReadiness`
-(promotion readiness). Each uses Gemini when `GOOGLE_GENERATIVE_AI_API_KEY` is
-set and falls back to a deterministic path otherwise, returning a `source` tag.
+`lib/ai/index.ts` exposes flows for brag-doc generation (`generateBragDoc`),
+text → win draft(s) (`draftWinFromText` for Quick Capture, `draftWinsFromText`
+for Backfill), text → typed drafts (`draftCaptureItems` for Universal Capture,
+which classifies into win / goal / learning), win coaching (`coachWin`),
+promotion readiness (`analyzeReadiness`), and the **Pro** work-memory coach
+(`analyzeGoalEvidence`, `generateGoalSummary`, `synthesizeLearning`; goal →
+competency mapping reuses `analyzeReadiness`). Each uses Gemini when
+`GOOGLE_GENERATIVE_AI_API_KEY` is set and falls back to a deterministic path
+otherwise, returning a `source` tag.
 All paths are grounded **only** in the user's own data — no invented metrics.
 Model selection (via the Vercel AI SDK) lives in `lib/ai/provider.ts`; each flow
 has its own provider + fallback file. `analyzeReadiness` accepts an optional custom

@@ -16,8 +16,9 @@ The provider is isolated so flows stay small and the app works **with no API key
   settings (`isAIEnabled`, plus `lightCallSettings`/`heavyCallSettings` which
   bundle the model, a wall-clock timeout, and thinking level); the
   `@ai-sdk/google` provider reads the key from `GOOGLE_GENERATIVE_AI_API_KEY`
-  automatically. The three JSON flows use `generateObject` with a Zod schema (no
-  manual parsing); brag-doc generation uses `generateText`.
+  automatically. The structured (JSON) flows use `generateObject` with a Zod
+  schema (no manual parsing); brag-doc and goal-summary generation use
+  `generateText`.
 - **Graceful fallback.** Every flow has a deterministic, no-network fallback, so
   the product is fully usable when `GOOGLE_GENERATIVE_AI_API_KEY` is unset. Each
   entry point returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so
@@ -39,8 +40,13 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 | --- | --- | --- | --- | --- |
 | Brag-doc generation | `generateBragDoc` | `bragdoc.ts` | `templates.ts` | `actions/generated-docs.ts` → `/brag-docs/new`, `/reflect` |
 | Quick Capture (text → win) | `draftWinFromText` | `extract.ts` | `heuristicExtract` | `actions/wins.ts` `draftWin` → `/wins/quick` |
+| Backfill (text → many wins) | `draftWinsFromText` | `backfill.ts` | `heuristicSplit` | `actions/wins.ts` `draftBackfill` → `/wins/backfill` |
+| Universal Capture (text → typed drafts) | `draftCaptureItems` | `capture.ts` | `heuristicCapture` | `actions/capture.ts` `draftCapture` → `/capture` |
 | Strengthen a win | `coachWin` | `strengthen.ts` | `rulesCoach` | `actions/wins.ts` `coachWinAction` → win detail |
-| Promotion readiness | `analyzeReadiness` | `readiness.ts` | `rulesReadiness` | `actions/readiness.ts` → `/prep` |
+| Promotion readiness | `analyzeReadiness` | `readiness.ts` | `rulesReadiness` | `actions/readiness.ts` → `/prep`; **reused** by `mapGoalToCompetencies` (goal → competencies) |
+| Goal evidence (Pro) | `analyzeGoalEvidence` | `goal-evidence.ts` | `rulesGoalEvidence` | `actions/goals.ts` `analyzeGoalEvidenceAction` → goal detail |
+| Goal/review summary (Pro) | `generateGoalSummary` | `goal-summary.ts` | `templateGoalSummary` | `actions/goals.ts` `generateGoalSummaryAction` → goal detail |
+| Learning synthesis (Pro) | `synthesizeLearning` | `learning-synthesis.ts` | `rulesLearningSynthesis` | `actions/learning.ts` `synthesizeLearningAction` → learning detail |
 
 ### Notes per flow
 
@@ -50,6 +56,14 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 - **`draftWinFromText`** — parses freeform text into a structured win draft
   (form-shaped). Strict-JSON prompt; defensively normalized; metric left empty
   when absent.
+- **`draftCaptureItems`** — Universal Capture: sorts one messy recap into many
+  **typed** drafts, each classified as a win, goal, or learning entry (anything
+  ambiguous defaults to a win). Uses the heavy model with a single flat
+  structured-output schema (more reliable than a discriminated union); each item
+  is normalized to the matching entity's draft shape with empty fields left "".
+  The fallback (`heuristicCapture`) splits the text into chunks and classifies
+  each by keyword cues. Costs one credit per run, not per draft; nothing is
+  saved until the user reviews and confirms via `saveCapture`.
 - **`coachWin`** — returns `{ suggestedSummary, starRewrite, missing[],
   questions[] }`. Suggestions only; the user applies them via
   `applyWinSuggestion`.
@@ -64,6 +78,16 @@ All flows are surfaced through `src/lib/ai/index.ts`.
   against the competency label/description (still only ever referencing real win
   ids). Custom rubrics are Pro-gated at the action layer (see
   [`BILLING.md`](BILLING.md)).
+- **Work-memory coach (Pro)** — `analyzeGoalEvidence` rates how well a goal's
+  linked wins evidence it (strength + supporting win ids + gaps + next steps);
+  `generateGoalSummary` writes a review-ready Markdown progress summary;
+  `synthesizeLearning` turns a learning entry (plus same-skill entries) into a
+  skill-growth statement backed by linked wins. The "advanced evidence link"
+  (`mapGoalToCompetencies`) **reuses** `analyzeReadiness` on the goal's linked
+  wins. All are grounded only in the user's own data, return a `source` tag, and
+  are **Pro-gated at the action layer** (`canUseAdvancedGoalAnalysis` /
+  `canUseLearningSynthesis` / `canUseAdvancedEvidenceLinks`) — the entitlement is
+  checked **before** the AI credit is consumed. See [`BILLING.md`](BILLING.md).
 
 ## Adding a new flow
 

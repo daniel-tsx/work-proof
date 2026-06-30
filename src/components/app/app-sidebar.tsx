@@ -6,6 +6,9 @@ import {
   CalendarCheck,
   FileText,
   FolderKanban,
+  Goal,
+  GraduationCap,
+  Inbox,
   LayoutDashboard,
   ListChecks,
   Plus,
@@ -35,9 +38,17 @@ const NAV_GROUPS = [
     label: "Your record",
     items: [
       { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { title: "Capture", href: "/capture", icon: Inbox },
       { title: "Wins", href: "/wins", icon: Trophy },
       { title: "Projects", href: "/projects", icon: FolderKanban },
       { title: "Review cycles", href: "/review-cycles", icon: CalendarCheck },
+    ],
+  },
+  {
+    label: "Growth",
+    items: [
+      { title: "Goals", href: "/goals", icon: Goal },
+      { title: "Learning", href: "/learning", icon: GraduationCap },
     ],
   },
   {

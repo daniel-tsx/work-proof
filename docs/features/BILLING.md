@@ -1,6 +1,6 @@
 # Billing (Lemon Squeezy)
 
-Status: **current** · Last updated: **2026-06-19**
+Status: **current** · Last updated: **2026-06-29**
 
 How Cookd's Free/Pro billing works. Billing is **optional**: with no Lemon
 Squeezy env vars set, the app runs with no plan limits and the billing UI is
@@ -15,15 +15,32 @@ product with two variants (monthly + annual). Entitlements live in
 | | Free | Pro |
 | --- | --- | --- |
 | AI generations / month | `FREE_AI_MONTHLY_LIMIT` (10) | Unlimited |
+| Manual capture (Quick Capture, Backfill, Universal Capture) | ✓ (within the monthly cap) | ✓ (unlimited) |
+| Manual goals & learning CRUD + basic links (goal↔win, learning↔win/goal) | ✓ | ✓ |
 | Premium exports (PDF + formatted copy) | — | ✓ |
 | Plain Markdown copy / download | ✓ | ✓ |
 | Custom promotion rubrics (`canUseCustomRubrics`) | — | ✓ |
+| Goal-evidence analysis + goal/review summaries (`canUseAdvancedGoalAnalysis`) | — | ✓ |
+| Learning-to-skill synthesis (`canUseLearningSynthesis`) | — | ✓ |
+| Advanced evidence links — map a goal onto competencies/rubric (`canUseAdvancedEvidenceLinks`) | — | ✓ |
 
 Free users keep readiness analysis against the **default** Cookd rubric; saving
 and analyzing against **custom** rubrics is Pro-only.
 
-"AI generations" covers Quick Capture, Strengthen-a-win, Promotion prep, and
-brag-doc generation. The effective plan is derived from the subscription's
+**Work-memory packaging.** Manual goals, learning entries, win capture, and the
+basic links between them stay **free** — Pro is the *AI work-memory coach* layer
+on top, never a paywall around basic note storage. Universal Capture (incl.
+multi-item extraction) is available to Free **within the monthly AI cap** and is
+unlimited on Pro; that "unlimited AI capture" is expressed by `aiMonthlyLimit`
+(`null` on Pro), not a separate flag. The goal coach (evidence analysis,
+summaries, competency mapping) and learning synthesis are **Pro-only**.
+
+"AI generations" covers Quick Capture, Backfill, Universal Capture,
+Strengthen-a-win, Promotion prep, and brag-doc generation, plus the Pro-only
+goal coach (evidence analysis, goal summaries, goal→competency mapping) and
+learning synthesis — each `draft…`/`analyze…`/generation run reserves one credit
+(Universal Capture is one credit per run, not per draft). The effective plan is
+derived from the subscription's
 Lemon Squeezy status (`planFromSubscription`): `active` / `on_trial` /
 `past_due` → Pro; `cancelled` keeps Pro until `ends_at`; everything else → Free.
 
@@ -112,8 +129,10 @@ immediately for a responsive UI.
 ## Gating points
 
 - AI actions call `consumeAiCredit()` once up front
-  ([`usage.ts`](../../src/lib/billing/usage.ts)): it checks the Free monthly cap
-  and reserves the credit in a single read. Pro is unlimited and untracked.
+  ([`usage.ts`](../../src/lib/billing/usage.ts)): for Free it checks the monthly
+  cap (a single read) and reserves the credit; Pro is unlimited (no cap, no usage
+  read) but the generation is **still recorded** in `usage_counters`, so per-user
+  AI usage stays observable on `/billing` and in admin.
 - Brag-doc PDF + formatted-copy exports are gated by `canExport`
   ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
 - Custom rubrics are gated by `canUseCustomRubrics`: the rubric create/update
@@ -122,6 +141,17 @@ immediately for a responsive UI.
   ([`actions/readiness.ts`](../../src/lib/actions/readiness.ts)) refuse for Free
   users and return an upgrade prompt; the UI shows a `ProUpgradeCard` /
   upgrade CTA. The default rubric path is never gated.
+- The **goal coach** is gated by `canUseAdvancedGoalAnalysis`
+  (`analyzeGoalEvidenceAction`, `generateGoalSummaryAction`) and
+  `canUseAdvancedEvidenceLinks` (`mapGoalToCompetencies`, which also requires
+  `canUseCustomRubrics` for a saved rubric) — all in
+  [`actions/goals.ts`](../../src/lib/actions/goals.ts). **Learning synthesis** is
+  gated by `canUseLearningSynthesis` (`synthesizeLearningAction` in
+  [`actions/learning.ts`](../../src/lib/actions/learning.ts)). Each checks the
+  entitlement **before** consuming the AI credit and returns `{ upgrade: true }`
+  for Free; the `GoalCoachPanel` / `LearningSynthesisPanel` render a
+  `ProUpgradeCard` instead of the buttons. Manual goal/learning CRUD is never
+  gated.
 
 Every gate derives from `getEntitlements()`, so when billing is unconfigured all
 of these stay open (Pro-equivalent access).

@@ -35,7 +35,7 @@ export function SiteHeader() {
           <Button variant="ghost" render={<Link href="/login" />}>
             Sign in
           </Button>
-          <Button render={<Link href="/signup" />}>Start tracking wins</Button>
+          <Button render={<Link href="/signup" />}>Start your record</Button>
         </div>
       </div>
       {/* engraved brass seam */}
