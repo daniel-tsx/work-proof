@@ -154,3 +154,14 @@ readiness gate: check the core flow, auth, billing/entitlement, env/deploy, publ
 and AI cost, and return a launch verdict with blockers vs follow-ups, not just a thumbs-up.
 Read it via the Skill tool. It is a readiness gate, not a security or legal audit — run it
 only when a launch / go-live check is wanted, not for ordinary implementation.
+
+## Writing content
+
+When writing, reviewing, improving, or repurposing a blog post or long-form content for this
+product — a product story, dogfooding note, build-in-public post, launch essay, AI/dev
+workflow post, or an X / LinkedIn / Reddit adaptation — apply the `eastbase-blog-post` skill:
+write in the Eastbase voice (practical, honest, specific, founder/dev — useful even if the
+reader never buys), keep the product in the background, and cut hype, invented metrics, and
+generic AI-writing tells. Read it via the Skill tool. It is a writing-taste layer, not an SEO
+generator or sales copy — use it for content, not for UI, code review, launch audits, or
+short marketing/page copy.
