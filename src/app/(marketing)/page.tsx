@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowRight,
-  Check,
-  FileText,
   Goal,
   GraduationCap,
   Inbox,
-  PenLine,
-  Plus,
-  Sparkles,
-  TrendingUp,
   Trophy,
 } from "lucide-react";
 
-import { HeroSeal } from "@/components/marketing/hero-seal";
-import { ProductPreview } from "@/components/marketing/product-preview";
+import { CaptureCard } from "@/components/marketing/capture-card";
 import { ReviewDraftPreview } from "@/components/marketing/review-draft-preview";
+import { MonthMarker, Spine } from "@/components/marketing/timeline";
 import { Counter } from "@/components/motion/counter";
 import { Reveal } from "@/components/motion/reveal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Seal } from "@/components/brand";
+import { cn } from "@/lib/utils";
 import { FREE_AI_MONTHLY_LIMIT, PRO_PRICING } from "@/lib/billing/plans";
 import {
   EASTBASE_NAME,
@@ -41,7 +36,11 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "Is my data private?",
-    a: "Cookd is single-user by design — no team sharing and no required integrations. AI features can be turned off entirely, and even with AI on, it only ever uses your own captured work.",
+    a: "Cookd is single-user by design — no team sharing, no manager view, and no required integrations. AI features can be turned off entirely, and even with AI on, it only ever uses your own captured work.",
+  },
+  {
+    q: "What if I miss a month?",
+    a: "Nothing happens. There's no streak to lose and no guilt mechanics. Cookd is built for people who come back weekly, biweekly, or whenever something meaningful happens — the record simply picks up where you left off.",
   },
   {
     q: "Does the AI make things up?",
@@ -53,7 +52,7 @@ const FAQ = [
   },
   {
     q: "How is this different from a Notion doc, a spreadsheet, or an AI chat?",
-    a: "A doc or spreadsheet is easy to start and easy to abandon. An AI chat is great for a one-off answer but turns into a messy, scattered thread you can't maintain. Cookd gives that AI structure and continuity — your wins, goals, learning, and evidence stay organized and owned by you, ready to become review drafts, promotion-readiness reports, and resume bullets.",
+    a: "A doc or spreadsheet is easy to start and easy to abandon by February. An AI chat is great for a one-off answer but turns into a messy, scattered thread. Cookd gives that AI structure and continuity — your wins, goals, learning, and evidence stay organized across the whole year, ready to become review drafts, readiness reports, and resume bullets.",
   },
   {
     q: "Does it work without AI?",
@@ -61,11 +60,11 @@ const FAQ = [
   },
   {
     q: "How much does it cost?",
-    a: `Cookd is free to start — unlimited wins, goals, and learning entries, ${FREE_AI_MONTHLY_LIMIT} AI generations a month, and readiness against the default rubric. Pro is ${PRO_PRICING.month.price}${PRO_PRICING.month.suffix} (or ${PRO_PRICING.year.price}${PRO_PRICING.year.suffix}) and adds unlimited AI capture plus the work-memory coach — goal evidence analysis, learning-to-skill synthesis, premium exports, and custom company rubrics.`,
+    a: `The record itself is free — unlimited wins, goals, and learning entries, ${FREE_AI_MONTHLY_LIMIT} AI generations a month, and readiness against the default rubric. Pro is ${PRO_PRICING.month.price}${PRO_PRICING.month.suffix} (or ${PRO_PRICING.year.price}${PRO_PRICING.year.suffix}) and adds unlimited AI capture plus the work-memory coach — goal evidence analysis, learning-to-skill synthesis, premium exports, and custom company rubrics.`,
   },
   {
     q: "Can I cancel anytime?",
-    a: "Yes. Cancel from your account and keep Pro until the end of your billing period, then move to the Free plan. Your wins and documents are never deleted when you downgrade.",
+    a: "Yes. Cancel from your account and keep Pro until the end of your billing period, then move to the Free plan. Your record is never deleted when you downgrade.",
   },
   {
     q: "Can I export or delete my data?",
@@ -124,62 +123,60 @@ const jsonLd = {
   ],
 };
 
-const STATS = [
-  { value: 7, suffix: "", label: "Ways to use your record" },
-  { value: 4, suffix: "", label: "Brag-doc formats" },
-  { value: 100, suffix: "%", label: "Private to you" },
+/* A working year, chapter by chapter — the same moments the app's demo data
+   and /example use, so the story stays consistent across surfaces. */
+const CHAPTERS = [
+  {
+    month: "February",
+    moment:
+      "You spend a Saturday hunting a p95 regression. Monday, it's fixed and forgotten by everyone — including, eventually, you.",
+    paste: "“p95 back under 200ms — turned out to be the N+1 on events”",
+    kept: "Fixed the production p95 regression · latency −38%",
+    register: "Win · Technical · kept in ~20s",
+  },
+  {
+    month: "April",
+    moment:
+      "A teammate ships their first major feature. Half the review comments were yours. No ticket says so.",
+    paste: "“walked P through the deploy pipeline + reviewed the rollout plan”",
+    kept: "Mentored a first major feature to ship · ramp-up halved",
+    register: "Win · Mentorship · kept in ~20s",
+  },
+  {
+    month: "July",
+    moment:
+      "Mid-year check-in. Your goal was “own a system end-to-end.” Turns out three captured wins already prove it.",
+    paste: "Goal: own the events pipeline end-to-end",
+    kept: "3 linked wins already evidence this goal",
+    register: "Goal · On track",
+  },
+  {
+    month: "October",
+    moment:
+      "You finish the data-systems book that untangled the queue redesign. That's a skill grown, not just a book read.",
+    paste: "“finished DDIA — used ch.11 thinking for the queue redesign”",
+    kept: "Learning logged, linked to the redesign win",
+    register: "Learning · Systems",
+  },
 ];
 
 const PROBLEMS = [
   {
-    title: "Impact gets scattered",
+    title: "Impact scatters as it happens",
     body: "Your work lives across tasks, docs, messages, and meetings. None of it adds up on its own.",
   },
   {
-    title: "You forget your wins",
-    body: "Small wins, cross-team help, and quiet fixes fade fast — exactly the things worth remembering.",
+    title: "The best wins fade first",
+    body: "Small fixes, cross-team help, quiet mentoring — exactly the work worth remembering is the first to go.",
   },
   {
-    title: "Review season is stressful",
-    body: "Reconstructing six months of impact the night before a review rarely does it justice.",
+    title: "Review season becomes a scramble",
+    body: "Reconstructing six months of impact the night before a review rarely does your year justice.",
   },
   {
     title: "Invisible work stays invisible",
     body: "Mentoring, unblocking, and process fixes seldom show up anywhere — until you write them down.",
   },
-];
-
-const STEPS = [
-  {
-    icon: PenLine,
-    title: "Capture the recap",
-    body: "Paste a messy note or recap — AI sorts it into wins, goals, and learning you review before anything is saved.",
-  },
-  {
-    icon: Sparkles,
-    title: "Strengthen with AI",
-    body: "Grounded AI sharpens wins, reads your goal evidence, and turns learning into skill growth — drawn from your work, always yours to review.",
-  },
-  {
-    icon: TrendingUp,
-    title: "See your patterns",
-    body: "Track impact by category, skill, and cadence as your evidence builds up.",
-  },
-  {
-    icon: FileText,
-    title: "Make your case",
-    body: "Generate review drafts, promotion-readiness reports, and resume bullets — export to PDF.",
-  },
-];
-
-const USE_CASES = [
-  "Performance review",
-  "Promotion readiness",
-  "Raise discussion",
-  "Resume update",
-  "1:1 preparation",
-  "Portfolio & case-study notes",
-  "Weekly / monthly update",
 ];
 
 const PILLARS = [
@@ -205,6 +202,25 @@ const PILLARS = [
   },
 ];
 
+const CADENCE = [
+  {
+    title: "Weekly or whenever",
+    body: "Cookd is built for people who come back after a week or three — not a daily planner with a guilt streak.",
+  },
+  {
+    title: "Gentle, not needy",
+    body: "A quiet nudge if you want one. No shame mechanics, no fire emojis, no “you lost your streak.”",
+  },
+  {
+    title: "AI that never invents",
+    body: "Every draft is grounded only in what you captured. A missing number is asked for — never made up for you to defend later.",
+  },
+  {
+    title: "Private by default",
+    body: "Single-user, no sharing, no required integrations. Works with AI fully off, and everything exports or deletes anytime.",
+  },
+];
+
 export default function LandingPage() {
   return (
     <>
@@ -216,108 +232,141 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <span className="wp-grain" aria-hidden />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-28 lg:px-8">
-          <div className="flex flex-col gap-6">
-            <Reveal as="div" y={10}>
-              <span className="inline-flex items-center gap-2 ledger-label">
-                <span className="h-px w-6 bg-brass" />
-                Your private work memory
-              </span>
-            </Reveal>
-            <Reveal as="h1" delay={0.08}>
-              <span className="font-display text-5xl leading-[1.04] font-medium tracking-tight text-balance text-letterpress sm:text-6xl">
-                You cook at work.{" "}
-                <em className="font-normal text-primary not-italic">
-                  Keep the receipts.
-                </em>
-              </span>
-            </Reveal>
-            <Reveal as="p" delay={0.16}>
-              <span className="block max-w-xl text-lg text-muted-foreground text-pretty">
-                Cookd is your private work memory — wins, goals, learning, and
-                the evidence behind them. Capture the messy version in seconds,
-                and Cookd keeps it structured and ready for reviews, promotions,
-                and resumes.
-              </span>
-            </Reveal>
-            <Reveal as="div" delay={0.24} className="flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" render={<Link href="/signup" />}>
-                Start your record
-                <ArrowRight data-icon="inline-end" />
-              </Button>
-              <Button size="lg" variant="outline" render={<Link href="/example" />}>
-                See an example
-              </Button>
-            </Reveal>
-            <Reveal as="p" delay={0.32}>
-              <span className="block text-sm text-muted-foreground">
-                Private by default. Come back weekly, biweekly, or whenever
-                something meaningful happens — Cookd keeps the thread.
-              </span>
-            </Reveal>
-          </div>
-
-          <HeroSeal />
-        </div>
-      </section>
-
-      {/* Stats band */}
-      <section className="border-y border-border/60 bg-secondary/30">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-y divide-border/60 px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
-          {STATS.map((stat) => (
-            <div
-              key={stat.label}
-              className="flex flex-col items-center gap-1.5 px-6 py-8 text-center sm:py-10"
-            >
-              <span className="font-display text-4xl font-medium tracking-tight tabular-nums">
-                <Counter value={stat.value} suffix={stat.suffix} />
-              </span>
-              <span className="ledger-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Real work → real evidence */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-8">
-          <Reveal className="flex flex-col gap-5">
-            <p className="ledger-label">From real work to real evidence</p>
-            <h2 className="font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-              You fixed a production bug. Mentored a junior dev. Improved
-              onboarding. Unblocked a client for sales.
-            </h2>
-            <p className="max-w-md text-lg text-muted-foreground text-pretty">
-              It all counts — and most of it fades by review time. Cookd turns
-              those into{" "}
-              <span className="text-foreground">review-ready evidence</span>.
-            </p>
-            <Button
-              variant="outline"
-              className="w-fit"
-              render={<Link href="/example" />}
-            >
-              See the full draft
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-7 px-4 pt-16 pb-10 text-center sm:px-6 lg:pt-24">
+          <Reveal as="div" y={10}>
+            <span className="inline-flex items-center gap-2 ledger-label">
+              <span className="h-px w-6 bg-brass" />
+              A year of your work, kept
+              <span className="h-px w-6 bg-brass" />
+            </span>
+          </Reveal>
+          <Reveal as="h1" delay={0.08}>
+            <span className="font-display text-5xl leading-[1.04] font-medium tracking-tight text-balance text-letterpress sm:text-6xl">
+              Two minutes now.
+              <br />
+              A promotion case in December.
+            </span>
+          </Reveal>
+          <Reveal as="p" delay={0.16}>
+            <span className="mx-auto block max-w-xl text-lg text-muted-foreground text-pretty">
+              Cookd is your private work memory. Keep a win when it happens —
+              weekly, biweekly, whenever — and it quietly compounds into review
+              drafts, promotion cases, and resume bullets.
+            </span>
+          </Reveal>
+          <Reveal as="div" delay={0.24} className="flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" render={<Link href="/signup" />}>
+              Start your year
               <ArrowRight data-icon="inline-end" />
             </Button>
+            <Button size="lg" variant="outline" render={<Link href="/example" />}>
+              See where it ends up
+            </Button>
           </Reveal>
-          <Reveal delay={0.1}>
-            <ReviewDraftPreview />
+          <Reveal as="p" delay={0.32}>
+            <span className="inline-flex items-center gap-2 ledger-label">
+              <ArrowDown className="size-3.5" aria-hidden />
+              Scroll through a working year
+            </span>
           </Reveal>
         </div>
       </section>
 
-      {/* Problem */}
-      <section id="why" className="scroll-mt-24 border-b border-border/60">
+      {/* The year — spine + chapters */}
+      <section id="how" className="relative scroll-mt-24">
+        <div className="relative mx-auto w-full max-w-5xl px-4 pb-8 sm:px-6 lg:px-8">
+          <Spine className="top-0 bottom-0 left-[1.35rem] sm:left-[1.85rem] lg:left-1/2" />
+
+          <div className="flex flex-col gap-16 py-10 lg:gap-24">
+            {CHAPTERS.map((chapter, i) => (
+              <div key={chapter.month} className="relative pl-10 sm:pl-14 lg:pl-0">
+                <div className="lg:absolute lg:top-0 lg:left-0 lg:w-full">
+                  <div className="absolute top-1 -left-10 sm:-left-14 lg:static">
+                    <MonthMarker month={chapter.month} align="center" />
+                  </div>
+                </div>
+                <div
+                  className={cn(
+                    "lg:grid lg:grid-cols-2 lg:gap-16 lg:pt-10",
+                    i % 2 === 1 && "lg:[direction:rtl]",
+                  )}
+                >
+                  <Reveal
+                    y={14}
+                    className={cn(
+                      "lg:[direction:ltr]",
+                      i % 2 === 0 ? "lg:pr-10 lg:text-right" : "lg:pl-10",
+                    )}
+                  >
+                    <p className="font-display text-2xl leading-snug font-medium tracking-tight text-balance sm:text-[1.7rem]">
+                      {chapter.moment}
+                    </p>
+                  </Reveal>
+                  <Reveal
+                    delay={0.12}
+                    y={14}
+                    className={cn(
+                      "mt-6 lg:mt-0 lg:[direction:ltr]",
+                      i % 2 === 0 ? "lg:pl-10" : "lg:pr-10",
+                    )}
+                  >
+                    <CaptureCard
+                      paste={chapter.paste}
+                      kept={chapter.kept}
+                      register={chapter.register}
+                    />
+                  </Reveal>
+                </div>
+              </div>
+            ))}
+
+            {/* running tally */}
+            <div className="relative pl-10 text-left sm:pl-14 lg:pl-0 lg:text-center">
+              <p className="ledger-label">Kept so far, without trying</p>
+              <p className="mt-3 font-display text-5xl font-medium tracking-tight tabular-nums sm:text-6xl">
+                <Counter value={24} /> wins
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                plus 5 goals evidenced and 8 learnings logged — a few minutes a
+                month, total.
+              </p>
+            </div>
+
+            {/* December — the payoff */}
+            <div className="relative pl-10 sm:pl-14 lg:pl-0">
+              <div className="absolute top-1 -left-10 sm:-left-14 lg:static lg:mb-8">
+                <MonthMarker month="December — review season" align="center" />
+              </div>
+              <Reveal y={16} className="lg:mx-auto lg:max-w-2xl lg:pt-2">
+                <ReviewDraftPreview />
+              </Reveal>
+              <div className="mt-6 flex flex-col items-start gap-4 lg:items-center">
+                <p className="text-sm text-muted-foreground lg:text-center">
+                  The night-before scramble, replaced by a season you saw
+                  coming.
+                </p>
+                <Button variant="outline" render={<Link href="/example" />}>
+                  Read the full example draft
+                  <ArrowRight data-icon="inline-end" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why it matters */}
+      <section id="why" className="scroll-mt-24 border-t border-border/60">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-28 lg:px-8">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p className="ledger-label">Why it matters</p>
             <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-              Good self-advocacy needs evidence, not last-minute memory.
+              Reviews are decided on the year you can prove — not the year you
+              worked.
             </h2>
             <p className="mt-4 max-w-md text-muted-foreground text-pretty">
-              Most people cook far more than they can recall under pressure.
-              Cookd makes sure the receipts are already there.
+              Most people do far more than they can recall under pressure.
+              Cookd makes sure the proof is already there when it counts.
             </p>
           </div>
           <div className="flex flex-col">
@@ -343,51 +392,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="scroll-mt-24 border-b border-border/60">
-        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="ledger-label">How it works</p>
-            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
-              A calm, repeatable habit — not another thing to dread.
-            </h2>
-          </div>
-          <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, i) => (
-              <Reveal
-                key={step.title}
-                delay={i * 0.08}
-                className="flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground ring-1 ring-brass/20">
-                    <step.icon className="size-5" />
-                  </div>
-                  <span className="font-display text-3xl font-medium tabular-nums text-border">
-                    0{i + 1}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <h3 className="font-display text-lg font-medium">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground text-pretty">
-                    {step.body}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* What Cookd keeps */}
-      <section className="border-b border-border/60">
+      <section className="border-t border-border/60 bg-secondary/30">
         <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
           <div className="max-w-2xl">
-            <p className="ledger-label">More than a brag doc</p>
+            <p className="ledger-label">What Cookd keeps</p>
             <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-              Save the context behind your achievements.
+              One record, three kinds of proof — and the context behind them.
             </h2>
             <p className="mt-4 max-w-xl text-muted-foreground text-pretty">
               Most tools track only what you shipped. Cookd keeps the whole
@@ -420,61 +431,39 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Product preview */}
-      <section className="border-b border-border/60 bg-secondary/30">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-28 lg:px-8">
-          <Reveal className="flex flex-col gap-5">
-            <p className="ledger-label">A calm home for your impact</p>
-            <h2 className="font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-              Everything in one private, well-kept record.
+      {/* The honest cadence — trust */}
+      <section className="border-t border-border/60">
+        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="ledger-label">The honest cadence</p>
+            <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
+              Built for the way you&rsquo;ll actually use it.
             </h2>
-            <p className="max-w-md text-muted-foreground text-pretty">
-              No more digging through old messages and docs. Your wins, your
-              patterns, and your evidence — organized and ready the moment you
-              need to make your case.
+            <p className="mt-4 text-muted-foreground text-pretty">
+              Most tracking tools assume daily devotion and die in a week.
+              Cookd assumes you&rsquo;re busy — and that a light record, kept
+              honestly, beats a perfect one abandoned in February.
             </p>
-            <Button
-              variant="outline"
-              className="w-fit"
-              render={<Link href="/signup" />}
-            >
-              Start your record
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <ProductPreview />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Use cases */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24 lg:px-8">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl">
-              <p className="ledger-label">One record, many moments</p>
-              <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
-                Ready whenever you need to make your case.
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2.5 lg:max-w-md lg:justify-end">
-              {USE_CASES.map((use) => (
-                <Badge
-                  key={use}
-                  variant="outline"
-                  className="bg-card px-3.5 py-1.5 text-sm"
-                >
-                  {use}
-                </Badge>
-              ))}
-            </div>
+          </div>
+          <div className="mt-12 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+            {CADENCE.map((item) => (
+              <Reveal key={item.title} y={12}>
+                <div className="border-t border-border pt-4">
+                  <h3 className="font-display text-xl font-medium">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-muted-foreground text-pretty">
+                    {item.body}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Why Cookd — differentiation */}
-      <section className="border-b border-border/60">
+      <section className="border-t border-border/60 bg-secondary/30">
         <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
           <div className="max-w-2xl">
             <p className="ledger-label">Why Cookd</p>
@@ -489,19 +478,23 @@ export default function LandingPage() {
                   Why not just a brag doc?
                 </p>
                 <p className="text-muted-foreground text-pretty">
-                  Brag-doc apps list achievements and stop there. Cookd keeps the
-                  context around them — goals, learning, skills, evidence links,
-                  projects, and review cycles — so you understand what your work{" "}
-                  <span className="text-foreground">proves</span>, not just what
-                  happened.
+                  A doc is easy to start in January and easy to abandon by
+                  February. Cookd keeps the context around each entry — goals,
+                  learning, skills, evidence links, projects, and review
+                  cycles — so a year later you understand what your work{" "}
+                  <span className="text-foreground">proves</span>, not just
+                  what happened.
                 </p>
               </div>
               <div className="flex flex-col gap-3 bg-card p-8">
-                <p className="ledger-label text-brass">Why not just an AI chat?</p>
+                <p className="ledger-label text-brass">
+                  Why not just an AI chat?
+                </p>
                 <p className="text-muted-foreground text-pretty">
-                  You can paste work notes into a chatbot, but threads get messy,
-                  scattered, and hard to maintain. Cookd is AI-assisted{" "}
-                  <span className="text-foreground">structure</span>{" "}for your
+                  You can paste work notes into a chatbot, but threads get
+                  messy, scattered, and hard to maintain across a year. Cookd
+                  is AI-assisted{" "}
+                  <span className="text-foreground">structure</span> for your
                   career evidence — organized into wins, goals, skills, and
                   promotion-ready proof that&rsquo;s yours to keep.
                 </p>
@@ -512,19 +505,17 @@ export default function LandingPage() {
       </section>
 
       {/* Pricing */}
-      <section
-        id="pricing"
-        className="scroll-mt-24 border-b border-border/60 bg-secondary/30"
-      >
+      <section id="pricing" className="scroll-mt-24 border-t border-border/60">
         <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28 lg:px-8">
           <div className="max-w-2xl">
             <p className="ledger-label">Pricing</p>
             <h2 className="mt-4 font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-              Free to keep your record. Pro for when it counts.
+              The record is free. December is Pro.
             </h2>
             <p className="mt-4 max-w-xl text-muted-foreground text-pretty">
-              Capturing your work by hand is always free. Pro is the AI
-              work-memory coach you reach for right before a review or promotion.
+              Keeping the year by hand is always free. Pro is the AI
+              work-memory coach you reach for when the record has to become a
+              case.
             </p>
           </div>
 
@@ -538,20 +529,11 @@ export default function LandingPage() {
                     $0
                   </span>
                 </div>
-                <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    Unlimited wins, goals &amp; learning
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    {FREE_AI_MONTHLY_LIMIT} AI generations a month
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    Readiness against the default rubric
-                  </li>
-                </ul>
+                <p className="text-sm text-muted-foreground text-pretty">
+                  Unlimited wins, goals &amp; learning ·{" "}
+                  {FREE_AI_MONTHLY_LIMIT} AI generations a month · readiness
+                  against the default rubric. Enough to keep a whole year.
+                </p>
               </div>
 
               {/* Pro */}
@@ -565,35 +547,13 @@ export default function LandingPage() {
                     </span>
                   </span>
                 </div>
-                <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
-                    <span>
-                      <span className="font-medium text-foreground">
-                        Unlimited AI capture
-                      </span>{" "}
-                      — messy recaps into wins, goals &amp; learning, no ceiling
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
-                    <span>
-                      <span className="font-medium text-foreground">
-                        Work-memory coach
-                      </span>{" "}
-                      — goal evidence analysis &amp; learning-to-skill synthesis
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 size-4 shrink-0 text-brass" />
-                    <span>
-                      <span className="font-medium text-foreground">
-                        Premium exports + custom rubrics
-                      </span>{" "}
-                      — PDF, formatted copy &amp; your company&rsquo;s levels
-                    </span>
-                  </li>
-                </ul>
+                <p className="text-sm text-muted-foreground text-pretty">
+                  Unlimited AI capture, the work-memory coach — goal evidence
+                  analysis &amp; learning-to-skill synthesis — PDF exports, and
+                  your company&rsquo;s own rubric. Annual{" "}
+                  {PRO_PRICING.year.price}
+                  {PRO_PRICING.year.suffix}, {PRO_PRICING.year.note}.
+                </p>
               </div>
             </div>
           </Reveal>
@@ -607,16 +567,19 @@ export default function LandingPage() {
               See full pricing
             </Button>
           </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Cancel anytime. Your record is never deleted on downgrade.
+          </p>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-24 border-b border-border/60">
+      <section id="faq" className="scroll-mt-24 border-t border-border/60">
         <div className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6 lg:py-24 lg:px-8">
           <div className="max-w-2xl">
-            <p className="ledger-label">Questions</p>
+            <p className="ledger-label">Quiet questions</p>
             <h2 className="mt-4 font-display text-3xl font-medium tracking-tight sm:text-4xl">
-              Honest answers before you sign up.
+              The things people ask before starting.
             </h2>
           </div>
           <div className="mt-10 flex flex-col">
@@ -627,7 +590,10 @@ export default function LandingPage() {
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-medium text-foreground">
                   {item.q}
-                  <Plus className="size-5 shrink-0 text-brass transition-transform duration-200 group-open:rotate-45" />
+                  <ArrowRight
+                    className="size-4 shrink-0 text-brass transition-transform duration-200 group-open:rotate-90"
+                    aria-hidden
+                  />
                 </summary>
                 <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">
                   {item.a}
@@ -645,16 +611,16 @@ export default function LandingPage() {
             <span className="wp-grain" aria-hidden />
             <Seal className="relative size-14" />
             <h2 className="relative max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-letterpress sm:text-4xl">
-              Be ready for review season — save the work you&rsquo;ll need
-              before you forget it.
+              Start your year mid-year. The record doesn&rsquo;t care when you
+              begin.
             </h2>
             <p className="relative max-w-xl text-muted-foreground text-pretty">
-              Start a private record of your impact today. It takes a minute, and
-              your future self will thank you.
+              Keep this week&rsquo;s win before it fades. That&rsquo;s the
+              whole ask — December takes care of itself.
             </p>
             <hr className="rule-brass relative my-1 w-24" />
             <Button size="lg" className="relative" render={<Link href="/signup" />}>
-              Start your record
+              Start your year
               <ArrowRight data-icon="inline-end" />
             </Button>
           </Reveal>

@@ -75,6 +75,10 @@ Token-driven helper classes; prefer these over re-inventing the look:
 - `.wp-shimmer` — brass sweep for skeleton placeholders (baked into `Skeleton`).
 - `.wp-engine` / `.wp-sweep` — the seal's rotating notched ring and the brass
   hairline sweep used by the loader. All reduced-motion aware.
+- `.wp-spine-progress` — the marketing year-spine's evergreen progress line;
+  draws with scroll where `animation-timeline: scroll()` is supported and
+  renders as a full thread everywhere else (used by
+  `src/components/marketing/timeline.tsx`).
 
 ## Data visualization
 
@@ -116,10 +120,13 @@ can't load `globals.css`.
   primitives live in `src/components/motion/`:
   - `<Reveal>` — scroll-triggered rise + fade (respects reduced-motion).
   - `<Counter>` — number that ticks up on scroll-in (used on stat cards).
-- The landing hero set-piece is `src/components/marketing/hero-seal.tsx`.
+- The landing set-piece is the **"A Year, Kept" timeline**: `Spine` +
+  `MonthMarker` (`src/components/marketing/timeline.tsx`) thread the page as a
+  working year, with `CaptureCard` (paste→kept artifact) and
+  `ReviewDraftPreview` (the December payoff) as the product moments.
 - All motion is `prefers-reduced-motion`-aware.
 
-## Brand seal & 3D hero
+## Brand seal
 
 - `Seal` / `Logo` (`src/components/brand.tsx`) render the "kept-ledger" seal — an
   open ledger (brass header rule + evergreen spine, base, and two logged entries)
@@ -127,12 +134,12 @@ can't load `globals.css`.
   (`"default" | "onPrimary"`, so it reads on the evergreen auth panel) plus
   `animated` (a one-time write-in + faint brass glint) and `idle` (a slow breathe).
   Animation is pure CSS, reduced-motion-aware, and degrades to the finished mark.
-  Use `animated` only on the navbar, hero, and loader; keep it static everywhere
+  Use `animated` only on the navbar and loader; keep it static everywhere
   dense or repeated. Full rationale + the asset map: `docs/architecture/logo-brand-notes.md`.
-- The hero can show a **3D** gold seal: `HeroSealStage` renders the SVG seal by
-  default and swaps in `HeroSeal3D` (React-Three-Fiber, loads
-  `public/models/seal.glb`) when `HERO_3D_ENABLED` is true. See
-  `public/models/README.md` for the Meshy prompt + activation steps.
+- The old hero seal set-piece and its flag-gated **3D** variant
+  (React-Three-Fiber + `public/models/seal.glb`) were removed with the
+  "A Year, Kept" landing redesign (2026-07-02) — the GLB was never generated.
+  Recover from git history if a 3D brand moment ever returns.
 
 ## Conventions
 

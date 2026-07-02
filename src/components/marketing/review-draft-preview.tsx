@@ -23,8 +23,8 @@ const ACCOMPLISHMENTS = [
 ];
 
 /**
- * A condensed, stylized snapshot of an AI-generated review draft — the "after"
- * for the landing's real-work-to-evidence section. Mirrors the full `/example`.
+ * The December payoff artifact: a condensed, stylized snapshot of the review
+ * draft Cookd generates from a kept year. Mirrors the full `/example`.
  */
 export function ReviewDraftPreview() {
   return (
@@ -33,7 +33,7 @@ export function ReviewDraftPreview() {
       <div className="relative flex items-center justify-between border-b border-border/70 bg-secondary/40 px-5 py-3">
         <span className="inline-flex items-center gap-2">
           <Seal className="size-6" />
-          <span className="ledger-label">Cookd · Generated draft</span>
+          <span className="ledger-label">Cookd · Generated from your year</span>
         </span>
         <Badge variant="brass" className="gap-1.5">
           <Sparkles className="size-3" />
@@ -44,9 +44,9 @@ export function ReviewDraftPreview() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-lg font-medium tracking-tight">
-              2026 H1 Performance Review
+              2026 Performance Review
             </h3>
-            <p className="ledger-label mt-1.5">Executive summary</p>
+            <p className="ledger-label mt-1.5">Drafted from 24 kept wins</p>
           </div>
           {/* Tone chip — styled like a selector so it reads as adjustable. */}
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">
@@ -56,9 +56,9 @@ export function ReviewDraftPreview() {
           </span>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-          Over the first half of 2026, I drove improvements across customer
-          impact, technical depth, collaboration, and mentorship — several
-          backed by clear before-and-after numbers.
+          This year I shipped measurable improvements across reliability,
+          onboarding, and team growth — several backed by clear
+          before-and-after numbers.
         </p>
         <hr className="rule-brass" aria-hidden />
         <ul className="flex flex-col gap-2.5">
@@ -75,6 +75,10 @@ export function ReviewDraftPreview() {
             </li>
           ))}
         </ul>
+        <p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">
+          Review draft · promotion-readiness report · resume bullets — grounded
+          in the year you actually kept, exported to PDF.
+        </p>
       </div>
     </div>
   );

@@ -41,9 +41,9 @@ export function Reveal({
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
-  // Cast the polymorphic tag to a concrete component type. This keeps the public
-  // `as` API while sidestepping the global JSX augmentation that @react-three/fiber
-  // adds (which otherwise resolves intrinsic children/ref props to `never`).
+  // Cast the polymorphic tag to a concrete component type to keep the public
+  // `as` API with simple prop typing. (Originally also sidestepped the global
+  // JSX augmentation of the since-removed @react-three/fiber dependency.)
   const Tag = asTag as unknown as ComponentType<{
     ref?: Ref<HTMLElement>;
     className?: string;

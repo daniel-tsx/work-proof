@@ -32,7 +32,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
-          <Button variant="ghost" render={<Link href="/login" />}>
+          {/* Hidden on the narrowest screens so the header never overflows;
+              the primary CTA and the footer still route to sign-in. */}
+          <Button
+            variant="ghost"
+            className="hidden sm:inline-flex"
+            render={<Link href="/login" />}
+          >
             Sign in
           </Button>
           <Button render={<Link href="/signup" />}>Start your record</Button>

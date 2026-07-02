@@ -145,10 +145,10 @@ const onSubmit = (values) =&gt; startTransition(async () =&gt; {
         </p>
       </div>
 
-      <h2 id="motion">Motion &amp; 3D</h2>
+      <h2 id="motion">Motion</h2>
       <ul>
         <li><strong>GSAP</strong> (<code>gsap</code> + <code>@gsap/react</code>) drives landing motion via reusable <code>&lt;Reveal&gt;</code> (scroll rise+fade) and <code>&lt;Counter&gt;</code> (ticking numbers). All <code>prefers-reduced-motion</code>-aware.</li>
-        <li><strong>Optional 3D hero seal:</strong> <code>HeroSealStage</code> renders the SVG seal and swaps in <code>HeroSeal3D</code> (React-Three-Fiber + drei, loads <span class="path">public/models/seal.glb</span>) when <code>HERO_3D_ENABLED</code> is true. A <code>SealErrorBoundary</code> guards WebGL failure.</li>
+        <li><strong>"A Year, Kept" timeline:</strong> the landing threads a year-spine (<code>Spine</code>/<code>MonthMarker</code> in <span class="path">src/components/marketing/timeline.tsx</span>) whose progress line draws with scroll where <code>animation-timeline: scroll()</code> is supported (<code>.wp-spine-progress</code>). The old flag-gated 3D hero seal (React-Three-Fiber) was removed 2026-07-02.</li>
       </ul>
 
       <h2 id="patterns">Key UI patterns</h2>

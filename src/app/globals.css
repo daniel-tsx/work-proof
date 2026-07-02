@@ -317,6 +317,28 @@
   50% { transform: scale(1.025); }
 }
 
+/* The year spine — a hairline rail whose evergreen progress line draws with
+   scroll where scroll-driven animations are supported. Elsewhere (and under
+   reduced motion) the overlay simply covers the rail, so the spine renders as
+   a full evergreen thread — the finished state, never a missing one. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .wp-spine-progress {
+      transform-origin: top;
+      animation: wp-spine linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes wp-spine {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+  }
+}
+
 /* Respect reduced-motion: GSAP reveals fall back to fully visible. */
 @media (prefers-reduced-motion: reduce) {
   .wp-reveal {

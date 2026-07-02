@@ -86,7 +86,7 @@ hidden by a missing animation. All of it is gated behind
 | Surface | Version |
 | --- | --- |
 | Marketing header / navbar | **Animated** lockup (`<Logo animated />`) |
-| Landing hero | New mark inside the existing GSAP set-piece (stamp + light sweep) |
+| Landing final CTA | **Static** mark (the hero is typographic since the "A Year, Kept" redesign) |
 | Branded loader (`SealLoader`) | **Animated + idle** mark |
 | Favicon, app icons, OG image, Apple icon | **Static** only — never animated |
 | Sidebar, auth panel, footer, error/404 watermark | **Static** |
@@ -115,7 +115,8 @@ everywhere dense, repeated, or small stays static.
 
 ## Future ideas
 
-- Regenerate the optional 3D hero model (`public/models/seal.glb`) to the new
-  ledger geometry if `HERO_3D_ENABLED` is ever turned on — it still encodes the old
-  coin.
 - A seasonal "stamped" variant (a faint debossed date) for year-in-review exports.
+
+(The optional 3D hero seal and its `public/models` pipeline were removed with
+the "A Year, Kept" landing redesign, 2026-07-02 — recover from git history if a
+3D brand moment ever returns.)
