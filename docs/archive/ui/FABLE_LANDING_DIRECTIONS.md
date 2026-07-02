@@ -1,7 +1,9 @@
 # Cookd — Fable Landing Design Directions
 
-Status: **planned** · Created: **2026-07-02** · Author: Claude Fable 5 (design pass)
-· Owner decision pending
+Status: **historical** · Created: **2026-07-02** · Author: Claude Fable 5 (design pass)
+· Decision: **"A Year, Kept" (Direction 4) chosen and shipped 2026-07-02**; the
+`/design-directions/*` prototype routes referenced below were removed after the
+redesign landed.
 
 Five landing-page design directions for Cookd, each built as an isolated,
 full-page prototype under `/design-directions/*`. **None of them touch the

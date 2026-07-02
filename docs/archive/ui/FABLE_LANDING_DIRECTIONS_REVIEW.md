@@ -1,11 +1,11 @@
 # Fable Landing Directions — Quality Review
 
-Status: **current** · Reviewed: **2026-07-02** · Reviewer: Claude Fable 5
+Status: **historical** · Reviewed: **2026-07-02** · Reviewer: Claude Fable 5
 (self-review of the five prototypes against the brief and the
-`eastbase-premium-ui` gates)
+`eastbase-premium-ui` gates). **"A Year, Kept" was chosen and shipped
+2026-07-02; the prototype routes are gone.**
 
 Companion to [`FABLE_LANDING_DIRECTIONS.md`](FABLE_LANDING_DIRECTIONS.md).
-Live prototypes at `/design-directions` (noindex, not in the sitemap).
 
 ## Gate results (all five prototypes)
 
