@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FileText, Inbox, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Seal } from "@/components/brand";
+import { CaptureCard } from "@/components/marketing/capture-card";
+import { MonthMarker, Spine } from "@/components/marketing/timeline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,24 +15,6 @@ export const metadata: Metadata = {
     "See how a messy work recap becomes organized wins, goals, and learning — then a review-ready draft. Grounded in your own work, and always yours to review.",
   alternates: { canonical: "/example" },
 };
-
-const FLOW = [
-  {
-    icon: Inbox,
-    title: "Paste a messy recap",
-    body: "Drop in whatever you remember — shipped work, goals you're chasing, things you learned.",
-  },
-  {
-    icon: Sparkles,
-    title: "Cookd sorts it",
-    body: "AI splits it into wins, goals, and learning drafts you review before anything is saved.",
-  },
-  {
-    icon: FileText,
-    title: "Make your case",
-    body: "Turn the organized record into review drafts, readiness reports, and resume bullets — like the draft below.",
-  },
-];
 
 function H({ children }: { children: React.ReactNode }) {
   return (
@@ -47,9 +31,9 @@ export default function ExampleBragDocPage() {
         <div>
           <Badge variant="brass">Example output</Badge>
           <p className="mt-2 text-sm text-muted-foreground">
-            How a few weeks of messy notes become organized career evidence.
-            Yours stays grounded in your own work — and it&rsquo;s yours to
-            review.
+            How twenty-second captures, kept across a year, become a
+            review-ready draft. Yours stays grounded in your own work —
+            and it&rsquo;s yours to review.
           </p>
         </div>
         <Button render={<Link href="/signup" />}>
@@ -58,29 +42,27 @@ export default function ExampleBragDocPage() {
         </Button>
       </div>
 
-      {/* From messy recap → organized evidence → review-ready draft */}
-      <div className="mb-8 overflow-hidden rounded-2xl border border-border shadow-archive">
-        <div className="grid gap-px bg-border sm:grid-cols-3">
-          {FLOW.map((step, i) => (
-            <div key={step.title} className="flex flex-col gap-3 bg-card p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground ring-1 ring-brass/20">
-                  <step.icon className="size-4" />
-                </div>
-                <span className="font-display text-2xl font-medium tabular-nums text-border">
-                  0{i + 1}
-                </span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <h2 className="font-display text-base font-medium">
-                  {step.title}
-                </h2>
-                <p className="text-sm text-muted-foreground text-pretty">
-                  {step.body}
-                </p>
-              </div>
-            </div>
-          ))}
+      {/* During the year → December: the capture that feeds the draft below */}
+      <div className="relative mb-10">
+        <Spine className="top-1.5 bottom-1.5 left-[5px]" />
+        <div className="flex flex-col gap-8">
+          <div>
+            <MonthMarker month="During the year — captured in ~20s" />
+            <CaptureCard
+              className="mt-4 ml-7"
+              paste="“shipped the onboarding rework today — drop-off was brutal, new flow looks way better. first-week activation 41% → 52%”"
+              kept="Reduced onboarding drop-off · activation 41% → 52%"
+              register="Win · Customer impact · one of 24 kept this year"
+            />
+          </div>
+          <div>
+            <MonthMarker month="December — review season" />
+            <p className="mt-3 ml-7 text-sm text-muted-foreground text-pretty">
+              One click turns the kept year into the draft below — grounded
+              only in the captured wins, with missing numbers asked for, never
+              invented.
+            </p>
+          </div>
         </div>
       </div>
 
