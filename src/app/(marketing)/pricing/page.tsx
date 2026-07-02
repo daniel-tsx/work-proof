@@ -90,14 +90,14 @@ export default function PricingPage() {
           </Reveal>
           <Reveal as="h1" delay={0.06}>
             <span className="mt-4 block font-display text-4xl font-medium tracking-tight text-balance text-letterpress sm:text-5xl">
-              Start free. Upgrade when a review is on the line.
+              The record is free. December is Pro.
             </span>
           </Reveal>
           <Reveal as="p" delay={0.12}>
             <span className="mx-auto mt-4 block max-w-xl text-lg text-muted-foreground text-pretty">
-              Building your work memory by hand — wins, goals, and learning — is
-              always free. Pro adds the AI coach and exports you want exactly
-              when promotion or review season hits.
+              Keeping the year by hand — wins, goals, and learning — is always
+              free. Pro is the AI coach and exports you reach for when the
+              record has to become a case.
             </span>
           </Reveal>
         </div>
@@ -113,7 +113,7 @@ export default function PricingPage() {
                 <div className="flex flex-col gap-1.5">
                   <span className="ledger-label">Free</span>
                   <p className="text-sm text-muted-foreground">
-                    For building the habit and getting value on day one.
+                    For keeping the year — enough for the whole habit, no card.
                   </p>
                 </div>
                 <div className="flex items-baseline gap-1.5">
@@ -142,7 +142,7 @@ export default function PricingPage() {
                   <div className="flex flex-col gap-1.5">
                     <span className="ledger-label text-brass">Pro</span>
                     <p className="text-sm text-muted-foreground">
-                      For when a promotion, raise, or review is on the line.
+                      For review season — when the kept year becomes a case.
                     </p>
                   </div>
                   <Badge variant="brass">{PRO_PRICING.year.note}</Badge>
@@ -240,14 +240,14 @@ export default function PricingPage() {
       <section>
         <div className="mx-auto w-full max-w-6xl px-4 py-20 text-center sm:px-6 lg:px-8">
           <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium tracking-tight text-balance sm:text-4xl">
-            Your next review is closer than it feels.
+            Start your year mid-year.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground text-pretty">
-            Start a private record of your impact today — free, no card, takes a
-            minute.
+            The record doesn&rsquo;t care when you begin — free, no card, takes
+            a minute. December takes care of itself.
           </p>
           <Button size="lg" className="mt-6" render={<Link href="/signup" />}>
-            Start your record
+            Start your year
             <ArrowRight data-icon="inline-end" />
           </Button>
         </div>
