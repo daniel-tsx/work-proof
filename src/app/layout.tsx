@@ -38,7 +38,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Cookd — keep the receipts on everything you cook at work",
+    default: "Cookd — a year of your work, kept",
     template: "%s · Cookd",
   },
   description: SITE_DESCRIPTION,

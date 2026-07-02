@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { BRAND, SEAL_SVG } from "@/lib/seo";
 
 export const alt =
-  "Cookd — keep the receipts on your best work. A private record of your work wins, turned into review drafts, promotion cases, and resume bullets.";
+  "Cookd — two minutes now, a promotion case in December. A private work memory that turns kept wins into review drafts, promotion cases, and resume bullets.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -53,29 +53,81 @@ export default function OpengraphImage() {
           </div>
         </div>
 
-        {/* Value proposition */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 1000 }}>
+        {/* Value proposition — the landing hero's year-kept hook */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 1010 }}>
           <div
             style={{
               display: "flex",
-              fontSize: 74,
-              lineHeight: 1.04,
+              flexDirection: "column",
+              fontSize: 66,
+              lineHeight: 1.08,
               color: BRAND.ink,
               letterSpacing: -2,
             }}
           >
-            Keep the receipts on your best work
+            <div style={{ display: "flex" }}>Two minutes now.</div>
+            <div style={{ display: "flex" }}>A promotion case in December.</div>
           </div>
-          <div style={{ display: "flex", fontSize: 30, lineHeight: 1.4, color: "#5c554d", maxWidth: 880 }}>
-            Capture your work wins, then turn them into review drafts, promotion
-            cases, and resume bullets — with AI that only ever uses what you
-            actually did.
+          <div style={{ display: "flex", fontSize: 29, lineHeight: 1.4, color: "#5c554d", maxWidth: 900 }}>
+            Cookd is your private work memory — wins kept when they happen,
+            turned into review drafts, promotion cases, and resume bullets.
           </div>
         </div>
 
-        {/* Footer */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ display: "flex", height: 1, backgroundColor: "rgba(176,137,76,0.5)" }} />
+        {/* Footer — the year line (the landing's spine motif), then the credit */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div style={{ display: "flex", position: "relative", height: 42 }}>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 5,
+                height: 1,
+                backgroundColor: "rgba(176,137,76,0.5)",
+                display: "flex",
+              }}
+            />
+            {(
+              [
+                ["FEBRUARY", "flex-start"],
+                ["JULY", "center"],
+                ["DECEMBER", "flex-end"],
+              ] as const
+            ).map(([month, align]) => (
+              <div
+                key={month}
+                style={{
+                  display: "flex",
+                  flex: 1,
+                  flexDirection: "column",
+                  alignItems: align,
+                  gap: 9,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: 16,
+                    letterSpacing: 2.5,
+                    color: "#8a8378",
+                  }}
+                >
+                  {month}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    width: 11,
+                    height: 11,
+                    borderRadius: 999,
+                    border: `2px solid ${BRAND.brass}`,
+                    backgroundColor: BRAND.paper,
+                  }}
+                />
+              </div>
+            ))}
+          </div>
           <div
             style={{
               display: "flex",

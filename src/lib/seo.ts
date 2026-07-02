@@ -11,7 +11,7 @@ export const SITE_URL =
 
 export const SITE_NAME = "Cookd";
 
-export const SITE_TAGLINE = "Keep the receipts on your best work";
+export const SITE_TAGLINE = "A year of your work, kept";
 
 /** ~155 chars — fits a meta description without truncation. */
 export const SITE_DESCRIPTION =
