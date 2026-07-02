@@ -95,7 +95,7 @@ export function AuthForm({ mode }: Props) {
         </h1>
         <p className="text-sm text-muted-foreground">
           {isSignup
-            ? "Start keeping the receipts on everything you cook."
+            ? "Two minutes when something ships. A case when it counts."
             : "Sign in to pick up where you left off."}
         </p>
       </div>
