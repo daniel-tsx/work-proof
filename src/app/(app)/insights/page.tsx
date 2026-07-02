@@ -78,9 +78,9 @@ export default async function InsightsPage() {
             <EmptyMedia variant="icon">
               <TrendingUp />
             </EmptyMedia>
-            <EmptyTitle>No data yet</EmptyTitle>
+            <EmptyTitle>Nothing kept yet</EmptyTitle>
             <EmptyDescription>
-              Capture a few wins and your trends, themes, and skill patterns will
+              Keep a few wins and your trends, themes, and skill patterns will
               appear here.
             </EmptyDescription>
           </EmptyHeader>

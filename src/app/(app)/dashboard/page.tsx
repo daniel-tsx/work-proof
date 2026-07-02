@@ -69,9 +69,9 @@ export default async function DashboardPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Your archive"
+        eyebrow="Your year, kept"
         title={`Welcome back, ${firstName}`}
-        description="A calm overview of everything you've cooked. Capture wins as they happen, and review season takes care of itself."
+        description="A calm overview of the year so far. Keep a win when it happens — weekly or whenever — and review season takes care of itself."
       >
         <Button variant="outline" render={<Link href="/wins/quick" />}>
           <Wand2 data-icon="inline-start" />
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
           <div className="flex flex-col gap-1">
             <span className="ledger-label flex items-center gap-1.5">
               <Trophy className="size-3 text-brass" />
-              Total wins captured
+              Wins kept
             </span>
             <span className="font-display text-5xl font-medium tabular-nums text-letterpress">
               <Counter value={data.totalWins} />
@@ -128,7 +128,7 @@ export default async function DashboardPage() {
             <p className="mt-1 max-w-xs text-sm text-muted-foreground text-pretty">
               {hasWins
                 ? "Each entry is reusable evidence for review season."
-                : "Capture your first win — it only takes a minute."}
+                : "Keep your first win — it takes about twenty seconds."}
             </p>
           </div>
 

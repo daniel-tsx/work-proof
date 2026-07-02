@@ -104,6 +104,11 @@ export default async function WinsPage({
             <section key={month.key}>
               <div className="mb-4 flex items-center gap-4">
                 <div className="flex shrink-0 items-baseline gap-3">
+                  {/* Month stop — echoes the landing's year-spine markers. */}
+                  <span
+                    className="size-2.5 shrink-0 self-center rounded-full border-2 border-brass bg-background"
+                    aria-hidden
+                  />
                   <h2 className="font-display text-lg font-medium tracking-tight">
                     {month.label}
                   </h2>
