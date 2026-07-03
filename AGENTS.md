@@ -1,167 +1,128 @@
-# AGENTS.md
+# AGENTS.md — Cookd
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+Status: **current** · Last verified: **2026-07-03**
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+The operating guide for any coding agent (Claude Code, Fable, Opus, Sonnet,
+Codex, Cursor, …) working in this repository. Behavioral guidelines for Claude
+Code live in [`CLAUDE.md`](CLAUDE.md); this file is the **project-specific**
+layer: what Cookd is, what to read per task, what "good" means here, and where
+the hard boundaries are.
 
-## 1. Think Before Coding
+## 1. Project identity
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**Cookd** (`https://www.cookd.work`) is a private **work-memory** tool: capture
+work wins, goals, and learning before they're forgotten, and turn them into
+career evidence — brag docs, performance-review drafts, promotion packets,
+resume bullets, manager updates. Built for knowledge workers with formal
+reviews (beachhead: software engineers and tech ICs). It is **not** a daily
+planner — the voice is "come back after a week or three; your year is kept."
 
-Before implementing:
+- Operated by **Eastbase Studio** (`https://eastbase.studio`,
+  support `support@eastbase.studio`). Repo folder/package name `work-proof` is
+  the legacy internal name; the product is Cookd everywhere user-facing.
+- **Stage:** MVP, deployed to `www.cookd.work` on Vercel + Neon,
+  pre-public-launch, **zero public traction** — never invent users, revenue,
+  testimonials, or logos.
+- **Money:** optional Free/Pro via Lemon Squeezy ($9/mo · $90/yr), entirely
+  env-flagged. **AI:** Google Gemini via the Vercel AI SDK, grounded only in
+  the user's own data, deterministic fallback with no key.
+- Full orientation: [`docs/agents/REPO_KNOWLEDGE_MAP.md`](docs/agents/REPO_KNOWLEDGE_MAP.md).
+  Current stack/env truth: [`docs/AGENT_START_HERE.md`](docs/AGENT_START_HERE.md).
 
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+## 2. Operating principles
 
-## 2. Simplicity First
+1. **Inspect before editing.** `git status` first; never revert or overwrite
+   work you didn't make. Read the docs mapped to your task (§3) before code.
+2. **Trust code over docs.** On conflict, follow the code, fix the doc, and say
+   so in your summary.
+3. **Surgical changes.** Every changed line traces to the request. Match
+   existing patterns (owner-scoped queries, Zod validators, base-ui `render`
+   props, design tokens). Don't refactor or restyle adjacent code.
+4. **Preserve the product's voice.** No generic SaaS output — copy, UI, and
+   docs follow the "Editorial Archive" signature and the year-kept voice, not a
+   template. Claude Code sessions must apply the `eastbase-premium-ui` skill
+   for any UI work; other agents read
+   [`docs/features/DESIGN_SYSTEM.md`](docs/features/DESIGN_SYSTEM.md) and match it.
+5. **No unsupported claims**, anywhere — marketing, UI, docs, llms files.
+6. **Never touch production** (data, live billing, real payments, domain/DNS,
+   production env vars) without explicit instruction in the current session.
+7. **Never expose secrets.** `.env` points at real services — don't print or
+   commit its values.
+8. **Verify before done:** `pnpm typecheck` + `pnpm lint`, plus `pnpm build`
+   for route/RSC/metadata changes. There is **no test suite** — never claim
+   tests pass.
+9. **Commit per task** with a conventional message when the task calls for it;
+   **never push** unless explicitly instructed.
+10. **Update docs with behavior.** Architecture, routes, env vars, schema,
+    auth/billing/security, or user-visible changes → update the matching doc
+    (and `docs/AGENT_START_HERE.md`'s tables) in the same change.
+11. **Windows shell:** prefer `cmd.exe` syntax (`&&`, `set FOO=bar`), not
+    PowerShell. Package manager is **pnpm**.
 
-**Minimum code that solves the problem. Nothing speculative.**
+## 3. Required reading by task type
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
-## Additional Rules
-
-- Always check the latest documentation when implementing new features and upgrade packages when newer versions are available.
-- Prefer pnpm as the package manager for new projects.
-- Always review existing implementations in the project to ensure consistent patterns across the app.
-- Write clean code following best practices and optimize for performance.
-- Don't use linear gradient background unless I tell you or it's a really necessary case
-- Prefer to use color on project's design system over custom color
-
-## Windows shell (Command Prompt)
-
-**Prefer `cmd.exe` for all terminal commands on Windows** — not PowerShell.
-
-| Do (cmd) | Don't (PowerShell) |
+| Task | Read first (in order) |
 | --- | --- |
-| `cmd /c "cd /d path && pnpm test"` | `cd path; pnpm test` |
-| `set FOO=bar && command` | `$env:FOO = "bar"; command` |
-| Chain with `&&` | Chain with `;` or pipelines when unnecessary |
+| Any task | [`docs/AGENT_START_HERE.md`](docs/AGENT_START_HERE.md) + this file |
+| Landing / marketing page work | [`docs/features/DESIGN_SYSTEM.md`](docs/features/DESIGN_SYSTEM.md) · [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §3–4 (positioning/messaging) · current `src/app/(marketing)/page.tsx` · [playbook](docs/agents/playbooks/landing-redesign.md) |
+| App/dashboard UI or states | [`docs/features/DESIGN_SYSTEM.md`](docs/features/DESIGN_SYSTEM.md) · [`docs/features/ARCHITECTURE.md`](docs/features/ARCHITECTURE.md) · the feature's components |
+| Feature work (data + UI) | [`docs/features/ARCHITECTURE.md`](docs/features/ARCHITECTURE.md) · `src/db/schema/*` · the relevant `docs/features/*` doc |
+| AI flows | [`docs/features/AI.md`](docs/features/AI.md) · `src/lib/ai/provider.ts` · [`docs/features/BILLING.md`](docs/features/BILLING.md) (credit gating) |
+| Billing / pricing | [`docs/features/BILLING.md`](docs/features/BILLING.md) · `src/lib/billing/plans.ts` · [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §11 |
+| Security / access review | [`docs/agents/playbooks/security-and-access-review.md`](docs/agents/playbooks/security-and-access-review.md) · [`docs/architecture/api-review-upstash.md`](docs/architecture/api-review-upstash.md) · [`docs/features/ADMIN.md`](docs/features/ADMIN.md) |
+| Content / copy update | [`docs/agents/playbooks/product-content-audit.md`](docs/agents/playbooks/product-content-audit.md) · [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §4 + §10 |
+| SEO / AI discoverability | [`docs/operations/SEO_LAUNCH_CHECKLIST.md`](docs/operations/SEO_LAUNCH_CHECKLIST.md) · [`docs/operations/ai-discoverability.md`](docs/operations/ai-discoverability.md) |
+| Launch polish / readiness | [`docs/agents/playbooks/final-launch-polish.md`](docs/agents/playbooks/final-launch-polish.md) · [`docs/operations/DEPLOY.md`](docs/operations/DEPLOY.md) |
+| Blog / long-form marketing | [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §9–10 (Claude Code: `eastbase-blog-post` skill) |
+| Architecture doc updates | [`docs/agents/playbooks/architecture-update.md`](docs/agents/playbooks/architecture-update.md) |
 
-Only use PowerShell when the user explicitly requests it.
+Playbooks (step-by-step methods): [`docs/agents/playbooks/`](docs/agents/playbooks/).
+Copy-paste task prompts: [`docs/agent-prompts/`](docs/agent-prompts/README.md).
 
-**Important:** This file guides command *syntax*. Cursor may still spawn PowerShell for the agent shell on Windows. To change that, see **Cursor shell setup** below and `.vscode/settings.json` in this repo.
+## 4. Quality standards
 
-### Cursor shell setup (Windows)
+Full bar with pass/fail examples:
+[`docs/agents/PROJECT_QUALITY_BAR.md`](docs/agents/PROJECT_QUALITY_BAR.md). The short version:
 
-1. **Workspace** — this repo includes `.vscode/settings.json` with `terminal.integrated.automationProfile.windows` → `cmd.exe`.
-2. **User settings** — in `%APPDATA%\Cursor\User\settings.json`, add the same `automationProfile` (your `defaultProfile` alone does not control the agent):
-   ```json
-   "terminal.integrated.automationProfile.windows": {
-     "path": "C:\\Windows\\System32\\cmd.exe"
-   }
-   ```
-3. **Cursor Settings** — enable **Legacy Terminal Tool** (`Ctrl+Shift+J` → Agents; exact menu label varies by version), then restart Cursor and run **Terminal: Kill All Terminals**.
-4. **Optional user setting** (forum-reported, not official docs): `"cursor.useLegacyTerminalTool": true`
-5. **Project rule** — `.cursor/rules/windows-cmd-shell.mdc` reinforces cmd syntax every session.
+- **Copy is Cookd-specific** (wins, kept, evidence, review-ready) — never
+  "Supercharge your productivity".
+- **UI carries the signature:** warm paper + evergreen + sparse brass, Fraunces
+  display + ledger-mono labels, bespoke SVG charts, designed
+  empty/loading/error states (`ArchiveState`, `Skeleton`, `SealLoader`). No
+  gradient backgrounds, no off-token colors.
+- **Every new query/action is owner-scoped** (`userId` filter; mutations match
+  `(id, userId)`); entitlement checks precede AI credit consumption.
+- **AI output is grounded** — no invented metrics, ever; every flow keeps a
+  deterministic fallback and returns a `source` tag.
+- **Responsive + accessible + reduced-motion-aware**, verified in the browser.
+- **Honest reporting:** separate "verified" from "assumed"; name any doc/code
+  drift you found.
 
-If commands still run in PowerShell, that is a known Cursor Windows limitation; keep using cmd-compatible syntax anyway.
+## 5. Safety & commercial guardrails
 
-## Documentation as Working Memory
+**Human-only (flag, never attempt):** domain/DNS, production env vars, live
+Lemon Squeezy store/webhook config, real payments/refunds, Resend sender
+verification, Google OAuth console, legal sign-off, publishing/announcing.
 
-Use docs as durable project memory, but verify against code before acting.
+**Explicit-instruction-only:** production DB access or migrations, `db:seed`
+anywhere non-local, changing prices/limits in `plans.ts`, changing auth config,
+pushing to any remote.
 
-- Before starting non-trivial work, read `README.md`, `docs/AGENT_START_HERE.md` if present, and any feature doc directly related to the task.
-- For UI, pages, or styling changes, also read `docs/features/DESIGN_SYSTEM.md` for layout patterns and tokens.
-- Treat docs as guidance, not absolute truth. If docs and code disagree, trust the code, surface the mismatch, and update the doc only if the task changes durable behavior.
-- Update docs when changing architecture, routes/APIs, environment variables, database schema, billing/auth/security behavior, testing commands, or user-visible feature behavior.
-- Do not update docs for incidental implementation details, temporary debugging, tiny refactors, or changes that are already obvious from code/tests.
-- Every new or edited doc should make its status clear: `current`, `planned`, `shipped`, `historical`, or `superseded`.
-- Prefer one current source-of-truth doc per feature. Move completed plans and stale reviews to `docs/archive/` instead of leaving them beside current operational docs.
+**Security work is defensive** — access-control review, ownership validation,
+webhook integrity, rate-limit review, negative-path authorization tests. No
+offensive framing, no destructive testing. Billing work is **test mode only**.
 
-## UI work
+**Data sensitivity:** this product stores private career data. Keep the privacy
+posture (no session replay, id+email identify only, `sendDefaultPii: false`);
+never widen data collection casually.
 
-For ANY user-facing UI in this repo — pages, components, charts, tables,
-and especially empty / loading / error states — follow the `eastbase-premium-ui`
-skill before writing or editing. Read it via the Skill tool; don't reproduce
-generic shadcn/SaaS defaults from memory.
+## 6. Commands
 
-The skill is the studio **method + invariants**; Cookd's own **signature** lives in
-`docs/features/DESIGN_SYSTEM.md` and the design tokens in `src/app/globals.css`. Apply
-the method *through* Cookd's signature — keep its "Editorial Archive" identity (warm
-paper, evergreen, brass, Fraunces + ledger mono, no gradient backgrounds); never swap
-in another product's palette or metaphor.
+```bash
+pnpm install     pnpm dev          # setup + run (http://localhost:3000)
+pnpm typecheck   pnpm lint         # required before ending any task
+pnpm build                         # required for route/RSC/metadata changes
+pnpm db:generate | db:migrate | db:push | db:studio | db:seed   # Drizzle
+```
 
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-
-<!-- END:nextjs-agent-rules -->
-
-## Reviewing changes
-
-When reviewing a PR, diff, branch, or an agent's changes in this repo — and before
-declaring any non-trivial change done — apply the `eastbase-review-pr` skill as an overlay
-on your normal review: check Eastbase product, auth, billing, AI-cost, data-safety, and UX
-risk, not just code cleanliness. Read it via the Skill tool. It is a review overlay only —
-it does not change how you implement.
-
-## Launch readiness
-
-When preparing to launch, publish, announce, sell, or meaningfully update this product —
-and before you call it ready to ship — apply the `eastbase-launch-check` skill as a pre-launch
-readiness gate: check the core flow, auth, billing/entitlement, env/deploy, public claims,
-and AI cost, and return a launch verdict with blockers vs follow-ups, not just a thumbs-up.
-Read it via the Skill tool. It is a readiness gate, not a security or legal audit — run it
-only when a launch / go-live check is wanted, not for ordinary implementation.
-
-## Writing content
-
-When writing, reviewing, improving, or repurposing a blog post or long-form content for this
-product — a product story, dogfooding note, build-in-public post, launch essay, AI/dev
-workflow post, or an X / LinkedIn / Reddit adaptation — apply the `eastbase-blog-post` skill:
-write in the Eastbase voice (practical, honest, specific, founder/dev — useful even if the
-reader never buys), keep the product in the background, and cut hype, invented metrics, and
-generic AI-writing tells. Read it via the Skill tool. It is a writing-taste layer, not an SEO
-generator or sales copy — use it for content, not for UI, code review, launch audits, or
-short marketing/page copy.
+No test script exists. Seed login: `demo@cookd.work` / `cookd-demo`.

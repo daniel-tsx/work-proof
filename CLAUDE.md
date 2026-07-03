@@ -2,6 +2,10 @@
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
+**Project-specific operating guide:** [`AGENTS.md`](AGENTS.md) — Cookd's
+identity, task→docs reading matrix, quality standards, and safety guardrails.
+Read it alongside `docs/AGENT_START_HERE.md` at the start of every session.
+
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
 ## 1. Think Before Coding
