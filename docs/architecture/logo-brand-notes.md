@@ -24,7 +24,7 @@ ornament.
 - **Keeps equity, fixes the flaws.** The old mark was three thin concentric rings +
   an empty arc "C": it muddied at 16px and said nothing about the product. The new
   mark keeps the coin/brass/evergreen family (so the favicon, OG image, auth panel,
-  loader, error states, and 3D hero stay coherent) but replaces the noise with one
+  loader, and error states stay coherent) but replaces the noise with one
   confident, meaningful silhouette that survives downscaling.
 - **Scales.** One rim + a bold bracket. At 16px the faint entries fall away and the
   C-bracket-in-a-coin still reads.

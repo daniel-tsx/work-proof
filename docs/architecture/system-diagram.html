@@ -395,7 +395,7 @@
             <div class="node">App / dashboard<small>(app): wins · projects · cycles · insights · prep · reflect · brag-docs · billing · settings</small></div>
             <div class="node">Admin<small>(admin): ADMIN_EMAIL-gated dashboard</small></div>
             <div class="node">Forms<small>React Hook Form + Zod</small></div>
-            <div class="node">3D hero seal<small>R3F + GSAP · flag-gated</small></div>
+            <div class="node">Landing motion<small>GSAP · "A Year, Kept" timeline</small></div>
           </div>
         </div>
 
@@ -655,7 +655,7 @@ traffic+vitals⇢ Vercel Analytics + Speed Insights</code></pre>
             <tr><th>Layer</th><th>What it does</th><th>Key files</th><th>Deep-dive doc</th><th>Watch</th></tr>
           </thead>
           <tbody>
-            <tr><td><b>Client</b></td><td>Pages, components, forms; mostly RSC with islands of client UI</td><td><code>src/app/**</code>, <code>src/components/**</code></td><td><a href="frontend-architecture.html">frontend</a></td><td>Flag-gated 3D hero; no CSP tuning yet.</td></tr>
+            <tr><td><b>Client</b></td><td>Pages, components, forms; mostly RSC with islands of client UI</td><td><code>src/app/**</code>, <code>src/components/**</code></td><td><a href="frontend-architecture.html">frontend</a></td><td>No CSP tuning yet.</td></tr>
             <tr><td><b>Edge / Vercel</b></td><td>Hosting, proxy rate-limit, rewrites, cron, web analytics</td><td><code>src/proxy.ts</code>, <code>next.config.ts</code>, <code>vercel.json</code></td><td><a href="deployment.html">deployment</a></td><td>Previews bypass any future CF rules.</td></tr>
             <tr><td><b>Application</b></td><td>Server Actions, 3 route handlers, validators, services</td><td><code>src/lib/actions/*</code>, <code>src/app/api/*</code></td><td><a href="backend-architecture.html">backend</a> · <a href="api.html">api</a></td><td>Server Actions aren't IP-limited (auth burst is inside actions).</td></tr>
             <tr><td><b>Auth</b></td><td>Sessions, guards, login/reset/verify, admin gate</td><td><code>src/lib/auth.ts</code>, <code>session.ts</code>, <code>admin/auth.ts</code></td><td><a href="authentication.html">authentication</a></td><td>Local email/password sign-in 500s seen in dev.</td></tr>

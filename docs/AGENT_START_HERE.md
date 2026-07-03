@@ -10,12 +10,17 @@ here and note it in your summary.
 ## Read order
 
 1. **This file** — current truth + where to look.
-2. [`README.md`](../README.md) — setup, scripts, env vars.
-3. [`docs/features/ARCHITECTURE.md`](features/ARCHITECTURE.md) — how the app is
+2. [`AGENTS.md`](../AGENTS.md) — the project operating guide: identity,
+   task→docs matrix, quality standards, guardrails. The agent system around it
+   (knowledge map, quality bar, playbooks, reusable prompts, skill specs) lives
+   in [`agents/`](agents/), [`agent-prompts/`](agent-prompts/README.md), and
+   [`skills/`](skills/README.md).
+3. [`README.md`](../README.md) — setup, scripts, env vars.
+4. [`docs/features/ARCHITECTURE.md`](features/ARCHITECTURE.md) — how the app is
    put together and where future work plugs in.
-4. [`docs/features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — **only** for
+5. [`docs/features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — **only** for
    UI / page / styling work (tokens, shadcn config, base-ui conventions).
-5. [`docs/README.md`](README.md) — the docs index + maintenance rules.
+6. [`docs/README.md`](README.md) — the docs index + maintenance rules.
 
 Then read the feature doc(s) for the area you're touching, if any exist.
 
@@ -116,10 +121,12 @@ As of last-verified date:
 - **Operational docs** → `docs/operations/` (runbooks, setup, testing,
   observability, deploy, security ops). Has [`DEPLOY.md`](operations/DEPLOY.md).
 - **Strategy docs** → `docs/strategy/` (roadmap, product/growth planning that
-  still guides decisions). *Empty today.*
-- **Archived / historical** → `docs/archive/{implementation,reviews,ui}/`
-  (completed plans, old audits/reviews, shipped revamp specs). *Empty today.*
-  Never delete docs — move stale/completed ones here.
+  still guides decisions): `ROADMAP.md`, `LAUNCH_MARKETING_PLAN_2026.md` (the
+  current marketing plan).
+- **Archived / historical** → `docs/archive/{implementation,reviews,strategy,ui}/`
+  (completed plans, old audits/reviews, superseded strategy, shipped revamp
+  specs). Holds the superseded 2026-06-21 marketing plan and the shipped Fable
+  landing-direction docs. Never delete docs — move stale/completed ones here.
 
 See [`docs/README.md`](README.md) for the full index and folder rules.
 

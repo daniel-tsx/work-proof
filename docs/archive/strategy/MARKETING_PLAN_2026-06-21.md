@@ -1,6 +1,13 @@
-# Cookd — Marketing Plan
+# Cookd — Marketing Plan (superseded)
 
-Status: **current** · Last updated: **2026-06-21** · Owner: Daniel (Eastbase Studio)
+Status: **superseded** · Last updated: **2026-06-21** · Owner: Daniel (Eastbase Studio)
+
+> **Superseded 2026-06-22** by
+> [`../../strategy/LAUNCH_MARKETING_PLAN_2026.md`](../../strategy/LAUNCH_MARKETING_PLAN_2026.md),
+> which explicitly replaces this plan. Kept for history. Some claims below were
+> true when written but are stale now (e.g. "no privacy policy in the repo" —
+> `/privacy`, `/terms`, `/refund-policy` have shipped since). Do not act on this
+> doc; use the current plan.
 
 A practical, solo-builder marketing plan for **Cookd** (`cookd.work`), a product
 under **Eastbase Studio** (`https://eastbase.studio`). Written to be executed by

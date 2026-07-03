@@ -7,7 +7,7 @@ Technical SEO (metadata, sitemap, robots, OG image, icons, structured data,
 noindex) is **already wired in code** — this doc records what's there, what to
 verify in production, and what's left for a human to do.
 
-Companion docs: [`../strategy/MARKETING_PLAN.md`](../strategy/MARKETING_PLAN.md)
+Companion docs: [`../strategy/LAUNCH_MARKETING_PLAN_2026.md`](../strategy/LAUNCH_MARKETING_PLAN_2026.md)
 (positioning, channels, full content backlog),
 [`DEPLOY.md`](DEPLOY.md) (production deploy), and
 [`ai-discoverability.md`](ai-discoverability.md) (the AI-agent layer —
@@ -119,8 +119,8 @@ setup) — this is the recommended plan to implement with the existing PostHog:
 | Activation | `first_ai_generation` | AI actions |
 | Outbound | `external_link_click` (Eastbase, Product Hunt) | footer / launch banners |
 
-Keep events few and meaningful (see MARKETING_PLAN §15). Don't add a waitlist
-event unless a waitlist ships.
+Keep events few and meaningful (see LAUNCH_MARKETING_PLAN_2026 §12, Analytics
+Plan). Don't add a waitlist event unless a waitlist ships.
 
 ---
 
@@ -153,13 +153,15 @@ event unless a waitlist ships.
 - [ ] Product name "Cookd" and domain `www.cookd.work` consistent everywhere.
 - [ ] Product Hunt: gallery uses the same OG/demo assets; tagline matches the homepage.
 - [ ] Add an X handle to `twitter.creator`/`site` once one exists.
-- [ ] A 60–90s silent demo (capture → strengthen → export) for the hero + PH + X (see MARKETING_PLAN §9).
+- [ ] A 60–90s silent demo (capture → strengthen → export) for the hero + PH + X (see LAUNCH_MARKETING_PLAN_2026 §7, Required Assets).
 
 ---
 
 ## 8. Content SEO backlog (compact)
 
-Full plan in [`MARKETING_PLAN.md`](../strategy/MARKETING_PLAN.md) §6/§10. SEO-priority subset:
+Full plan in
+[`LAUNCH_MARKETING_PLAN_2026.md`](../strategy/LAUNCH_MARKETING_PLAN_2026.md)
+§9 (Channel Plan) / §10 (Copy Bank). SEO-priority subset:
 
 **Articles / guides (on Eastbase Lab, link to Cookd):**
 1. How to write a brag document (with a template)
