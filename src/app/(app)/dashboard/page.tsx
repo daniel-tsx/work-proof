@@ -4,19 +4,22 @@ import { differenceInCalendarDays, parseISO } from "date-fns";
 import {
   ArrowRight,
   CalendarClock,
+  CalendarDays,
   FileText,
   Flame,
   PenLine,
   Plus,
   Sparkles,
+  TrendingUp,
   Trophy,
   Wand2,
 } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { LedgerStat } from "@/components/app/ledger-stat";
+import { Seal } from "@/components/brand";
 import { Counter } from "@/components/motion/counter";
-import { Sparkline } from "@/components/insights/charts";
+import { BarList, Sparkline } from "@/components/insights/charts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,14 +29,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { getDashboardData } from "@/lib/queries/dashboard";
 import { getProfile } from "@/lib/queries/profile";
@@ -52,9 +47,54 @@ export default async function DashboardPage() {
   const firstName = user.name.split(" ")[0] || "there";
   const hasWins = data.totalWins > 0;
 
+  // First run — a designed "open the ledger" moment, not a wall of zeros.
+  if (!hasWins) {
+    return (
+      <div>
+        <PageHeader
+          eyebrow="Your year, kept"
+          title={`Welcome, ${firstName}`}
+          description="Your private record of everything you do at work — kept as evidence for your next review, promotion, or resume."
+        />
+        <div className="relative isolate flex flex-col items-center overflow-hidden rounded-2xl border border-dashed px-6 py-16 text-center sm:py-24">
+          <span className="wp-grain" aria-hidden />
+          <Seal className="size-14" />
+          <p className="ledger-label mt-6">A blank first page</p>
+          <h2 className="mt-3 max-w-xl font-display text-3xl font-medium tracking-tight text-balance text-letterpress sm:text-4xl">
+            Open your record
+          </h2>
+          <p className="mt-3 max-w-md text-sm/relaxed text-muted-foreground text-balance">
+            Keep a win when it happens — a launch, a fix, a moment you led. In a
+            couple of minutes you&rsquo;ll have evidence you can turn into a brag
+            doc, a review draft, or resume bullets.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+            <Button render={<Link href="/wins/backfill" />}>
+              <Sparkles data-icon="inline-start" />
+              Catch up your archive
+            </Button>
+            <Button variant="outline" render={<Link href="/wins/new" />}>
+              <Plus data-icon="inline-start" />
+              Capture one win
+            </Button>
+          </div>
+          <p className="mt-5 text-xs text-muted-foreground">
+            Rather jot one line?{" "}
+            <Link
+              href="/wins/quick"
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              Quick capture
+            </Link>{" "}
+            turns a sentence into a structured win.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const cadence = profile?.captureReminderCadence ?? "weekly";
   const nudgeDue =
-    hasWins &&
     cadence !== "off" &&
     (cadence === "biweekly"
       ? data.winsLast14Days === 0
@@ -63,8 +103,6 @@ export default async function DashboardPage() {
   const daysToReview = data.nextReviewCycle?.reviewDate
     ? differenceInCalendarDays(parseISO(data.nextReviewCycle.reviewDate), new Date())
     : null;
-
-  const maxCategory = Math.max(...data.topCategories.map((c) => c.value), 1);
 
   return (
     <div>
@@ -76,10 +114,6 @@ export default async function DashboardPage() {
         <Button variant="outline" render={<Link href="/wins/quick" />}>
           <Wand2 data-icon="inline-start" />
           Quick capture
-        </Button>
-        <Button variant="outline" render={<Link href="/brag-docs/new" />}>
-          <Sparkles data-icon="inline-start" />
-          Generate brag doc
         </Button>
         <Button render={<Link href="/wins/new" />}>
           <Plus data-icon="inline-start" />
@@ -97,7 +131,7 @@ export default async function DashboardPage() {
                 {cadence === "biweekly" ? "in two weeks" : "this week"} yet
               </p>
               <p className="text-sm text-muted-foreground">
-                A one-line note now saves a scramble at review time.
+                A one-line note now — kept for review season.
               </p>
             </div>
           </div>
@@ -126,9 +160,7 @@ export default async function DashboardPage() {
               <Counter value={data.totalWins} />
             </span>
             <p className="mt-1 max-w-xs text-sm text-muted-foreground text-pretty">
-              {hasWins
-                ? "Each entry is reusable evidence for review season."
-                : "Keep your first win — it takes about twenty seconds."}
+              Each entry is reusable evidence for review season.
             </p>
           </div>
 
@@ -141,18 +173,18 @@ export default async function DashboardPage() {
               </span>
             </div>
             <Sparkline data={data.recentActivity} className="h-10" />
-            <div className="grid grid-cols-3 divide-x divide-border border-t pt-4">
+            <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-3 sm:divide-x sm:divide-border">
               <LedgerStat
                 label="This month"
                 value={data.winsThisMonth}
                 hint="So far"
-                icon={Sparkles}
+                icon={TrendingUp}
               />
               <LedgerStat
                 label="This week"
                 value={data.winsThisWeek}
                 hint="So far"
-                icon={CalendarClock}
+                icon={CalendarDays}
               />
               <LedgerStat
                 label="Streak"
@@ -173,67 +205,40 @@ export default async function DashboardPage() {
               <CardTitle>Recent wins</CardTitle>
               <CardDescription>Your latest captured evidence.</CardDescription>
             </div>
-            {hasWins && (
-              <Button variant="ghost" size="sm" render={<Link href="/wins" />}>
-                View all
-                <ArrowRight data-icon="inline-end" />
-              </Button>
-            )}
+            <Button variant="ghost" size="sm" render={<Link href="/wins" />}>
+              View all
+              <ArrowRight data-icon="inline-end" />
+            </Button>
           </CardHeader>
           <CardContent>
-            {hasWins ? (
-              <ul className="flex flex-col">
-                {data.recentWins.map((win, i) => (
-                  <li key={win.id}>
-                    {i > 0 && <Separator />}
-                    <Link
-                      href={`/wins/${win.id}`}
-                      className="group flex items-start gap-3 py-3"
-                    >
-                      <span
-                        className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brass/50 transition-colors group-hover:bg-brass"
-                        aria-hidden
-                      />
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="font-medium leading-snug transition-colors group-hover:text-primary">
-                          {win.title}
-                        </span>
-                        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
-                          {formatDate(win.winDate)}
-                          {win.project ? ` · ${win.project.name}` : ""}
-                        </span>
-                      </div>
-                      <Badge variant="secondary" className="shrink-0">
-                        {impactCategoryLabel(win.impactCategory)}
-                      </Badge>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty className="border-0 py-6">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <Trophy />
-                  </EmptyMedia>
-                  <EmptyTitle>No wins yet</EmptyTitle>
-                  <EmptyDescription>
-                    New here? Brain-dump everything you&rsquo;ve done lately and
-                    we&rsquo;ll structure it — or capture one win at a time.
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button render={<Link href="/wins/backfill" />}>
-                    <Sparkles data-icon="inline-start" />
-                    Catch up your archive
-                  </Button>
-                  <Button variant="outline" render={<Link href="/wins/new" />}>
-                    <Plus data-icon="inline-start" />
-                    Capture one win
-                  </Button>
-                </EmptyContent>
-              </Empty>
-            )}
+            <ul className="flex flex-col">
+              {data.recentWins.map((win, i) => (
+                <li key={win.id}>
+                  {i > 0 && <Separator />}
+                  <Link
+                    href={`/wins/${win.id}`}
+                    className="group flex items-start gap-3 py-3"
+                  >
+                    <span
+                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brass/50 transition-colors group-hover:bg-brass"
+                      aria-hidden
+                    />
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="font-medium leading-snug transition-colors group-hover:text-primary">
+                        {win.title}
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+                        {formatDate(win.winDate)}
+                        {win.project ? ` · ${win.project.name}` : ""}
+                      </span>
+                    </div>
+                    <Badge variant="secondary" className="shrink-0">
+                      {impactCategoryLabel(win.impactCategory)}
+                    </Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
 
@@ -307,24 +312,13 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent>
               {data.topCategories.length > 0 ? (
-                <ul className="flex flex-col gap-3">
-                  {data.topCategories.map((c) => (
-                    <li key={c.category} className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span>{impactCategoryLabel(c.category)}</span>
-                        <span className="font-medium tabular-nums text-muted-foreground">
-                          {c.value}
-                        </span>
-                      </div>
-                      <div className="h-1 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-brass"
-                          style={{ width: `${(c.value / maxCategory) * 100}%` }}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <BarList
+                  items={data.topCategories.map((c) => ({
+                    label: impactCategoryLabel(c.category),
+                    value: c.value,
+                  }))}
+                  rank
+                />
               ) : (
                 <p className="text-sm text-muted-foreground">
                   Your impact areas will appear here as you add wins.
