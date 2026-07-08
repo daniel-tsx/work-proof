@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { CalendarCheck, Loader2, Save, Sparkles, Target, X } from "lucide-react";
@@ -21,6 +20,7 @@ import {
   competencyLabel,
 } from "@/lib/constants";
 import { DatePickerField } from "@/components/app/form-date-picker";
+import { ProUpgradeCard } from "@/components/billing/pro-upgrade-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Option = { value: string; label: string };
 
@@ -105,6 +106,35 @@ function PlainSelect({
         </SelectGroup>
       </SelectContent>
     </Select>
+  );
+}
+
+/** Mirrors the analyzed result layout (header card + 4 competency cards). */
+function ResultSkeleton() {
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-64 max-w-full" />
+          <Skeleton className="mt-1.5 h-4 w-40" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-9 w-36" />
+        </CardContent>
+      </Card>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex flex-col gap-2.5 rounded-xl border p-4">
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -321,20 +351,10 @@ export function ReadinessTool({
         </Card>
 
         {blockedByPlan ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-brass/40 p-4">
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <Sparkles className="size-4 text-brass" />
-              Custom rubrics are Pro
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Analyzing against a saved rubric requires Pro. The default Cookd
-              rubric stays free.
-            </p>
-            <Button render={<Link href="/billing" />}>
-              <Sparkles data-icon="inline-start" />
-              Upgrade to Pro
-            </Button>
-          </div>
+          <ProUpgradeCard
+            title="Custom rubrics are Pro"
+            description="Analyzing against a saved rubric requires Pro. The default Cookd rubric stays free."
+          />
         ) : (
           <Button size="lg" onClick={analyze} disabled={analyzing}>
             {analyzing ? (
@@ -348,10 +368,20 @@ export function ReadinessTool({
       </div>
 
       <div className="flex flex-col gap-6">
-        {!result || !meta ? (
+        {analyzing ? (
+          <ResultSkeleton />
+        ) : !result || !meta ? (
           <Card>
             <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-              <Target className="size-8 text-muted-foreground" />
+              <div className="mb-2 flex size-9 items-center justify-center rounded-lg bg-muted text-foreground">
+                <Target className="size-4" />
+              </div>
+              <div className="flex flex-col items-center gap-1">
+                <span className="ledger-label">Readiness</span>
+                <p className="font-heading text-base font-medium">
+                  Nothing analyzed yet
+                </p>
+              </div>
               <p className="max-w-md text-sm text-muted-foreground">
                 Choose a target level and analyze. We&rsquo;ll map your captured
                 wins onto the competencies a promotion case needs, show where
