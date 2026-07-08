@@ -68,14 +68,14 @@ export default async function LearningPage() {
           {entries.map((entry) => (
             <Card
               key={entry.id}
-              className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
+              className="relative transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
             >
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                   <CardTitle className="leading-snug">
                     <Link
                       href={`/learning/${entry.id}`}
-                      className="hover:text-primary"
+                      className="after:absolute after:inset-0 hover:text-primary"
                     >
                       {entry.title}
                     </Link>

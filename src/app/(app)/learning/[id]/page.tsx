@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/app/page-header";
 import { LearningSourceBadge } from "@/components/learning/learning-source-badge";
 import { LearningSynthesisPanel } from "@/components/learning/learning-synthesis-panel";
 import { WinListItem } from "@/components/wins/win-list-item";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -137,22 +138,22 @@ export default async function LearningDetailPage({
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Date</span>
+                <span className="ledger-label">Date</span>
                 <span>{formatDate(entry.entryDate)}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Source</span>
+                <span className="ledger-label">Source</span>
                 <LearningSourceBadge sourceType={entry.sourceType} />
               </div>
               {entry.skill && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-muted-foreground">Skill</span>
-                  <span className="text-right">{entry.skill}</span>
+                  <span className="ledger-label">Skill</span>
+                  <Badge variant="outline">{entry.skill}</Badge>
                 </div>
               )}
               {entry.goal && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-muted-foreground">Goal</span>
+                  <span className="ledger-label">Goal</span>
                   <Link
                     href={`/goals/${entry.goal.id}`}
                     className="text-right hover:text-primary"
