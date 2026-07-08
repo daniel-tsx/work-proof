@@ -124,6 +124,11 @@ export function BragDocGenerator({
     [wins, projectFilter, categoryFilter, from, to],
   );
 
+  // Selected wins the current filters hide — the button count can exceed the
+  // checked boxes in view, so surface the gap.
+  const hiddenSelectedCount =
+    selected.size - visible.filter((w) => selected.has(w.id)).length;
+
   const allVisibleSelected =
     visible.length > 0 && visible.every((w) => selected.has(w.id));
 
@@ -240,8 +245,14 @@ export function BragDocGenerator({
           ) : (
             <Sparkles data-icon="inline-start" />
           )}
-          Generate draft ({selected.size})
+          {pending ? "Generating…" : `Generate draft (${selected.size})`}
         </Button>
+        {hiddenSelectedCount > 0 && (
+          <p className="ledger-label text-center text-muted-foreground">
+            {hiddenSelectedCount} selected{" "}
+            {hiddenSelectedCount === 1 ? "win" : "wins"} hidden by filters
+          </p>
+        )}
       </div>
 
       <Card>

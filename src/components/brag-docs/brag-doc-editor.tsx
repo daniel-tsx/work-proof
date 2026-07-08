@@ -135,7 +135,7 @@ export function BragDocEditor({
             </Button>
             <Button variant="outline" onClick={handlePrint}>
               <Printer data-icon="inline-start" />
-              Download PDF
+              Save as PDF
             </Button>
           </>
         ) : (

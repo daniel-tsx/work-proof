@@ -480,6 +480,10 @@ html {
   display: none;
 }
 @media print {
+  /* Deterministic, branded page margins regardless of the print dialog. */
+  @page {
+    margin: 18mm;
+  }
   body * {
     visibility: hidden !important;
   }

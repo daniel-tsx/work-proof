@@ -68,13 +68,13 @@ export default async function BragDocsPage() {
           {docs.map((doc) => (
             <Card
               key={doc.id}
-              className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30"
+              className="relative transition-all hover:-translate-y-0.5 hover:ring-brass/30"
             >
               <CardHeader>
                 <CardTitle className="leading-snug">
                   <Link
                     href={`/brag-docs/${doc.id}`}
-                    className="hover:text-primary"
+                    className="after:absolute after:inset-0 hover:text-primary"
                   >
                     {doc.title}
                   </Link>
