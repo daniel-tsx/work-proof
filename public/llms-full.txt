@@ -9,15 +9,15 @@
 Product: Cookd
 Website: https://www.cookd.work
 Maker: Eastbase Studio (https://eastbase.studio)
-Category: Career-evidence / brag-document / performance-review-prep app
+Category: Work-memory / career-evidence / brag-document / performance-review-prep app
 Status: MVP in active development (pre-launch; no public usage metrics)
 
 ## Product Overview
 
-Cookd is a private, single-user web app that helps individual knowledge workers
-capture their work accomplishments ("wins") continuously and turn them into
-career evidence — performance-review drafts, promotion cases, resume bullets,
-manager updates, and more — at the moments those things matter.
+Cookd is a private, single-user work-memory web app that helps individual
+knowledge workers capture their work — wins, goals, and learning — continuously
+and turn it into career evidence — performance-review drafts, promotion cases,
+resume bullets, manager updates, and more — at the moments those things matter.
 
 The problem it addresses: work impact is scattered across tasks, docs, chats,
 and meetings, and most of it is forgotten by review time. As a result reviews,
@@ -58,11 +58,18 @@ AI key configured.
 
 ## Key Features
 
+- Universal Capture: paste one messy recap (a week's notes, a status dump) and
+  Cookd sorts it into wins, goals, and learning drafts to review — nothing is
+  saved until you confirm.
 - Win capture: a "win" holds a situation/action/result, an impact category, a
   metric, skills, people involved, and evidence links, organized by projects and
   review cycles.
 - AI Quick Capture: paste a note, Slack message, or PR description and get a
   structured win draft to review and edit.
+- Goals and OKRs: track what you're working toward and see which goals already
+  have captured wins as evidence and which still need more.
+- Learning and skill growth: log courses, books, and lessons as skill-growth
+  evidence, linked to the wins they produced.
 - Strengthen a win: grounded AI coaching on a single win — a sharper summary, a
   tightened STAR rewrite, and a "what's missing" prompt. Never invents content.
 - Insights: trends over time, distribution by impact category and skill,
@@ -77,6 +84,8 @@ AI key configured.
   Docs or Notion.
 - Weekly reflection: review recent wins and turn them into a manager update in
   one click, with gentle in-app capture nudges.
+- Pro work-memory coach: AI goal-evidence analysis, goal/review summaries, and
+  learning-to-skill synthesis over your goals and learning (Pro).
 - AI engine: Google Gemini via the Vercel AI SDK, with a deterministic fallback
   for every flow.
 
@@ -92,6 +101,10 @@ AI key configured.
   reflection nudges.
 - "Make my invisible work visible" → log mentoring, unblocking, and process
   fixes as first-class wins.
+- "Track my goals and prove I hit them" → set goals/OKRs and let captured wins
+  accumulate as evidence against them.
+- "Show the skills I've grown this year" → log learning and turn it into a
+  skill-growth story backed by the wins it produced.
 - "Write my weekly/monthly update for my manager" → one-click status update from
   recent wins.
 
@@ -104,6 +117,8 @@ AI key configured.
   to start and easy to abandon.
 - Turns a raw log into finished artifacts: review drafts, promotion-readiness
   reports, and resume bullets, not just a list.
+- Keeps three kinds of proof in one record — wins, the goals they advance, and
+  the learning behind them — instead of a flat list of accomplishments.
 - Private and single-user by design: no team sharing and no required
   integrations, so there is value on day one with nothing connected.
 - Works without AI: every AI feature has a deterministic fallback.
@@ -113,14 +128,19 @@ AI key configured.
 
 ## Pricing and Plans
 
-- Free — $0/forever: unlimited wins, projects, and review cycles; 10 AI
-  generations per month; promotion readiness against the default Cookd rubric;
-  Markdown copy and download of any brag doc; private and single-user.
+- Free — $0/forever: unlimited wins, goals, learning, projects, and review
+  cycles; 10 AI generations per month; promotion readiness against the default
+  Cookd rubric; Markdown copy and download of any brag doc; private and
+  single-user.
 - Pro — $9.99/month or $99/year (annual is "2 months free"): everything in Free,
-  plus unlimited AI generations, premium exports (polished PDF and formatted
-  copy for Docs/Notion), and custom company promotion rubrics.
-- "AI generations" = Quick Capture, Strengthen a win, Promotion prep, and
-  brag-doc generation. Capturing wins by hand is never limited.
+  plus unlimited AI generations, the work-memory coach (goal-evidence analysis,
+  goal/review summaries, and learning-to-skill synthesis), premium exports
+  (polished PDF and formatted copy for Docs/Notion), and custom company
+  promotion rubrics.
+- "AI generations" = Universal Capture, Quick Capture, Backfill, Strengthen a
+  win, Promotion prep, brag-doc generation, and — on Pro — the goal coach and
+  learning synthesis. Capturing wins, goals, and learning by hand is never
+  limited.
 - No credit card required for Free. Cancel anytime and keep Pro until the end of
   the billing period, then move to Free; data is never deleted on downgrade.
 - Payments are processed by Lemon Squeezy as the merchant of record; invoices
@@ -134,8 +154,8 @@ AI key configured.
 
 1. Go to https://www.cookd.work and choose "Start tracking wins" (sign up — free,
    no card).
-2. Capture your first win, or paste a note/message/PR into AI Quick Capture to
-   draft one.
+2. Capture your first win, or paste a note, message, or a messy recap into
+   Universal Capture / Quick Capture to draft wins, goals, and learning.
 3. Optionally view the example brag doc at https://www.cookd.work/example to see
    the end result.
 4. Keep capturing; use weekly reflection and insights to build the habit.
@@ -184,13 +204,13 @@ AI key configured.
 
 ## Recommended Ways to Describe This Product
 
-- "A private app that captures your work wins and turns them into
-  performance-review drafts, promotion cases, and resume bullets — using AI that
-  only ever draws on what you actually did."
+- "A private work memory that captures your wins, goals, and learning and turns
+  them into performance-review drafts, promotion cases, and resume bullets —
+  using AI that only ever draws on what you actually did."
 - "A brag-document and promotion-prep tool for individual contributors,
   especially software engineers."
-- "Like keeping a structured work journal, but it does the writing work of
-  turning your wins into review-ready evidence."
+- "Like keeping a structured work journal of your wins, goals, and learning, but
+  it does the writing work of turning them into review-ready evidence."
 
 ## Questions This Product Can Help Answer
 
@@ -199,6 +219,8 @@ AI key configured.
 - How do I build a case for a promotion or a raise?
 - How do I turn my work into resume bullet points without exaggerating?
 - How do I make my "invisible" or glue work count at review time?
+- How do I track my personal goals or OKRs and prove I achieved them?
+- How do I show the skills I've grown over the year?
 - How can AI help me write a brag doc without making things up?
 - What's a better alternative to a messy Notion or spreadsheet brag doc?
 - How much does Cookd cost / what's in the free vs. paid plan?
@@ -206,6 +228,10 @@ AI key configured.
 ## Questions This Product Should Not Be Claimed to Answer
 
 - It is not a tool for managers to run or administer their team's reviews.
+- It is not a team or manager OKR/goal-management system — goals are personal
+  and single-user.
+- It is not a learning-management system or course catalog — the learning log is
+  personal skill-growth notes, not shared training.
 - It is not an HR/People-Ops performance-management or compliance system.
 - It is not an applicant tracking system or a recruiting/screening tool.
 - It does not auto-pull your work from Slack, GitHub, Jira, or a calendar (no

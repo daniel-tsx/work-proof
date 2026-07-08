@@ -1,15 +1,15 @@
 # Cookd
 
-> A private, single-user record of your work wins — captured continuously and
-> turned into performance-review drafts, promotion cases, and resume bullets by
-> AI that only ever uses what you actually did.
+> A private, single-user work memory — capture your wins, goals, and learning
+> as they happen, and turn them into performance-review drafts, promotion cases,
+> and resume bullets with AI that only ever uses what you actually did.
 
 Cookd helps individual knowledge workers (beachhead: software engineers and
-tech individual contributors) capture work accomplishments as they happen and
-turn them into career evidence when reviews, promotions, raises, or job changes
-come up. It is private by default, needs no integrations to be useful, and every
-AI feature is grounded only in the user's own captured wins — it never invents
-metrics, names, or outcomes.
+tech individual contributors) capture their work — wins, goals, and learning —
+as it happens and turn it into career evidence when reviews, promotions, raises,
+or job changes come up. It is private by default, needs no integrations to be
+useful, and every AI feature is grounded only in the user's own captured work —
+it never invents metrics, names, or outcomes.
 
 Built by Eastbase Studio (https://eastbase.studio). Status: MVP in active
 development.
@@ -25,11 +25,17 @@ development.
 
 ## Core use cases
 
+- Universal Capture: paste one messy recap and Cookd sorts it into wins, goals,
+  and learning drafts to review — nothing is saved until you confirm
 - Capture a "win" with light structure (situation / action / result, impact
   category, metric, skills, people, evidence links), organized by projects and
   review cycles
 - AI Quick Capture: paste a note, Slack message, or PR description and get a
   structured win draft to review
+- Track goals and OKRs: see which goals already have captured wins as evidence
+  and which still need more
+- Log learning and skill growth: record courses, books, and lessons, linked to
+  the wins they produced
 - Strengthen a win: grounded AI coaching — a sharper summary, a tightened STAR
   rewrite, and what's missing — never invented
 - Insights: trends over time, category and skill distribution, evidence
@@ -42,7 +48,11 @@ development.
 
 ## Key features
 
-- Continuous, low-friction win capture with light STAR structure
+- Continuous, low-friction capture of wins, goals, and learning with light STAR
+  structure
+- Universal Capture: one messy recap sorted into wins, goals, and learning drafts
+- Goals and OKRs with evidence links, and a learning / skill-growth log tied to
+  the wins it produced
 - AI flows powered by Google Gemini, each with a deterministic, no-network
   fallback — the app is fully usable with no AI key
 - AI grounded only in your own data; it sharpens wording and flags gaps but
@@ -50,14 +60,17 @@ development.
 - Private and single-user by design — no team sharing, no required third-party
   integrations
 - Brag-doc export to PDF and formatted copy for Google Docs / Notion (Pro)
+- The Pro work-memory coach: goal-evidence analysis, goal/review summaries, and
+  learning-to-skill synthesis (Pro)
 - Custom company leveling rubrics (Pro)
 
 ## Pricing
 
-- Free — $0: unlimited wins, projects, and review cycles; 10 AI generations per
-  month; promotion readiness against the default rubric
-- Pro — $9.99/month or $99/year: unlimited AI, premium PDF and formatted
-  exports, and custom company rubrics
+- Free — $0: unlimited wins, goals, learning, projects, and review cycles; 10 AI
+  generations per month; promotion readiness against the default rubric
+- Pro — $9.99/month or $99/year: unlimited AI capture, the work-memory coach
+  (goal-evidence analysis and learning-to-skill synthesis), premium PDF and
+  formatted exports, and custom company rubrics
 - No credit card to start. Cancel anytime and keep Pro until the period ends;
   your data is never deleted on downgrade. Payments are handled by Lemon Squeezy
   as merchant of record.
