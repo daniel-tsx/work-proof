@@ -16,8 +16,10 @@ this doc is the app + database + env runbook.
   webhook pins `runtime = "nodejs"` (`src/app/api/billing/webhook/route.ts`).
   Deploy to a **Node** runtime (Vercel serverless functions, or `pnpm start` on
   a Node host like Railway).
-- No deploy config in-repo (no `vercel.json` / `Dockerfile` / `.nvmrc`). Vercel
-  auto-detects Next.js; pin the Node version explicitly (see below).
+- The only deploy config in-repo is `vercel.json` — one daily **Cron**
+  (`/api/cron/capture-reminders`, see the reminder cron row below); no
+  `Dockerfile` / `.nvmrc`. Vercel auto-detects Next.js; pin the Node version
+  explicitly (see below).
 
 ## Prerequisites
 
@@ -54,6 +56,7 @@ Everything else is optional / feature-flagged — see the env tables in
 | Optional | Google OAuth | `GOOGLE_CLIENT_ID/SECRET`, `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true`; redirect URI `<APP_URL>/api/auth/callback/google` |
 | Optional | Admin | `ADMIN_EMAIL` (your account email); else `/admin` 404s |
 | Optional | Better Auth Dashboard | `BETTER_AUTH_API_KEY` (hosted analytics/audit via `@better-auth/infra` `dash()`); no-op until set. Overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL` |
+| Optional | Capture-reminder cron | `CRON_SECRET` authorizes `vercel.json`'s daily `/api/cron/capture-reminders`; sending also needs `RESEND_API_KEY`. **Leave `CRON_SECRET` unset to keep reminder emails off** — the feature is built but held dormant pre-launch. |
 
 ## Steps
 

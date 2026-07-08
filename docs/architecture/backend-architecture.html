@@ -182,12 +182,14 @@ export async function createWin(input: WinInput) {
 
       <h2 id="jobs">Background jobs</h2>
       <p>
-        <strong>None.</strong> There are no cron jobs, queues, or scheduled tasks
-        in the repo. The capture-reminder "cadence" preference
-        (<code>profiles.captureReminderCadence</code>) only drives an in-app nudge —
-        there is no scheduled email/push delivery. Adding delivery would mean
-        introducing a scheduler (host cron / external trigger) that reuses
-        <span class="path">src/lib/email.ts</span>.
+        A daily <strong>Vercel Cron</strong> (<code>vercel.json</code> &rarr;
+        <code>/api/cron/capture-reminders</code>) emails capture reminders from the
+        <code>profiles.captureReminderCadence</code> preference, throttled by
+        <code>profiles.lastReminderSentAt</code> and sent via
+        <span class="path">src/lib/email.ts</span>. It is <strong>dormant/unreleased
+        pre-launch</strong> (<code>CRON_SECRET</code>-gated; needs
+        <code>RESEND_API_KEY</code>), so users currently see the in-app nudge only.
+        No queue or other scheduled task exists, and there is no push/SMS delivery.
       </p>
 
       <h2 id="debug">Debugging checklist</h2>
@@ -203,7 +205,7 @@ export async function createWin(input: WinInput) {
       <ul>
         <li>Add structured logging + an error reporter before scaling past single-user.</li>
         <li>Introduce a <span class="path">lib/integrations/</span> folder + <code>imports</code> table for capture sources.</li>
-        <li>Add a scheduler for reminder delivery (reuses the email module).</li>
+        <li>Release the built capture-reminder email cron (dormant until <code>CRON_SECRET</code> + <code>RESEND_API_KEY</code> are set) and/or add push/SMS delivery.</li>
         <li>Extract a thin service layer only if an action outgrows the validate→write→revalidate shape.</li>
       </ul>
     </main>

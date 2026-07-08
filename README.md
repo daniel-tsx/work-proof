@@ -77,7 +77,7 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ADMIN_EMAIL`         | no          | Single email that unlocks the internal admin dashboard at `/admin`. Unset → `/admin` returns 404 for everyone. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | no | Enables the Gemini-powered AI flows; falls back to deterministic generation. |
-| `GEMINI_MODEL`        | no          | Overrides the default light-flow model (`gemini-3-flash`). |
+| `GEMINI_MODEL`        | no          | Overrides the default light-flow model (`gemini-3-flash-preview`). |
 | `GEMINI_MODEL_HIGH`   | no          | Overrides the high-quality model for brag docs + readiness (`gemini-3.5-flash`). |
 | `LEMONSQUEEZY_API_KEY` | no         | Turns on Free/Pro billing. Unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_STORE_ID` | no        | Lemon Squeezy store id (required with the API key). |

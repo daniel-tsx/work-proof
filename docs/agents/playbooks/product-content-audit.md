@@ -27,7 +27,7 @@ come back after a week or three, not a streak-guilt daily tool.
 2. **`/example`** — the sample output must look achievable, not inflated.
 3. **`/pricing` + landing pricing section** — plan facts only from
    `src/lib/billing/plans.ts`; the Free cap (10 AI generations/month) and
-   $9/$90 must never be hand-typed elsewhere.
+   $9.99/$99 must never be hand-typed elsewhere.
 4. **FAQ** (landing + pricing) — answers match current behavior (billing
    env-flagged, AI fallback, data privacy). FAQ JSON-LD must match visible text.
 5. **App UI copy** — empty states, nudges, upgrade prompts, error messages:

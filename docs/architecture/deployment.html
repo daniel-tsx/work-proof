@@ -33,11 +33,24 @@
       </header>
 
       <div class="callout warn">
-        <div class="ctitle">No deploy config in-repo</div>
+        <strong>Stale note (2026-07-08):</strong> This page predates the current
+        deploy reality — Cookd is live on <b>Vercel + Neon</b> at
+        <code>www.cookd.work</code>, and <code>vercel.json</code> now commits one
+        daily <b>Vercel Cron</b> (<code>/api/cron/capture-reminders</code>,
+        dormant/unreleased pre-launch). See
+        <a href="../operations/DEPLOY.md">DEPLOY.md</a> and
+        <a href="system-diagram.html">the system diagram</a> for current truth;
+        treat "no deploy config / hosting undecided / no cron" statements below as
+        superseded.
+      </div>
+
+      <div class="callout warn">
+        <div class="ctitle">Minimal deploy config in-repo</div>
         <p>
-          There is <strong>no</strong> <code>vercel.json</code>, Dockerfile, CI
-          workflow, or other deploy/host config in the repository. Hosting is
-          <span class="badge no">not implemented / undecided</span>. The app is a
+          The only committed deploy config is <code>vercel.json</code> (one daily
+          Vercel Cron for capture reminders); there is no Dockerfile or CI
+          workflow. Hosting is
+          <span class="badge no">Vercel + Neon · pre-launch</span>. The app is a
           standard Next.js 16 App Router project, so any Next-capable host works;
           the notes below are the assumptions to honor.
         </p>
@@ -111,10 +124,13 @@
 
       <h2 id="cron">Cron / scheduled jobs</h2>
       <p>
-        <strong>None.</strong> No cron, queue, or scheduled task exists. The
-        capture-reminder cadence is an in-app nudge only. If reminder
-        <em>delivery</em> is added later, it needs a scheduler (host cron or an
-        external trigger) calling a route that reuses <span class="path">src/lib/email.ts</span>.
+        A daily <strong>Vercel Cron</strong> (<code>vercel.json</code> &rarr;
+        <code>/api/cron/capture-reminders</code>) emails capture reminders via
+        <span class="path">src/lib/email.ts</span>, throttled by
+        <code>profiles.lastReminderSentAt</code>. It is <strong>dormant/unreleased
+        pre-launch</strong> — <code>CRON_SECRET</code>-gated (401 without it) and it
+        needs <code>RESEND_API_KEY</code> to send, so users currently see the in-app
+        nudge only. No other cron or queue exists.
       </p>
 
       <h2 id="webhook">Webhook reachability</h2>

@@ -97,7 +97,7 @@
         <li><strong>Next.js 16 has breaking changes</strong> vs older mental models — consult the bundled guides under <span class="path">node_modules/next/dist/docs/</span> before route/API changes, and heed deprecations.</li>
         <li><strong>base-ui / shadcn (base-nova):</strong> primitives use the <code>render</code> prop, not Radix <code>asChild</code>; keep that when bumping.</li>
         <li><strong>Drizzle / drizzle-kit:</strong> regenerate + review migrations after upgrades; watch casing behavior.</li>
-        <li><strong>Vercel AI SDK / Gemini model:</strong> default models are <code>gemini-3-flash</code> (light flows) and <code>gemini-3.5-flash</code> (brag docs + readiness); verify structured-output behavior after SDK or model changes — fallbacks limit blast radius.</li>
+        <li><strong>Vercel AI SDK / Gemini model:</strong> default models are <code>gemini-3-flash-preview</code> (light flows) and <code>gemini-3.5-flash</code> (brag docs + readiness); verify structured-output behavior after SDK or model changes — fallbacks limit blast radius.</li>
         <li><strong>Lemon Squeezy SDK:</strong> verify the <code>{ data, error }</code> shape and webhook payload fields after upgrades.</li>
         <li>After any bump: <code>pnpm typecheck</code> + <code>pnpm lint</code> + <code>pnpm build</code> (there are no tests to catch regressions).</li>
       </ul>
@@ -148,7 +148,7 @@
         <li>Add a tuned CSP + rate limiting on auth and the webhook.</li>
         <li>Add structured logging + an error reporter; record AI <code>source</code> + latency to catch silent fallbacks.</li>
         <li>Converge the two AI client patterns onto <code>provider.ts</code>.</li>
-        <li>Capture integrations (<code>imports</code> table + <span class="path">lib/integrations/</span>), reminder delivery (scheduler + email), DOCX export, AI-assisted rubric parsing — see <a href="../strategy/ROADMAP.md">ROADMAP.md</a>.</li>
+        <li>Capture integrations (<code>imports</code> table + <span class="path">lib/integrations/</span>), DOCX export, AI-assisted rubric parsing — see <a href="../strategy/ROADMAP.md">ROADMAP.md</a>. (Reminder <em>email</em> delivery already exists as a dormant Vercel Cron — see <a href="deployment.html">Deployment</a>.)</li>
       </ul>
 
       <h2 id="docs">Keeping these docs honest</h2>

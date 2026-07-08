@@ -49,7 +49,7 @@ Cookd already has a strong MVP story:
 - Privacy-forward architecture: single-user, no required integrations, AI
   grounded only in user data, deterministic fallback when AI is unavailable.
 - Optional Free/Pro billing: Free has 10 AI generations/month; Pro has unlimited
-  AI, premium exports, and custom rubrics at `$9/mo` or `$90/yr`.
+  AI, premium exports, and custom rubrics at `$9.99/mo` or `$99/yr`.
 - SEO baseline already wired: metadata, sitemap, robots, OG image, manifest,
   homepage JSON-LD, FAQ, and `/example`.
 - Analytics foundation exists: Vercel Analytics, PostHog, Sentry, and domain
@@ -776,7 +776,7 @@ use it for a real review or promotion conversation.
 Current app pricing:
 
 - Free: 10 AI generations/month, Markdown copy/download, default rubric.
-- Pro: `$9/mo` or `$90/yr`, unlimited AI, premium exports, custom rubrics.
+- Pro: `$9.99/mo` or `$99/yr`, unlimited AI, premium exports, custom rubrics.
 
 Launch recommendation:
 

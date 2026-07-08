@@ -3,6 +3,13 @@
 Status: **current** · Last verified: **2026-06-21** (against code at this commit;
 Upstash rate limiting + admin-overview caching implemented and built clean)
 
+> **Update 2026-07-08:** a daily **Vercel Cron** (`vercel.json` →
+> `/api/cron/capture-reminders`) for capture-reminder emails has since shipped in
+> code — dormant/unreleased pre-launch (`CRON_SECRET`-gated). It's a plain Vercel
+> Cron, **not** Upstash QStash, so the QStash recommendations below still stand
+> only for heavier async fan-out. The "no cron jobs / None today" notes below are
+> stale on that point — see [`AGENT_START_HERE.md`](../AGENT_START_HERE.md).
+
 A review of every server-side entry point in Cookd and where Upstash adds real
 value. The guiding rule was **don't add Upstash by default** — use it only where
 it makes the app safer, cheaper, or more reliable. For this app that turned out
@@ -29,8 +36,9 @@ data, idempotency keys, queues, and cron were all deliberately **not** adopted.
 
 Cookd is a Next.js 16 App Router app. Almost all mutations are **Server Actions**
 (`"use server"`), each gated by `requireUser()` and owner-scoped by `userId`.
-There are only **two HTTP route handlers**. There are **no** public forms,
-waitlist/contact endpoints, file uploads, anonymous submissions, or cron jobs.
+There are **three HTTP route handlers** (auth, the billing webhook, and the
+`CRON_SECRET`-gated capture-reminder cron). There are **no** public forms,
+waitlist/contact endpoints, file uploads, or anonymous submissions.
 
 | Entry point / File | Purpose | Access | Trigger | Validation | DB | External API |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -69,7 +77,7 @@ waitlist/contact endpoints, file uploads, anonymous submissions, or cron jobs.
 | Caching of per-user data | — | — | — | **None** — private + per-user, already memoized + indexed | No action |
 | Idempotency keys | — | — | — | **None** — webhook already idempotent in DB; double-submit is low-harm | No action |
 | Queue / QStash | — | — | — | **None** — no async work in MVP | No action |
-| Cron / scheduler | — | — | — | **None today** — future reminder delivery would use QStash schedules | Future |
+| Cron / scheduler | — | — | — | **A daily Vercel Cron** (`/api/cron/capture-reminders`) ships for reminder emails, dormant pre-launch; not on Upstash QStash | Shipped (dormant) |
 
 ## Implemented changes
 

@@ -23,7 +23,7 @@ planner — the voice is "come back after a week or three; your year is kept."
 - **Stage:** MVP, deployed to `www.cookd.work` on Vercel + Neon,
   pre-public-launch, **zero public traction** — never invent users, revenue,
   testimonials, or logos.
-- **Money:** optional Free/Pro via Lemon Squeezy ($9/mo · $90/yr), entirely
+- **Money:** optional Free/Pro via Lemon Squeezy ($9.99/mo · $99/yr), entirely
   env-flagged. **AI:** Google Gemini via the Vercel AI SDK, grounded only in
   the user's own data, deterministic fallback with no key.
 - Full orientation: [`docs/agents/REPO_KNOWLEDGE_MAP.md`](docs/agents/REPO_KNOWLEDGE_MAP.md).

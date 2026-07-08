@@ -29,6 +29,12 @@ Route groups under `src/app`:
   (+ `rubrics/new`, `rubrics/[id]/edit` — saved custom promotion rubrics),
   `reflect` (weekly reflection), `brag-docs`, `billing`, `settings`.
 - `api/auth/[...all]` — BetterAuth handler.
+- `api/billing/webhook` — Lemon Squeezy webhook (HMAC-verified, `runtime = "nodejs"`).
+- `api/cron/capture-reminders` — daily **Vercel Cron** (`vercel.json`, `0 14 * * *`)
+  that emails capture reminders; `CRON_SECRET`-gated (401 without it), so it stays
+  dormant/unreleased until configured.
+
+These three route handlers plus the Server Actions are the whole HTTP surface.
 
 ## Layers
 
@@ -108,9 +114,12 @@ rewrite:
   rows through the same `lib/actions/wins.ts` surface (the Quick Capture
   `draftWinFromText` flow is the manual analogue); add an `imports` table +
   per-source adapters under `lib/integrations/`.
-- **Reminder delivery** (email/push): the cadence preference
-  (`profiles.captureReminderCadence`) and in-app nudge exist; actual scheduled
-  delivery is the future add. Transactional email infra (`lib/email.ts`) now
-  exists for auth mail and can be reused here.
+- **Reminder delivery** (email): **built but dormant/unreleased.** A daily
+  **Vercel Cron** (`vercel.json` → `/api/cron/capture-reminders` →
+  `lib/reminders.ts`) emails the cadence preference
+  (`profiles.captureReminderCadence`, set in `/settings`), throttled by
+  `profiles.lastReminderSentAt` and sent via `lib/email.ts`. It's inert unless
+  `CRON_SECRET` + `RESEND_API_KEY` are set, so the pre-launch product still ships
+  with the in-app nudge only; push/SMS delivery remains a future add.
 - **Teams / sharing / billing / notifications**: out of scope by design. The
   isolated AI layer and owner-scoped data model keep these additive.

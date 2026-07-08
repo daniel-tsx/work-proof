@@ -2,6 +2,12 @@
 
 Status: **current** · Last verified: **2026-06-21** (against code at this commit)
 
+> **Update 2026-07-08:** `vercel.json` and a daily **Vercel Cron** for
+> capture-reminder emails have since shipped (dormant/unreleased pre-launch,
+> `CRON_SECRET`-gated). Notes below that say "no `vercel.json`" or treat reminder
+> delivery / cron as purely future are superseded on that point; QStash remains
+> the recommendation only for heavier async fan-out, not this simple cron.
+
 A practical review of whether — and where — Cloudflare services add real value to
 Cookd. The guiding rule, same as the [Upstash review](api-review-upstash.md), is
 **don't adopt a service just because it exists.** Cloudflare should *support* the
@@ -36,9 +42,9 @@ replace any of it.
 
 | Layer | Current truth | Source |
 | --- | --- | --- |
-| Hosting / runtime | **Vercel** (assumed per ops context; no `vercel.json` in repo). Standard Next.js 16 server runtime; billing webhook pins `runtime = "nodejs"`. No edge-specific code. | `next.config.ts`, `deployment.html` |
+| Hosting / runtime | **Vercel** (`vercel.json` present — one daily Cron for capture reminders, dormant pre-launch). Standard Next.js 16 server runtime; the billing webhook + cron pin `runtime = "nodejs"`. No edge-specific code. | `next.config.ts`, `vercel.json` |
 | Frontend | **Next.js 16** App Router, React 19, Server Components, TypeScript, Tailwind v4 + shadcn/base-ui | `package.json`, `src/app/**` |
-| Backend / API | Almost all mutations are **Server Actions** (`"use server"`, `requireUser()`-gated, owner-scoped). Only **two HTTP route handlers**: `api/auth/[...all]` and `api/billing/webhook`. | `src/lib/actions/**`, `src/app/api/**` |
+| Backend / API | Almost all mutations are **Server Actions** (`"use server"`, `requireUser()`-gated, owner-scoped). **Three HTTP route handlers**: `api/auth/[...all]`, `api/billing/webhook`, and the `CRON_SECRET`-gated `api/cron/capture-reminders`. | `src/lib/actions/**`, `src/app/api/**` |
 | Database | **Neon PostgreSQL** via `postgres` (postgres-js) + Drizzle ORM; pooled connection, `prepare:false` for pgbouncer; btree indexes on owner-scoping columns | `src/db/index.ts` |
 | Storage | **None.** No object storage, no uploads. Only binary asset is the optional `public/models/seal.glb`, served as a static asset. | `deployment.html#storage` |
 | Auth | **BetterAuth** email/password + reset + verification + env-gated Google | `src/lib/auth.ts` |
@@ -78,7 +84,7 @@ replace any of it.
 | **Workers** | **Not needed now / Avoid for core** | No clear edge use case. Auth + AI must stay in the app runtime (Node, billing/secrets, Neon). |
 | **Workers KV** | **Avoid for app data** | Neon is the source of truth; Upstash already covers the one global cache. Eventually-consistent global KV adds nothing here. |
 | **Durable Objects** | **Not needed** | No realtime/collab/presence/WebSocket/multiplayer state in the product. |
-| **Queues** | **Not needed now** | No async/background work in the MVP. If reminder delivery ships, Upstash QStash is already the chosen path (see Upstash review). |
+| **Queues** | **Not needed now** | Capture-reminder emails ship on a simple **Vercel Cron** (dormant pre-launch), not a queue. If heavier async fan-out ships later, Upstash QStash is the chosen path (see Upstash review). |
 | **D1** | **Avoid** | Database is Neon Postgres. Don't split the source of truth. |
 | **Pages** | **Avoid** | Hosting is Vercel. No reason to introduce a second host. |
 | **Zaraz** | **Not needed** | Only PostHog + Sentry + Vercel scripts, already managed in-app (PostHog via `/ingest`, Sentry via `/monitoring`). No tag-manager problem to solve. |

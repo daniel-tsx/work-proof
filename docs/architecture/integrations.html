@@ -78,7 +78,7 @@
       <ul>
         <li><strong>Used for:</strong> brag-doc generation, Quick Capture, Strengthen-a-win, promotion readiness.</li>
         <li><strong>Where:</strong> <span class="path">src/lib/ai/</span> — Vercel AI SDK (<code>ai</code> + <code>@ai-sdk/google</code>); model selection isolated in <code>provider.ts</code>; <code>index.ts</code> selects Gemini vs. fallback.</li>
-        <li><strong>Env:</strong> <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (enables), <code>GEMINI_MODEL</code> (override default <code>gemini-3-flash</code>), <code>GEMINI_MODEL_HIGH</code> (override <code>gemini-3.5-flash</code> for brag docs + readiness).</li>
+        <li><strong>Env:</strong> <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (enables), <code>GEMINI_MODEL</code> (override default <code>gemini-3-flash-preview</code>), <code>GEMINI_MODEL_HIGH</code> (override <code>gemini-3.5-flash</code> for brag docs + readiness).</li>
         <li><strong>Failure mode:</strong> any error is caught, logged <code>[ai]</code>, and the flow returns a deterministic fallback with <code>source ≠ "ai"</code>. The user still gets a result. Full detail: <a href="ai-architecture.html">AI Architecture</a>.</li>
       </ul>
 

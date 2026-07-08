@@ -1,6 +1,6 @@
 # Repo Knowledge Map
 
-Status: **current** · Last verified: **2026-07-03**
+Status: **current** · Last verified: **2026-07-08**
 
 The one-page map of this repository for agents. Deep truth lives in
 [`../AGENT_START_HERE.md`](../AGENT_START_HERE.md) (stack/env/source-of-truth
@@ -26,7 +26,7 @@ updates.
   come back after a week or three.
 - **Stage:** MVP, deployed at `www.cookd.work`, **pre-public-launch**. No public
   traction — never claim any.
-- **Business model:** optional Free/Pro (Lemon Squeezy, $9/mo · $90/yr). Free =
+- **Business model:** optional Free/Pro (Lemon Squeezy, $9.99/mo · $99/yr). Free =
   manual everything + 10 AI generations/month; Pro = unlimited AI, premium
   exports, custom rubrics, AI work-memory coach.
 
@@ -38,7 +38,7 @@ updates.
 | `(auth)` | `/login`, `/signup`, `/forgot-password`, `/reset-password` | noindex; redirect to `/dashboard` when signed in. |
 | `(app)` private | `/dashboard`, `/capture`, `/wins` (+ `new`, `quick`, `backfill`, `[id]`), `/goals`, `/learning`, `/insights`, `/projects`, `/review-cycles`, `/prep`, `/rubrics`, `/reflect`, `/brag-docs`, `/billing`, `/settings` | Layout calls `requireUser()`; all queries owner-scoped. |
 | `(admin)` | `/admin`, `/admin/users[/id]`, `/admin/subscribers`, `/admin/billing-events`, `/admin/system` | `requireAdmin()` — env `ADMIN_EMAIL` only; 404 for everyone else. |
-| API | `/api/auth/[...all]`, `/api/billing/webhook` | The **only two** HTTP route handlers. Everything else is Server Actions. |
+| API | `/api/auth/[...all]`, `/api/billing/webhook`, `/api/cron/capture-reminders` | The **only three** HTTP route handlers (the cron is `CRON_SECRET`-gated + dormant/unreleased). Everything else is Server Actions. |
 | Agent-readable | `/llms.txt`, `/llms-full.txt`, `/ai-discovery.json` | Static files in `public/`; keep in sync with code facts. |
 
 ## Key files & folders
@@ -69,7 +69,7 @@ updates.
 | Resend | Auth email | links log to console (broken recovery in prod!) |
 | Upstash Redis | Rate limiting + admin cache | **fails open** |
 | Sentry / PostHog / Vercel Analytics | Errors / product analytics / vitals | dormant |
-| Vercel | Hosting (Node runtime — not edge) | — |
+| Vercel | Hosting (Node runtime — not edge) + a daily capture-reminder Cron (`vercel.json`) | cron dormant until `CRON_SECRET` + `RESEND` set |
 
 ## Commands
 

@@ -85,7 +85,7 @@
       <h2 id="model">Product / price model</h2>
       <ul>
         <li>One Lemon Squeezy product, <strong>two variants</strong> (monthly + annual). There is <strong>no plans table</strong> — plan + interval derive from <code>variantId</code> via <code>intervalForVariant()</code> / <code>variantIdForInterval()</code>.</li>
-        <li>Display pricing (<code>PRO_PRICING</code>: $9/mo, $90/yr "2 months free") is informational; the real charge is whatever the variant is configured to in Lemon Squeezy.</li>
+        <li>Display pricing (<code>PRO_PRICING</code>: $9.99/mo, $99/yr "2 months free") is informational; the real charge is whatever the variant is configured to in Lemon Squeezy.</li>
         <li>Effective plan from status (<code>planFromSubscription</code>): <code>active</code> / <code>on_trial</code> / <code>past_due</code> → Pro; <code>cancelled</code> keeps Pro until <code>endsAt</code>; everything else → Free.</li>
       </ul>
 

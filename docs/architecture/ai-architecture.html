@@ -55,7 +55,7 @@
 
       <h2 id="provider">Provider &amp; model</h2>
       <ul>
-        <li><strong>Vercel AI SDK</strong> (<code>ai</code> + <code>@ai-sdk/google</code>) → <strong>Gemini</strong>. Two tiers: <code>gemini-3-flash</code> for light flows, <code>gemini-3.5-flash</code> for brag docs + readiness. Overridable via <code>GEMINI_MODEL</code> / <code>GEMINI_MODEL_HIGH</code>.</li>
+        <li><strong>Vercel AI SDK</strong> (<code>ai</code> + <code>@ai-sdk/google</code>) → <strong>Gemini</strong>. Two tiers: <code>gemini-3-flash-preview</code> for light flows, <code>gemini-3.5-flash</code> for brag docs + readiness. Overridable via <code>GEMINI_MODEL</code> / <code>GEMINI_MODEL_HIGH</code>.</li>
         <li>Enabled by the presence of <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (read automatically by <code>@ai-sdk/google</code>). Unset → every flow uses its deterministic fallback (no network).</li>
         <li>Model + call settings are isolated in <a href="../../src/lib/ai/provider.ts" class="path">ai/provider.ts</a>: <code>isAIEnabled()</code>, plus <code>lightCallSettings()</code> / <code>heavyCallSettings()</code> which bundle the model, a wall-clock timeout (20s light, 45s heavy), and thinking level.</li>
         <li>The three JSON flows use <code>generateObject</code> with a Zod schema (no manual JSON parsing); brag-doc generation uses <code>generateText</code>.</li>
@@ -144,7 +144,7 @@
 
       <h2 id="cost">Cost &amp; rate limits</h2>
       <ul>
-        <li><strong>Cost-sensitive surfaces:</strong> every AI flow is one Gemini call per invocation. Brag-doc + readiness use the higher-quality <code>gemini-3.5-flash</code> (default dynamic thinking); Quick Capture + Strengthen use <code>gemini-3-flash</code> with <code>low</code> thinking and a 2048-token output cap, since they are simple restructuring tasks.</li>
+        <li><strong>Cost-sensitive surfaces:</strong> every AI flow is one Gemini call per invocation. Brag-doc + readiness use the higher-quality <code>gemini-3.5-flash</code> (default dynamic thinking); Quick Capture + Strengthen use <code>gemini-3-flash-preview</code> with <code>low</code> thinking and a 2048-token output cap, since they are simple restructuring tasks.</li>
         <li><strong>Spend control:</strong> the Free-plan monthly cap (<code>FREE_AI_MONTHLY_LIMIT = 10</code>) is the only built-in throttle, enforced by <code>consumeAiCredit()</code> before the call. Pro is unlimited and untracked.</li>
         <li><strong>Provider rate limits:</strong> Google's own Gemini limits apply. Each call carries a wall-clock timeout (20s light, 45s heavy) via <code>AbortSignal</code>; on timeout or error the flow falls back deterministically instead of hanging.</li>
         <li>No prompt caching, batching, or token accounting beyond the monthly generation count.</li>

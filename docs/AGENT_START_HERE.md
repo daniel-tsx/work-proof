@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-06-29** (work-memory expansion added: Universal Capture `/capture`, Goals `/goals`, Learning `/learning`; schema migration `0007`)
+Status: **current** · Last verified: **2026-07-08** (re-verified the stack table vs code: the light AI model default is `gemini-3-flash-preview`; a daily capture-reminder **email cron** — `vercel.json` + `/api/cron/capture-reminders` + `src/lib/reminders.ts` — exists but is dormant/unreleased pre-launch)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -58,8 +58,12 @@ An internal **admin dashboard** at `/admin`, gated to a single `ADMIN_EMAIL`
 and ops tools (billing-events log, system/config health). See
 [`features/ADMIN.md`](features/ADMIN.md).
 
-**No** teams, sharing, notifications/email delivery, or third-party capture
-integrations — out of MVP scope by design.
+**No released** teams, sharing, third-party capture integrations, or
+notification/email-reminder delivery — out of MVP scope by design. (Internal
+note: a daily capture-reminder **email cron** *is* built in code — `vercel.json`
++ `/api/cron/capture-reminders` + `src/lib/reminders.ts` — but stays
+dormant/unreleased for the pre-launch MVP: it's inert unless `CRON_SECRET` +
+`RESEND_API_KEY` are set. Public docs still describe it as not shipped.)
 
 ## Stack truth (verified from config/code)
 
@@ -72,9 +76,9 @@ integrations — out of MVP scope by design.
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
 | Auth | **BetterAuth** 1.6.20, Drizzle adapter (`provider: "pg"`); plugins: `@better-auth/infra` `dash()` (hosted dashboard/analytics, no-op until `BETTER_AUTH_API_KEY` set) then `nextCookies()` last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
-| AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash` for light flows, `gemini-3.5-flash` for brag docs + readiness + capture; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); flows for brag docs, quick-capture / backfill / universal-capture, coaching, readiness, and the **Pro** work-memory coach (goal-evidence analysis, goal summaries, learning synthesis, goal→competency mapping) — each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
+| AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash-preview` for light flows, `gemini-3.5-flash` for brag docs + readiness + capture; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); flows for brag docs, quick-capture / backfill / universal-capture, coaching, readiness, and the **Pro** work-memory coach (goal-evidence analysis, goal summaries, learning synthesis, goal→competency mapping) — each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
-| Hosting / deploy | No `vercel.json` / CI in-repo, but the target is **Vercel + Neon** and there's now a runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `operations/DEPLOY.md` |
+| Hosting / deploy | `vercel.json` defines one daily **Vercel Cron** (`/api/cron/capture-reminders`, `0 14 * * *`); no other CI in-repo. Target is **Vercel + Neon**; runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `vercel.json`, `operations/DEPLOY.md` |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
 | Rate limiting / cache | **Upstash** (optional, env-flagged, **fails open**): `src/proxy.ts` IP-limits sensitive auth POSTs; AI actions + billing actions + the billing webhook are limited; `getAdminOverview` is cached 60s. All no-op without `UPSTASH_*`. | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts`, [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) |
 | Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
@@ -113,6 +117,7 @@ As of last-verified date:
 | Rate limiting / cache | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts` | [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) | Optional Upstash; **fails open** when `UPSTASH_*` unset. Presets: `auth`/`ai`/`billing`/`webhook`. Only cache non-sensitive cross-account data. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
+| Reminders / cron | `src/lib/reminders.ts`, `src/lib/queries/reminders.ts`, `src/app/api/cron/capture-reminders/route.ts`, `vercel.json` | ARCHITECTURE.md (Routing) | Daily Vercel Cron emails capture reminders (cadence `off`/`weekly`/`biweekly` in `/settings`, throttled by `profiles.lastReminderSentAt`). **Built but dormant/unreleased** — 401s without `CRON_SECRET`; needs `RESEND_API_KEY` to send. |
 
 ## Doc status guide
 
@@ -181,11 +186,12 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `NEXT_PUBLIC_SITE_URL` | no | `src/lib/seo.ts` (`SITE_URL`) | Canonical site URL for SEO metadata/sitemap/robots/OG. Unset → `https://www.cookd.work`. |
 | `RESEND_API_KEY` | no | `src/lib/email.ts` | Sends auth mail via Resend; unset → links logged to console. |
 | `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
+| `CRON_SECRET` | no | `src/app/api/cron/capture-reminders/route.ts` | Bearer secret authorizing the daily capture-reminder cron. Unset → the endpoint 401s and no reminders send (the email cron is built but dormant/unreleased). Sending also needs `RESEND_API_KEY`. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
 | `ADMIN_EMAIL` | no | `src/lib/admin/config.ts` | Single email that unlocks the `/admin` dashboard. Unset → `/admin` 404s for everyone. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | no | `src/lib/ai/provider.ts` | Enables Gemini generation; unset → deterministic fallback. |
-| `GEMINI_MODEL` | no | `src/lib/ai/provider.ts` | Overrides the light-flow model (`gemini-3-flash`). |
+| `GEMINI_MODEL` | no | `src/lib/ai/provider.ts` | Overrides the light-flow model (`gemini-3-flash-preview`). |
 | `GEMINI_MODEL_HIGH` | no | `src/lib/ai/provider.ts` | Overrides the high-quality model for brag docs + readiness (`gemini-3.5-flash`). |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | no | `src/lib/billing/*` | All required together to turn billing on; unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | `src/lib/billing/plans.ts` | Pro variant ids (upgrade/downgrade paths). |
