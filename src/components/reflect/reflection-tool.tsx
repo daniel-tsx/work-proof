@@ -84,17 +84,23 @@ export function ReflectionTool({
       <CardHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1.5">
-            <CardTitle className="text-base">What you got done</CardTitle>
+            <CardTitle className="text-base">What you&rsquo;ve kept</CardTitle>
             <CardDescription>
               Review recent wins, then turn them into a manager-ready update in one
               click.
             </CardDescription>
           </div>
-          <div className="inline-flex w-fit rounded-lg border p-0.5">
+          <div
+            role="group"
+            aria-label="Reflection window"
+            className="inline-flex w-fit rounded-lg border p-0.5"
+          >
             <Button
               type="button"
               variant={period === "7" ? "secondary" : "ghost"}
               size="sm"
+              aria-pressed={period === "7"}
+              disabled={pending}
               onClick={() => setPeriod("7")}
             >
               Last 7 days
@@ -103,6 +109,8 @@ export function ReflectionTool({
               type="button"
               variant={period === "30" ? "secondary" : "ghost"}
               size="sm"
+              aria-pressed={period === "30"}
+              disabled={pending}
               onClick={() => setPeriod("30")}
             >
               Last 30 days
