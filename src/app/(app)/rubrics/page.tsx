@@ -54,7 +54,7 @@ export default async function RubricsPage() {
       {!canUseCustomRubrics && (
         <div className="mb-6">
           <ProUpgradeCard
-            title="Custom rubrics are a Pro feature"
+            title="Custom rubrics are Pro"
             description="Free includes readiness analysis against Cookd's default rubric. Upgrade to save your own company rubrics and analyze against them."
           />
         </div>

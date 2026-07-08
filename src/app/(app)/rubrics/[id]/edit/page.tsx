@@ -34,7 +34,7 @@ export default async function EditRubricPage({
         <RubricForm rubric={rubric} />
       ) : (
         <ProUpgradeCard
-          title="Custom rubrics are a Pro feature"
+          title="Custom rubrics are Pro"
           description="Editing custom rubrics requires Pro. Upgrade to keep tailoring your readiness analysis to your company's rubric."
         />
       )}

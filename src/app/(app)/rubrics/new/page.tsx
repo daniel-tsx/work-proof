@@ -23,7 +23,7 @@ export default async function NewRubricPage() {
         <RubricForm />
       ) : (
         <ProUpgradeCard
-          title="Custom rubrics are a Pro feature"
+          title="Custom rubrics are Pro"
           description="Upgrade to save your own company rubrics and run readiness analysis against them. Cookd's default rubric stays free."
         />
       )}
