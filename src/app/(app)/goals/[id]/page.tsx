@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -68,6 +69,26 @@ export default async function GoalDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
+          {(goal.description || goal.successMetric) && (
+            <Card>
+              <CardContent className="flex flex-col gap-5">
+                {goal.description && (
+                  <p className="whitespace-pre-line text-lg leading-relaxed">
+                    {goal.description}
+                  </p>
+                )}
+                {goal.successMetric && (
+                  <div className="rounded-lg border border-brass/25 bg-brass/5 px-4 py-3">
+                    <span className="ledger-label text-brass">
+                      Success metric
+                    </span>
+                    <p className="mt-1 font-medium">{goal.successMetric}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle>Linked wins</CardTitle>
@@ -91,6 +112,14 @@ export default async function GoalDetailPage({
                       toward it.
                     </EmptyDescription>
                   </EmptyHeader>
+                  <EmptyContent>
+                    <Button
+                      variant="outline"
+                      render={<Link href={`/goals/${id}/edit`} />}
+                    >
+                      Link wins
+                    </Button>
+                  </EmptyContent>
                 </Empty>
               )}
             </CardContent>
@@ -145,29 +174,17 @@ export default async function GoalDetailPage({
             </CardHeader>
             <CardContent className="flex flex-col gap-4 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Status</span>
+                <span className="ledger-label">Status</span>
                 <GoalStatusBadge status={goal.status} />
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Confidence</span>
+                <span className="ledger-label">Confidence</span>
                 <span>{goalConfidenceLabel(goal.confidence)}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">Target date</span>
+                <span className="ledger-label">Target date</span>
                 <span>{formatDate(goal.targetDate)}</span>
               </div>
-              {goal.successMetric && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-muted-foreground">Success metric</span>
-                  <span>{goal.successMetric}</span>
-                </div>
-              )}
-              {goal.description && (
-                <>
-                  <Separator />
-                  <p className="text-muted-foreground">{goal.description}</p>
-                </>
-              )}
               {goal.skills.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {goal.skills.map((skill) => (
