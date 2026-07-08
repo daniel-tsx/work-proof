@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
+import { BadgeCheck } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import {
   BillingPanel,
   type BillingView,
 } from "@/components/billing/billing-panel";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { intervalForVariant, PRO_PRICING } from "@/lib/billing/plans";
 import { getBillingStatus } from "@/lib/billing/queries";
 import { requireUser } from "@/lib/session";
@@ -36,15 +31,16 @@ export default async function BillingPage({
           title="Billing"
           description="Plans and billing for Cookd."
         />
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Billing isn&rsquo;t set up</CardTitle>
-            <CardDescription>
-              This Cookd instance has no payment provider configured, so every
+        <div className="flex items-start gap-3 rounded-xl border border-brass/30 bg-brass/5 p-4">
+          <BadgeCheck className="size-5 shrink-0 text-brass" />
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Everything&rsquo;s included</p>
+            <p className="text-sm text-muted-foreground">
+              No payment provider is configured on this Cookd instance, so every
               feature is available with no plan limits.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </p>
+          </div>
+        </div>
       </div>
     );
   }

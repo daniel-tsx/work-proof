@@ -294,6 +294,7 @@ function UsageCard({ usage }: { usage: BillingView["usage"] }) {
   const pct = unlimited
     ? 0
     : Math.min(100, Math.round((usage.used / Math.max(1, usage.limit!)) * 100));
+  const atLimit = !unlimited && usage.used >= usage.limit!;
   return (
     <Card>
       <CardHeader>
@@ -304,18 +305,41 @@ function UsageCard({ usage }: { usage: BillingView["usage"] }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between text-sm">
-          <span className="font-medium">{usage.used} used</span>
-          <span className="text-muted-foreground">
+          <span>
+            <span className="font-display font-medium tabular-nums">
+              {usage.used}
+            </span>{" "}
+            used
+          </span>
+          <span className="tabular-nums text-muted-foreground">
             {unlimited ? "Unlimited" : `of ${usage.limit}`}
           </span>
         </div>
         {!unlimited && (
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={usage.limit!}
+            aria-valuenow={usage.used}
+            aria-valuetext={`${usage.used} of ${usage.limit} used`}
+            aria-label="AI generations used this month"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          >
+            {/* Brass reads as "earned" while in-progress; go neutral once the
+                allowance is exhausted so a blocked cap isn't painted celebratory. */}
             <div
-              className="h-full rounded-full bg-brass transition-all"
+              className={`h-full rounded-full transition-all ${
+                atLimit ? "bg-foreground/50" : "bg-brass"
+              }`}
               style={{ width: `${pct}%` }}
             />
           </div>
+        )}
+        {atLimit && (
+          <p className="text-sm text-muted-foreground">
+            You&rsquo;ve used all {usage.limit} AI generations this month. They
+            reset at the start of next month — or upgrade to Pro for unlimited.
+          </p>
         )}
       </CardContent>
     </Card>
@@ -343,7 +367,7 @@ function PlanCard({
           {price.note && <Badge variant="brass">{price.note}</Badge>}
         </CardTitle>
         <CardDescription>
-          <span className="text-2xl font-medium text-foreground">
+          <span className="font-display text-2xl font-medium tabular-nums text-foreground">
             {price.price}
           </span>
           <span className="text-muted-foreground">{price.suffix}</span>
