@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 
 import { IMPACT_CATEGORIES } from "@/lib/constants";
+import { DatePickerField } from "@/components/app/form-date-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -163,22 +164,31 @@ export function WinsFilters({
           />
         )}
 
+        {/* Branded date pickers (labels hidden) — no OS-native date widget. */}
         <div className="flex items-center gap-1.5">
-          <Input
-            type="date"
-            aria-label="From date"
-            value={searchParams.get("from") ?? ""}
-            onChange={(e) => setParams({ from: e.target.value || null })}
-            className="w-auto"
-          />
-          <span className="text-sm text-muted-foreground">–</span>
-          <Input
-            type="date"
-            aria-label="To date"
-            value={searchParams.get("to") ?? ""}
-            onChange={(e) => setParams({ to: e.target.value || null })}
-            className="w-auto"
-          />
+          <div className="w-36">
+            <DatePickerField
+              name="from"
+              label="From date"
+              srOnlyLabel
+              placeholder="From"
+              value={searchParams.get("from") ?? ""}
+              onChange={(v) => setParams({ from: v || null })}
+            />
+          </div>
+          <span className="text-sm text-muted-foreground" aria-hidden>
+            –
+          </span>
+          <div className="w-36">
+            <DatePickerField
+              name="to"
+              label="To date"
+              srOnlyLabel
+              placeholder="To"
+              value={searchParams.get("to") ?? ""}
+              onChange={(v) => setParams({ to: v || null })}
+            />
+          </div>
         </div>
 
         {hasFilters && (

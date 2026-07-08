@@ -63,7 +63,8 @@ const RANGE_END = new Date(new Date().getFullYear() + 5, 11);
 /**
  * Controlled date field (typeable input + popover calendar) for any `value` /
  * `onChange` pair — used directly for `useState`-backed fields, and wrapped by
- * `FormDatePicker` for react-hook-form.
+ * `FormDatePicker` for react-hook-form. Pass `srOnlyLabel` for compact contexts
+ * (e.g. filter bars) where the label should stay accessible but visually hidden.
  */
 export function DatePickerField({
   value,
@@ -74,6 +75,7 @@ export function DatePickerField({
   label,
   description,
   placeholder,
+  srOnlyLabel = false,
 }: {
   value: string;
   name: string;
@@ -83,6 +85,7 @@ export function DatePickerField({
   label: string;
   description?: string;
   placeholder?: string;
+  srOnlyLabel?: boolean;
 }) {
   const selected = parseStored(value);
   const [open, setOpen] = useState(false);
@@ -118,7 +121,9 @@ export function DatePickerField({
 
   return (
     <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={name} className={srOnlyLabel ? "sr-only" : undefined}>
+        {label}
+      </FieldLabel>
       <div className="relative">
         <Input
           id={name}

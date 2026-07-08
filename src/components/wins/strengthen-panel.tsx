@@ -194,6 +194,16 @@ export function StrengthenPanel({ winId }: { winId: string }) {
               </>
             )}
 
+            {!coaching.suggestedSummary &&
+              !hasStar &&
+              coaching.missing.length === 0 &&
+              coaching.questions.length === 0 && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Check className="size-4 shrink-0 text-brass" />
+                  This win already reads strong — nothing to sharpen right now.
+                </p>
+              )}
+
             <div>
               <Button variant="ghost" size="sm" onClick={run} disabled={loading}>
                 {loading ? (

@@ -21,11 +21,15 @@ export function WinCard({ win }: { win: WinWithProject }) {
   const summary = win.impactSummary || win.result || win.situation;
 
   return (
-    <Card className="transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30">
+    <Card className="relative transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-brass/30">
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <CardTitle className="leading-snug">
-            <Link href={`/wins/${win.id}`} className="hover:text-primary">
+            {/* Stretched link — the whole card navigates, matching the hover lift. */}
+            <Link
+              href={`/wins/${win.id}`}
+              className="after:absolute after:inset-0 hover:text-primary"
+            >
               {win.title}
             </Link>
           </CardTitle>
