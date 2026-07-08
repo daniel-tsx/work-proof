@@ -41,7 +41,16 @@ import { requireUser } from "@/lib/session";
 export const metadata: Metadata = { title: "Insights" };
 
 /** Period-over-period delta chip for the momentum trend. */
-function DeltaChip({ delta }: { delta: number }) {
+function DeltaChip({ delta }: { delta: number | null }) {
+  // No real prior window yet (a fresh account) — say so, don't manufacture +100%.
+  if (delta === null) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+        <Minus className="size-3.5" />
+        Building history
+      </span>
+    );
+  }
   const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus;
   const tone =
     delta > 0
@@ -98,12 +107,10 @@ export default async function InsightsPage() {
   const months = data.winsPerMonth;
   const recent6 = months.slice(6).reduce((a, b) => a + b.value, 0);
   const prior6 = months.slice(0, 6).reduce((a, b) => a + b.value, 0);
+  // A missing prior 6-month window has no honest baseline — leave it null so the
+  // chip reads "Building history" instead of a fabricated +100%.
   const momentumDelta =
-    prior6 === 0
-      ? recent6 > 0
-        ? 100
-        : 0
-      : Math.round(((recent6 - prior6) / prior6) * 100);
+    prior6 === 0 ? null : Math.round(((recent6 - prior6) / prior6) * 100);
 
   return (
     <div>
@@ -145,7 +152,7 @@ export default async function InsightsPage() {
               hint={
                 data.streakWeeks > 0
                   ? "Consecutive weeks."
-                  : "Log a win to start."
+                  : "Capture this week to resume."
               }
               icon={Flame}
             />
