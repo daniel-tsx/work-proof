@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Loader2, Sparkles, Wand2 } from "lucide-react";
@@ -83,11 +84,15 @@ const KIND_LABEL: Record<Row["kind"], string> = {
   goal: "Goal",
   learning: "Learning",
 };
-const KIND_VARIANT: Record<Row["kind"], "default" | "secondary" | "outline"> = {
-  win: "default",
-  goal: "secondary",
-  learning: "outline",
-};
+
+/** The pasted text carried into (but not surfaced as an input on) each draft. */
+function capturedPreview(row: Row): string {
+  if (row.kind === "win") {
+    return [row.situation, row.action, row.result].filter(Boolean).join(" · ");
+  }
+  if (row.kind === "goal") return row.description;
+  return [row.summary, row.nextStep].filter(Boolean).join(" · ");
+}
 
 function toRow(d: CaptureDraft): Row {
   const base: Row = {
@@ -149,6 +154,9 @@ export function CaptureInbox() {
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [source, setSource] = useState<"ai" | "heuristic" | null>(null);
+  // Persistent (non-toast) notice for draft failures — a capped/rate-limited or
+  // empty result should stay on screen, not flash and vanish.
+  const [notice, setNotice] = useState<string | null>(null);
   const [drafting, startDraft] = useTransition();
   const [saving, startSave] = useTransition();
 
@@ -159,14 +167,15 @@ export function CaptureInbox() {
   }
 
   function handleDraft() {
+    setNotice(null);
     startDraft(async () => {
       const res = await draftCapture({ text });
       if (!res.ok) {
-        toast.error(res.error ?? "Couldn't sort that. Try editing the text.");
+        setNotice(res.error ?? "Couldn't sort that. Try editing the text.");
         return;
       }
       if (res.drafts.length === 0) {
-        toast.error("We couldn't find anything to save in that. Add more detail.");
+        setNotice("We couldn't find anything to save in that. Add more detail.");
         return;
       }
       setRows(res.drafts.map(toRow));
@@ -301,165 +310,183 @@ export function CaptureInbox() {
         </p>
 
         <div className="flex flex-col gap-4">
-          {rows.map((row, i) => (
-            <Card
-              key={i}
-              data-included={row.include}
-              className="data-[included=false]:opacity-60"
-            >
-              <CardContent className="flex flex-col gap-4">
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    checked={row.include}
-                    onCheckedChange={(v) => updateRow(i, { include: Boolean(v) })}
-                    className="mt-2.5"
-                    aria-label={`Include "${row.title || "this item"}"`}
-                  />
-                  <div className="flex flex-1 flex-col gap-1.5">
-                    <Badge
-                      variant={KIND_VARIANT[row.kind]}
-                      className="w-fit"
-                    >
-                      {KIND_LABEL[row.kind]}
-                    </Badge>
-                    <Field>
-                      <FieldLabel htmlFor={`title-${i}`}>Title</FieldLabel>
-                      <Input
-                        id={`title-${i}`}
-                        value={row.title}
-                        onChange={(e) => updateRow(i, { title: e.target.value })}
-                      />
-                    </Field>
-                  </div>
-                </div>
-
-                {row.kind === "win" && (
-                  <>
-                    <Field>
-                      <FieldLabel htmlFor={`summary-${i}`}>
-                        One-line impact
-                      </FieldLabel>
-                      <Input
-                        id={`summary-${i}`}
-                        value={row.impactSummary}
-                        placeholder="A crisp sentence you could paste into a review."
-                        onChange={(e) =>
-                          updateRow(i, { impactSummary: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field>
-                        <FieldLabel htmlFor={`category-${i}`}>Category</FieldLabel>
-                        <Select
-                          items={categoryOptions}
-                          value={row.impactCategory}
-                          onValueChange={(v) =>
-                            updateRow(i, { impactCategory: String(v) })
-                          }
-                        >
-                          <SelectTrigger id={`category-${i}`} className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              {categoryOptions.map((o) => (
-                                <SelectItem key={o.value} value={o.value}>
-                                  {o.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                      </Field>
-                      <DatePickerField
-                        name={`date-${i}`}
-                        label="Date"
-                        value={row.winDate}
-                        onChange={(v) => updateRow(i, { winDate: v })}
-                      />
-                    </div>
-                  </>
-                )}
-
-                {row.kind === "goal" && (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field>
-                      <FieldLabel htmlFor={`metric-${i}`}>
-                        Success metric
-                      </FieldLabel>
-                      <Input
-                        id={`metric-${i}`}
-                        value={row.successMetric}
-                        placeholder="How you'll know you got there."
-                        onChange={(e) =>
-                          updateRow(i, { successMetric: e.target.value })
-                        }
-                      />
-                    </Field>
-                    <DatePickerField
-                      name={`target-${i}`}
-                      label="Target date"
-                      value={row.targetDate}
-                      onChange={(v) => updateRow(i, { targetDate: v })}
+          {rows.map((row, i) => {
+            const preview = capturedPreview(row);
+            return (
+              <Card
+                key={i}
+                data-included={row.include}
+                className="data-[included=false]:opacity-60"
+              >
+                <CardContent className="flex flex-col gap-4">
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      checked={row.include}
+                      onCheckedChange={(v) =>
+                        updateRow(i, { include: Boolean(v) })
+                      }
+                      className="mt-2.5"
+                      aria-label={`Include "${row.title || "this item"}"`}
                     />
-                  </div>
-                )}
-
-                {row.kind === "learning" && (
-                  <>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-1 flex-col gap-1.5">
+                      <Badge variant="outline" className="w-fit">
+                        {KIND_LABEL[row.kind]}
+                      </Badge>
                       <Field>
-                        <FieldLabel htmlFor={`skill-${i}`}>Skill</FieldLabel>
+                        <FieldLabel htmlFor={`title-${i}`}>Title</FieldLabel>
                         <Input
-                          id={`skill-${i}`}
-                          value={row.skill}
-                          placeholder="system design"
+                          id={`title-${i}`}
+                          value={row.title}
                           onChange={(e) =>
-                            updateRow(i, { skill: e.target.value })
+                            updateRow(i, { title: e.target.value })
                           }
                         />
                       </Field>
-                      <Field>
-                        <FieldLabel htmlFor={`source-${i}`}>Source</FieldLabel>
-                        <Select
-                          items={sourceOptions}
-                          value={row.sourceType}
-                          onValueChange={(v) =>
-                            updateRow(i, { sourceType: String(v) })
-                          }
-                        >
-                          <SelectTrigger id={`source-${i}`} className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              {sourceOptions.map((o) => (
-                                <SelectItem key={o.value} value={o.value}>
-                                  {o.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                      </Field>
                     </div>
-                    <Field>
-                      <FieldLabel htmlFor={`lesson-${i}`}>Key takeaway</FieldLabel>
-                      <Input
-                        id={`lesson-${i}`}
-                        value={row.lesson}
-                        placeholder="The one thing worth remembering."
-                        onChange={(e) =>
-                          updateRow(i, { lesson: e.target.value })
-                        }
+                  </div>
+
+                  {row.kind === "win" && (
+                    <>
+                      <Field>
+                        <FieldLabel htmlFor={`summary-${i}`}>
+                          One-line impact
+                        </FieldLabel>
+                        <Input
+                          id={`summary-${i}`}
+                          value={row.impactSummary}
+                          placeholder="A crisp sentence you could paste into a review."
+                          onChange={(e) =>
+                            updateRow(i, { impactSummary: e.target.value })
+                          }
+                        />
+                      </Field>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field>
+                          <FieldLabel htmlFor={`category-${i}`}>
+                            Category
+                          </FieldLabel>
+                          <Select
+                            items={categoryOptions}
+                            value={row.impactCategory}
+                            onValueChange={(v) =>
+                              updateRow(i, { impactCategory: String(v) })
+                            }
+                          >
+                            <SelectTrigger
+                              id={`category-${i}`}
+                              className="w-full"
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                {categoryOptions.map((o) => (
+                                  <SelectItem key={o.value} value={o.value}>
+                                    {o.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <DatePickerField
+                          name={`date-${i}`}
+                          label="Date"
+                          value={row.winDate}
+                          onChange={(v) => updateRow(i, { winDate: v })}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {row.kind === "goal" && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field>
+                        <FieldLabel htmlFor={`metric-${i}`}>
+                          Success metric
+                        </FieldLabel>
+                        <Input
+                          id={`metric-${i}`}
+                          value={row.successMetric}
+                          placeholder="How you'll know you got there."
+                          onChange={(e) =>
+                            updateRow(i, { successMetric: e.target.value })
+                          }
+                        />
+                      </Field>
+                      <DatePickerField
+                        name={`target-${i}`}
+                        label="Target date"
+                        value={row.targetDate}
+                        onChange={(v) => updateRow(i, { targetDate: v })}
                       />
-                    </Field>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                    </div>
+                  )}
+
+                  {row.kind === "learning" && (
+                    <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field>
+                          <FieldLabel htmlFor={`skill-${i}`}>Skill</FieldLabel>
+                          <Input
+                            id={`skill-${i}`}
+                            value={row.skill}
+                            placeholder="system design"
+                            onChange={(e) =>
+                              updateRow(i, { skill: e.target.value })
+                            }
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor={`source-${i}`}>Source</FieldLabel>
+                          <Select
+                            items={sourceOptions}
+                            value={row.sourceType}
+                            onValueChange={(v) =>
+                              updateRow(i, { sourceType: String(v) })
+                            }
+                          >
+                            <SelectTrigger id={`source-${i}`} className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                {sourceOptions.map((o) => (
+                                  <SelectItem key={o.value} value={o.value}>
+                                    {o.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                      </div>
+                      <Field>
+                        <FieldLabel htmlFor={`lesson-${i}`}>
+                          Key takeaway
+                        </FieldLabel>
+                        <Input
+                          id={`lesson-${i}`}
+                          value={row.lesson}
+                          placeholder="The one thing worth remembering."
+                          onChange={(e) =>
+                            updateRow(i, { lesson: e.target.value })
+                          }
+                        />
+                      </Field>
+                    </>
+                  )}
+
+                  {preview && (
+                    <p className="text-xs/relaxed text-muted-foreground">
+                      <span className="ledger-label">Captured</span>{" "}
+                      <span className="line-clamp-2 align-middle">{preview}</span>
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         <div className="flex items-center justify-end gap-2">
@@ -479,40 +506,63 @@ export function CaptureInbox() {
 
   // --- Input step ----------------------------------------------------------
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Back after a while? Dump it here.</CardTitle>
-        <CardDescription>
-          Paste whatever you remember — wins you shipped, goals you&rsquo;re
-          chasing, things you learned. We&rsquo;ll sort it into drafts you can
-          review and save. Nothing is invented, and nothing is saved until you
-          say so.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <Field>
-          <FieldLabel htmlFor="capture">Your notes</FieldLabel>
-          <Textarea
-            id="capture"
-            rows={12}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={
-              "e.g. Shipped the checkout redesign — drop-off down noticeably.\nWant to lead a cross-team project this half.\nTook a course on distributed systems; finally get consensus protocols.\nMentored a new hire through their first on-call."
-            }
-          />
-          <FieldDescription>
-            One line each or a messy paragraph — both work. Dates and metrics are
-            never invented.
-          </FieldDescription>
-        </Field>
-        <div className="flex justify-end">
-          <Button onClick={handleDraft} disabled={text.trim().length === 0}>
-            <Wand2 data-icon="inline-start" />
-            Sort notes
-          </Button>
+    <div className="flex flex-col gap-4">
+      {notice && (
+        <div className="flex flex-col gap-2 rounded-xl border border-brass/30 bg-brass/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <span className="ledger-label text-brass">Heads up</span>
+            <p className="text-sm text-muted-foreground">{notice}</p>
+          </div>
+          {notice.includes("Billing") && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="shrink-0 self-start sm:self-center"
+              render={<Link href="/billing" />}
+            >
+              See Billing
+            </Button>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            Back after a while? Set it down here.
+          </CardTitle>
+          <CardDescription>
+            Paste whatever you remember — wins you shipped, goals you&rsquo;re
+            chasing, things you learned. We&rsquo;ll sort it into drafts you can
+            review and save. Nothing is invented, and nothing is saved until you
+            say so.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <Field>
+            <FieldLabel htmlFor="capture">Your notes</FieldLabel>
+            <Textarea
+              id="capture"
+              rows={12}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={
+                "e.g. Shipped the checkout redesign — drop-off down noticeably.\nWant to lead a cross-team project this half.\nTook a course on distributed systems; finally get consensus protocols.\nMentored a new hire through their first on-call."
+              }
+            />
+            <FieldDescription>
+              One line each or a messy paragraph — both work. Dates and metrics
+              are never invented.
+            </FieldDescription>
+          </Field>
+          <div className="flex justify-end">
+            <Button onClick={handleDraft} disabled={text.trim().length === 0}>
+              <Wand2 data-icon="inline-start" />
+              Sort notes
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
