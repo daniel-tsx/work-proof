@@ -39,7 +39,7 @@ export function SettingsForm({ email, cycles, defaults }: Props) {
     register,
     handleSubmit,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = form;
 
   const cycleOptions = [
@@ -127,7 +127,7 @@ export function SettingsForm({ email, cycles, defaults }: Props) {
       </Card>
 
       <div className="mt-6 flex justify-end">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting && (
             <Loader2 className="animate-spin" data-icon="inline-start" />
           )}
