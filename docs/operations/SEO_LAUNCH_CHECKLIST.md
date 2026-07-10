@@ -1,6 +1,6 @@
 # SEO Launch Checklist
 
-Status: **current** · Last updated: **2026-06-25** · Owner: Daniel (Eastbase Studio)
+Status: **current** · Last updated: **2026-07-10** · Owner: Daniel (Eastbase Studio)
 
 The SEO foundation for Cookd and the manual steps to finish at/after deploy.
 Technical SEO (metadata, sitemap, robots, OG image, icons, structured data,
@@ -55,7 +55,7 @@ proxies (`/ingest/*`, `/monitoring`).
 | Sitemap | [`src/app/sitemap.ts`](../../src/app/sitemap.ts) | `/sitemap.xml` — public pages only. |
 | Robots | [`src/app/robots.ts`](../../src/app/robots.ts) | Allows `/`, disallows app/admin/api/proxies; references sitemap. |
 | Web manifest | [`src/app/manifest.ts`](../../src/app/manifest.ts) | Name, theme/background color, SVG icon. |
-| Favicon | [`src/app/icon.svg`](../../src/app/icon.svg) | Brand seal (scalable). The default `create-next-app` `favicon.ico` was **removed** (it was the Next.js logo). |
+| Favicons / app icons | [`src/app/icon.svg`](../../src/app/icon.svg) · `src/app/favicon.ico` · [`scripts/generate-icons.mjs`](../../scripts/generate-icons.mjs) | Brand seal as scalable SVG plus a generated 16/32/48px multi-size `.ico`; 192px and 512px manifest tiles are generated from the same mark. |
 | OG image (1200×630) | [`src/app/opengraph-image.tsx`](../../src/app/opengraph-image.tsx) | Generated via `next/og`. Twitter/LinkedIn/Reddit/Slack/PH fall back to it. |
 | Apple touch icon (180×180) | [`src/app/apple-icon.tsx`](../../src/app/apple-icon.tsx) | Seal on paper background. |
 | Noindex on private areas | `(app)`, `(admin)`, `(auth)` layouts | `robots: { index: false, follow: false }`. |
@@ -129,14 +129,14 @@ Plan). Don't add a waitlist event unless a waitlist ships.
 `www.cookd.work` is already live (the previous deploy; this SEO work goes live on the next deploy). After it deploys:
 
 - [x] **Domain & TLS:** site loads on `https://www.cookd.work` (HTTP 200, HSTS) — verified.
-- [ ] **www vs apex:** `www.cookd.work` is canonical — confirm the apex `cookd.work` 301-redirects to it (Vercel domain settings).
+- [x] **www vs apex:** `www.cookd.work` is canonical — the apex permanently redirects to it (`308`, verified 2026-07-10).
 - [ ] **Set `NEXT_PUBLIC_SITE_URL`** in production only if the host differs from `https://www.cookd.work` (otherwise the default is correct).
 - [ ] **robots.txt:** open `/robots.txt` — confirm `Allow: /`, the disallows, and the correct `Sitemap:`/`Host:` lines.
 - [ ] **sitemap.xml:** open `/sitemap.xml` — confirm absolute prod URLs and only public pages.
 - [ ] **Indexability:** view-source `/` and `/example` (should be indexable); confirm `/dashboard`, `/login`, `/admin` emit `noindex`.
 - [ ] **OG preview:** test `/` with the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/), [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), and X — image, title, description render. (Slack/Reddit reuse OG.)
 - [ ] **Rich results:** run `/` through Google's [Rich Results Test](https://search.google.com/test/rich-results) — FAQPage + SoftwareApplication valid (warnings about missing `offers` are expected until pricing is public).
-- [ ] **Favicon/app icons:** tab icon (SVG), apple-touch-icon, manifest all load.
+- [x] **Favicon/app icons:** SVG + multi-size `.ico`, apple-touch-icon, manifest, and 192px/512px tiles all return `200` (verified 2026-07-10).
 - [ ] **Mobile usability:** check `/` and `/example` on mobile (PageSpeed Insights / real device).
 - [ ] **404:** confirm a clean `/not-found` page.
 - [ ] **Google Search Console:** add the property, verify (DNS or the Vercel domain), **submit `https://www.cookd.work/sitemap.xml`**, request indexing for `/` and `/example`.
@@ -206,8 +206,6 @@ behind it. `/pricing` carries its own billing-focused FAQ.
 
 Domain is **resolved**: `www.cookd.work` (live). Open items:
 
-1. **www vs apex:** confirm the apex `cookd.work` 301-redirects to `www.cookd.work` (Vercel domain settings).
-2. **X/social handle** for `twitter.creator`/`site` and Product Hunt.
-3. **Billing at launch:** the `/pricing` page, landing pricing section, FAQ, and `offers` JSON-LD are now live — **confirm the $9.99/mo · $99/yr prices are final and the `LEMONSQUEEZY_*` env is configured** before driving traffic to Pro. (When billing is unconfigured the app still runs with no plan limits.)
-4. **Legal pages:** `/terms`, `/privacy`, `/refund-policy` are live with template language — **a human (founder/legal) must review** the marked TODOs: operating entity, jurisdiction/governing law, refund window, and whether an EU/UK cookie-consent banner is required.
-5. **A proper multi-size `favicon.ico`** is a nice-to-have for legacy clients — generate one from `icon.svg` (e.g. realfavicongenerator.net) if desired; the SVG icon covers modern browsers and Google.
+1. **X/social handle** for `twitter.creator`/`site` and Product Hunt.
+2. **Billing at launch:** the `/pricing` page, landing pricing section, FAQ, and `offers` JSON-LD are now live — **confirm the $9.99/mo · $99/yr prices are final and the `LEMONSQUEEZY_*` env is configured** before driving traffic to Pro. (When billing is unconfigured the app still runs with no plan limits.)
+3. **Legal pages:** `/terms`, `/privacy`, `/refund-policy` are live with template language — **a human (founder/legal) must review** the marked TODOs: operating entity, jurisdiction/governing law, refund window, and whether an EU/UK cookie-consent banner is required.
