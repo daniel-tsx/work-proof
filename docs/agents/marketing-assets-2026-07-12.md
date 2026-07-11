@@ -290,3 +290,104 @@ employer logos (plan §16).
 - **Missing gallery frames** (capture result, win+strengthen, `/prep` readiness) — need a
   recapture pass (ideally on `demo@cookd.work`).
 - **Production/billing state** — confirm `LEMONSQUEEZY_*` env + live Pro before promoting Pro.
+
+---
+
+## 11. Platform-ready raster exports
+
+The 1920×1080 gallery in §1 remains the general-purpose source set. The exports
+below are additional, platform-specific review files generated from the same
+screenshots without rewriting any screenshot pixels or testing-account details.
+
+### Product Hunt
+
+Product Hunt currently recommends a **240×240** square thumbnail and
+**1270×760** gallery images. Source:
+[How to post a product](https://help.producthunt.com/en/articles/479557-how-to-post-a-product).
+
+| File | Story beat |
+| --- | --- |
+| [`thumbnail-240.png`](../../public/marketing/product-hunt/thumbnail-240.png) | Cookd product thumbnail |
+| [`gallery-01.png`](../../public/marketing/product-hunt/gallery-01.png) | Literal promise / landing hero |
+| [`gallery-02.png`](../../public/marketing/product-hunt/gallery-02.png) | Messy recap capture |
+| [`gallery-03.png`](../../public/marketing/product-hunt/gallery-03.png) | The year-kept dashboard |
+| [`gallery-04.png`](../../public/marketing/product-hunt/gallery-04.png) | Evidence patterns / insights |
+| [`gallery-05.png`](../../public/marketing/product-hunt/gallery-05.png) | Review draft and export actions |
+| [`gallery-06.png`](../../public/marketing/product-hunt/gallery-06.png) | Free / Pro pricing |
+
+Recommended Product Hunt description (185 characters):
+
+> Your private work memory: save wins, goals, and learning, then turn them into review drafts, promotion cases, and resume bullets — grounded only in your work.
+
+### Lemon Squeezy
+
+Lemon Squeezy currently recommends high-quality product media up to 10 MB in a
+**4:3** aspect ratio. Source:
+[Adding Products — Media](https://docs.lemonsqueezy.com/help/products/adding-products#media).
+
+| File | Use |
+| --- | --- |
+| [`product-media-cookd-pro.png`](../../public/marketing/lemon-squeezy/product-media-cookd-pro.png) | Primary product / checkout media, 1600×1200 |
+| [`product-media-review-draft.png`](../../public/marketing/lemon-squeezy/product-media-review-draft.png) | Secondary product-tour media, 1600×1200 |
+
+These built files supersede the “not built” implementation status in §6 while
+retaining that section's rationale. Prices shown match `plans.ts` as of this
+review; Daniel still needs to verify the live Lemon Squeezy variants before use.
+
+### Static social / OG concepts
+
+| File | Direction |
+| --- | --- |
+| [`og-year-kept.png`](../../public/marketing/social/og-year-kept.png) | Brand-first year-spine concept, 1200×630 |
+| [`og-capture-to-evidence.png`](../../public/marketing/social/og-capture-to-evidence.png) | Literal screenshot-led concept, 1200×630 |
+
+These are static review concepts. The live `opengraph-image.tsx` route was not
+changed, and §7's code-variant ideas remain optional.
+
+## 12. Raw screenshot rename map
+
+All source screenshots remain 3840×2160 PNGs. Daniel confirmed the visible
+testing account is acceptable for these drafts. The billing-shot warning in §0.2
+still merits a deliberate final check before public upload.
+
+| Original | Descriptive filename |
+| --- | --- |
+| `msedge_AmKZybQDyp.png` | `app-goal-new.png` |
+| `msedge_bxhbgNxcD6.png` | `app-win-new.png` |
+| `msedge_csoldmCdCR.png` | `app-brag-doc-performance-review.png` |
+| `msedge_d9ro1Ztcys.png` | `app-billing-pro.png` |
+| `msedge_e5aY7aqruZ.png` | `app-capture-notes.png` |
+| `msedge_G5umInJu3W.png` | `app-dashboard-year-kept.png` |
+| `msedge_KQ9hGVVYqh.png` | `landing-pricing-comparison.png` |
+| `msedge_lMKOF3WTkq.png` | `app-projects.png` |
+| `msedge_M9UB800w3s.png` | `landing-year-timeline-review-draft.png` |
+| `msedge_MqBFsoSBZv.png` | `landing-hero-year-kept.png` |
+| `msedge_QVKwfKiWix.png` | `app-learning-new.png` |
+| `msedge_tc3H8GCPY0.png` | `app-insights.png` |
+| `msedge_ZC6W6xepWH.png` | `app-review-cycles.png` |
+
+## 13. Current Reddit rule checks
+
+Rules change; re-check on the day of posting.
+
+- **r/cscareerquestions:** use the official monthly self-promotion thread rather
+  than a standalone product post. The July 2026 thread explicitly invites
+  career-related projects and services:
+  [July 2026 thread](https://www.reddit.com/r/cscareerquestions/comments/1usg4no/official_monthly_self_promotion_thread_for_july/).
+- **r/ExperiencedDevs:** the latest directly located moderator guidance treats
+  repeated external-link posts across multiple communities as spam and is more
+  receptive to material written specifically for the community. Ask moderators
+  first and keep the post native, useful, and link-free:
+  [moderator rule note](https://www.reddit.com/r/ExperiencedDevs/comments/o8ngea/two_new_rules/).
+
+## 14. Production method and verification
+
+- Deterministic screenshot compositing only; no image model repainted the UI or
+  text. The image-generation workflow was used to choose the correct non-AI path
+  for exact product screenshots.
+- Cookd brand constants: `src/lib/seo.ts`, `docs/features/DESIGN_SYSTEM.md`, and
+  `docs/architecture/logo-brand-notes.md`.
+- Every final PNG opened successfully; Product Hunt, Lemon Squeezy, and OG files
+  match the dimensions stated above and are under 10 MB.
+- `pnpm typecheck`: passed.
+- `pnpm lint`: passed.
