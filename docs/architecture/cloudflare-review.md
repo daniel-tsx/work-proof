@@ -7,6 +7,10 @@ Status: **current** · Last verified: **2026-06-21** (against code at this commi
 > `CRON_SECRET`-gated). Notes below that say "no `vercel.json`" or treat reminder
 > delivery / cron as purely future are superseded on that point; QStash remains
 > the recommendation only for heavier async fan-out, not this simple cron.
+>
+> **Update 2026-07-12:** the AI layer migrated to direct OpenAI Responses API
+> calls with privacy-safe PostHog operations metadata. The product decision is
+> **not to use an AI gateway**; older optional-gateway notes are superseded.
 
 A practical review of whether — and where — Cloudflare services add real value to
 Cookd. The guiding rule, same as the [Upstash review](api-review-upstash.md), is
@@ -24,13 +28,13 @@ replace any of it.
 - **Recommended now (free, low-risk): Cloudflare DNS** for `cookd.work` in
   **DNS-only mode** — DNS management, DNSSEC, and email-auth records
   (SPF/DKIM/DMARC) for Resend. Vercel keeps doing hosting, SSL, edge, and DDoS.
-- **Useful later, conditional:** **R2** (only when storage is actually needed),
-  **Turnstile** (only if signup/login abuse appears or public signup is opened
-  wide), **AI Gateway** (only if per-request AI spend visibility becomes a
-  concern). **Cloudflare proxy + WAF/Bot Fight** only if you accept the
+- **Useful later, conditional:** **R2** (only when storage is actually needed)
+  and **Turnstile** (only if signup/login abuse appears or public signup is opened
+  wide). **Cloudflare proxy + WAF/Bot Fight** only if you accept the
   proxy-in-front-of-Vercel complexity and want more than Vercel's own firewall.
 - **Avoid for this project:** Pages, D1, Workers-for-core-backend, KV/Durable
-  Objects for app data, Cloudflare Web Analytics, Zaraz, Stream, Workers AI.
+  Objects for app data, Cloudflare Web Analytics, Zaraz, Stream, AI Gateway,
+  Workers AI.
   They duplicate or fight what's already in place.
 - **No code changes were made.** Storage and public forms don't exist yet, so an
   R2 helper or Turnstile helper would be speculative. Drop-in code sketches live
@@ -50,7 +54,7 @@ replace any of it.
 | Auth | **BetterAuth** email/password + reset + verification + env-gated Google | `src/lib/auth.ts` |
 | Analytics / tracking | **Vercel Analytics + Speed Insights**, **PostHog** (product events, `/ingest` reverse proxy) | `next.config.ts`, `src/lib/observability/**` |
 | Logging / errors | **Sentry** (errors + tracing, `/monitoring` tunnel) | `next.config.ts`, `src/instrumentation*.ts` |
-| AI provider | **Google Gemini** (Vercel AI SDK: `ai` + `@ai-sdk/google`), **server-side only**, inside auth-gated Server Actions; deterministic fallback when unkeyed | `src/lib/ai/**` |
+| AI provider | **OpenAI Responses API** (direct through Vercel AI SDK), **server-side only**, inside auth-gated Server Actions; Luna/Terra routing, Google rollback, deterministic fallback | `src/lib/ai/**` |
 | Rate limiting | **Upstash** (optional, fail-open): auth (IP), AI (user), billing (user), webhook (IP) | `src/lib/rate-limit.ts`, `src/proxy.ts` |
 | Caching | Upstash 60s cache for **admin overview only**; per-request React `cache()`; Postgres indexes. No private-data caching. | `src/lib/cache.ts` |
 | Billing | **Lemon Squeezy** (optional), HMAC-verified idempotent webhook | `src/lib/billing/**` |
@@ -176,27 +180,14 @@ pre-filter (e.g. dropping known-bad traffic before Vercel) once traffic warrants
 - **KV:** Neon is the source of truth; the one global cache is on Upstash. Don't
   scatter caches across two providers.
 
-### H. AI Gateway / Workers AI — **AI Gateway useful later (optional)**
+### H. AI Gateway / Workers AI — **do not adopt**
 
-The AI layer is server-side, auth-gated, with its own cost controls (billing
-quota + Upstash burst limit) and observability (Sentry/PostHog). **AI Gateway**
-would add centralized request logging, latency/cost analytics, and a provider
-kill-switch for **very low effort** — it's a base-URL change on the Google
-provider:
-
-```ts
-// src/lib/ai/provider.ts — only if AI Gateway is adopted
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-
-const google = createGoogleGenerativeAI({
-  // apiKey is read from GOOGLE_GENERATIVE_AI_API_KEY by default
-  baseURL: process.env.CLOUDFLARE_AI_GATEWAY_URL, // .../google-ai-studio/v1beta
-});
-```
-
-Caveat: **response caching is near-useless here** — every prompt is grounded in
-unique, per-user win data, so cache hit rate ≈ 0. Adopt only for *visibility/
-control*, not caching. **Workers AI** is not relevant (Gemini is the provider).
+The AI layer is server-side and auth-gated, with billing quotas, Upstash burst
+limits, bounded provider calls, and privacy-safe feature/model/token/latency
+metadata on existing PostHog events. Direct provider selection already gives a
+one-variable Google rollback. A gateway would add another processor for private
+career content without a current product need, and response caching would be
+near-useless because prompts are unique per user. **Workers AI** is not relevant.
 
 ---
 
@@ -225,7 +216,7 @@ Everything else is an auth-gated, owner-scoped Server Action.
 | --- | --- | --- | --- | --- |
 | `api/auth/[...all]` (sign-in/up, reset, verify) | Public auth | High (stuffing, signup spam, reset bombing) | **Already Upstash IP-limited** (`src/proxy.ts`). Optional: Turnstile on signup; CF WAF challenge if proxied. | P2 (Turnstile) / else No action |
 | `api/billing/webhook` | LS webhook | Low (HMAC-gated) | **Already hardened** (HMAC + idempotent + Upstash flood guard). No Cloudflare needed. | No action |
-| AI Server Actions ×4 (`draftWin`, `coachWinAction`, `runReadiness`, `createGeneratedDoc`) | Gemini generation | High cost | **Already** auth-gated + billing quota + Upstash burst. Optional: AI Gateway for spend visibility. | P2 (AI Gateway) / else No action |
+| AI Server Actions (capture, coaching, readiness, documents, goal/learning coach) | OpenAI generation | High cost | **Already** auth-gated + atomic billing quota + Upstash burst + safe operations telemetry. Direct provider calls; no gateway. | No Cloudflare action |
 | Billing Server Actions ×5 | LS API calls | Med | Already auth-gated + Upstash per-user limit. | No action |
 | Owner-scoped CRUD actions (wins/projects/cycles/rubrics/settings) | Data mutations | Low | Handle in app (already owner-scoped). | No action |
 | `/admin/**` (+ admin actions/queries) | Internal dashboard | Med | Already `ADMIN_EMAIL`-gated (404 otherwise). Optional: Cloudflare Access as defense-in-depth **if proxied**. | P2 (optional) |
@@ -506,12 +497,6 @@ not add unused vars to `.env.example` now.
 | `NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY` | Client widget site key (public) |
 | `CLOUDFLARE_TURNSTILE_SECRET_KEY` | Server verification secret |
 
-**AI Gateway (optional):**
-
-| Variable | Purpose |
-| --- | --- |
-| `CLOUDFLARE_AI_GATEWAY_URL` | Gateway base URL for the Google (Gemini) provider |
-
 ---
 
 ## 16. Manual Cloudflare dashboard checklist
@@ -532,7 +517,6 @@ not add unused vars to `.env.example` now.
 - [ ] (If proxying) switch records to proxied, set **SSL = Full (strict)**,
       enable **Always Use HTTPS**, **Bot Fight Mode**, managed WAF (log first).
 - [ ] (Optional) Cloudflare Access policy on `/admin*`.
-- [ ] (Optional) AI Gateway endpoint; set `CLOUDFLARE_AI_GATEWAY_URL`.
 
 ---
 

@@ -71,6 +71,9 @@ All routes retain the same 20s/45s timeouts, output caps, one retry, and
 deterministic fallback. Terra is selected by feature/format in code, not by user
 input, so arbitrary prompts cannot escalate model cost.
 
+Preview evaluation, rollout gates, monitoring, and one-variable rollback are in
+[`AI_PROVIDER_ROLLOUT.md`](../operations/AI_PROVIDER_ROLLOUT.md).
+
 ### Notes per flow
 
 - **`generateBragDoc`** — returns Markdown for the chosen format/tone from

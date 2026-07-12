@@ -43,6 +43,8 @@ this doc is the app + database + env runbook.
 Everything else is optional / feature-flagged — see the env tables in
 [`../../README.md`](../../README.md) and
 [`../AGENT_START_HERE.md`](../AGENT_START_HERE.md).
+For AI activation and rollback, follow
+[`AI_PROVIDER_ROLLOUT.md`](AI_PROVIDER_ROLLOUT.md).
 
 ## Optional integrations — what to turn on at launch
 

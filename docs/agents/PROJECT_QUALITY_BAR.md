@@ -108,4 +108,5 @@ Generic SaaS copy · invented metrics/testimonials/logos · gradient page
 backgrounds or off-token colors · placeholder-looking UI in commits · empty
 dashboards with no invitation · broken 375px layouts · client-side-only
 access checks · stock chart libraries · docs that contradict the product ·
-claiming tests pass (there are none).
+claiming checks pass without running them; overstating the focused AI suite as a
+broad application test suite.

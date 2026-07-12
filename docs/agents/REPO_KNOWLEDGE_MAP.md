@@ -64,7 +64,8 @@ updates.
 | --- | --- | --- |
 | Neon Postgres | Database (pooled URL at runtime, direct URL for migrations) | required |
 | BetterAuth | Email/password + reset + soft verification; env-gated Google OAuth | required (secret + URL) |
-| Google Gemini (Vercel AI SDK) | All AI flows; two model tiers | deterministic fallbacks — app fully usable |
+| OpenAI Responses (Vercel AI SDK, direct) | Primary AI; Luna routine + Terra strategic routes | deterministic fallbacks — app fully usable |
+| Google Gemini | Temporary explicit AI rollback provider | deterministic fallbacks — app fully usable |
 | Lemon Squeezy | Free/Pro billing, HMAC-verified webhook | no plan limits, billing UI hidden |
 | Resend | Auth email | links log to console (broken recovery in prod!) |
 | Upstash Redis | Rate limiting + admin cache | **fails open** |

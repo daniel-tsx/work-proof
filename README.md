@@ -102,6 +102,8 @@ Open http://localhost:3000.
 | `pnpm build`       | Production build.                     |
 | `pnpm typecheck`   | `tsc --noEmit`.                       |
 | `pnpm lint`        | ESLint.                               |
+| `pnpm test:ai`     | Focused AI fallback/routing regression suite. |
+| `pnpm eval:ai`     | Opt-in live evaluation on sanitized fixtures (`RUN_AI_EVALS=true`). |
 | `pnpm db:generate` | Generate SQL migrations from schema.  |
 | `pnpm db:push`     | Push schema directly to the database. |
 | `pnpm db:migrate`  | Run generated migrations.             |

@@ -78,6 +78,16 @@ Schema in migration `0007`. See [`features/BILLING.md`](../features/BILLING.md)
 for the Free vs Pro split (manual capture/goals/learning stay free; the AI coach
 is the paid layer).
 
+## Shipped — OpenAI model routing (2026-07)
+
+The AI layer now calls OpenAI's Responses API directly through the Vercel AI
+SDK, with `store:false`, per-feature timeouts/output caps, safe operational
+telemetry, and deterministic fallbacks. Luna handles routine work; Terra with
+medium reasoning is reserved for promotion readiness, goal→competency mapping,
+and performance-review/promotion-packet synthesis. Google remains a temporary
+explicit rollback provider. See [`features/AI.md`](../features/AI.md) and the
+[`AI_PROVIDER_ROLLOUT.md`](../operations/AI_PROVIDER_ROLLOUT.md) runbook.
+
 ## Deferred (intentionally out of scope, structured to slot in later)
 
 - **Capture integrations** — Calendar, Slack, Jira/Linear, GitHub, and email

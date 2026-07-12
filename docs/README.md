@@ -72,6 +72,8 @@ is the five-minute version.
 
 - [`operations/DEPLOY.md`](operations/DEPLOY.md) — Vercel + Neon production
   runbook and gotchas.
+- [`operations/AI_PROVIDER_ROLLOUT.md`](operations/AI_PROVIDER_ROLLOUT.md) —
+  direct OpenAI activation, Luna/Terra evaluation gates, monitoring, and rollback.
 - [`operations/SEO_LAUNCH_CHECKLIST.md`](operations/SEO_LAUNCH_CHECKLIST.md) —
   what SEO is in code + the manual launch steps.
 - [`operations/ai-discoverability.md`](operations/ai-discoverability.md) — the
