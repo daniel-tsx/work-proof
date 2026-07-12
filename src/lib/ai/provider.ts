@@ -11,6 +11,7 @@ export type AIFeature =
   | "universal-capture"
   | "strengthen-win"
   | "brag-doc"
+  | "career-packet"
   | "promotion-readiness"
   | "goal-evidence"
   | "goal-summary"
@@ -64,10 +65,17 @@ const FEATURE_POLICIES: Record<AIFeature, FeaturePolicy> = {
     timeoutMs: 45_000,
     maxOutputTokens: 8_192,
   },
+  "career-packet": {
+    googleTier: "heavy",
+    openaiTier: "terra",
+    reasoningEffort: "medium",
+    timeoutMs: 45_000,
+    maxOutputTokens: 8_192,
+  },
   "promotion-readiness": {
     googleTier: "heavy",
-    openaiTier: "luna",
-    reasoningEffort: "low",
+    openaiTier: "terra",
+    reasoningEffort: "medium",
     timeoutMs: 45_000,
     maxOutputTokens: 8_192,
   },

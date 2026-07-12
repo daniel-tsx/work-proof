@@ -4,6 +4,7 @@ import { docFormatLabel, impactCategoryLabel, writingToneLabel } from "@/lib/con
 import { formatDate } from "@/lib/format";
 import {
   prepareAICall,
+  type AIFeature,
   type AIProviderResult,
 } from "@/lib/ai/provider";
 import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
@@ -97,10 +98,18 @@ function buildUserPrompt(input: GenerateDocInput): string {
   });
 }
 
+export function documentAIFeature(
+  format: GenerateDocInput["format"],
+): AIFeature {
+  return format === "performance-review" || format === "promotion-packet"
+    ? "career-packet"
+    : "brag-doc";
+}
+
 export async function generateDoc(
   input: GenerateDocInput,
 ): Promise<AIProviderResult<string>> {
-  const call = prepareAICall("brag-doc");
+  const call = prepareAICall(documentAIFeature(input.format));
   const result = await generateText({
     ...call.settings,
     system: SYSTEM_PROMPT,

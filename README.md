@@ -39,7 +39,9 @@ bullets, and more.
 AI features use OpenAI's Responses API directly when `OPENAI_API_KEY` is set and
 fall back to deterministic, no-network generation otherwise — the app is fully
 usable with no key. Google Gemini remains an explicit rollback provider.
-Everything is grounded only in your own work — never invented.
+Routine work uses Luna; promotion-readiness analysis and full performance-review
+or promotion packets use Terra with medium reasoning. Everything is grounded
+only in your own work — never invented.
 
 ## Tech stack
 

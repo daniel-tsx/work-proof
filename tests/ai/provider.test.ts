@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { documentAIFeature } from "@/lib/ai/bragdoc";
 import {
   aiEventProperties,
   fallbackMetadata,
@@ -21,7 +22,6 @@ test("every routine feature has an explicit bounded call policy", () => {
     "universal-capture",
     "strengthen-win",
     "brag-doc",
-    "promotion-readiness",
     "goal-evidence",
     "goal-summary",
     "learning-synthesis",
@@ -33,6 +33,20 @@ test("every routine feature has an explicit bounded call policy", () => {
     assert.ok(policy.maxOutputTokens > 0);
     assert.equal(policy.openaiTier, "luna");
   }
+});
+
+test("Terra is reserved for strategic career analysis and packets", () => {
+  for (const feature of ["promotion-readiness", "career-packet"] as const) {
+    const policy = getFeaturePolicy(feature);
+    assert.equal(policy.openaiTier, "terra");
+    assert.equal(policy.reasoningEffort, "medium");
+    assert.equal(policy.timeoutMs, 45_000);
+  }
+
+  assert.equal(documentAIFeature("performance-review"), "career-packet");
+  assert.equal(documentAIFeature("promotion-packet"), "career-packet");
+  assert.equal(documentAIFeature("resume-bullets"), "brag-doc");
+  assert.equal(documentAIFeature("status-update"), "brag-doc");
 });
 
 test("fallback analytics contain operational metadata but no content", () => {

@@ -26,9 +26,11 @@ The provider is isolated so flows stay small and the app works **with no API key
   explicitly selects a provider; Google is retained as a rollback. An invalid
   selector or missing selected key uses the deterministic fallback.
 - **Models.** Routine OpenAI flows use `gpt-5.6-luna`, overridable with
-  `OPENAI_MODEL_LUNA`. `OPENAI_MODEL_TERRA` reserves the higher-reasoning tier.
-  Google rollback models remain overridable with `GEMINI_MODEL` /
-  `GEMINI_MODEL_HIGH`.
+  `OPENAI_MODEL_LUNA`. Promotion-readiness analysis (including goal→competency
+  mapping) and performance-review/promotion-packet generation use
+  `gpt-5.6-terra` with medium reasoning, overridable with
+  `OPENAI_MODEL_TERRA`. Google rollback models remain overridable with
+  `GEMINI_MODEL` / `GEMINI_MODEL_HIGH`.
 - **Bounded calls.** Every call carries a wall-clock timeout (20s light, 45s
   heavy), an output cap, and one SDK retry. On timeout, invalid output, or any
   provider error, the flow uses its deterministic fallback rather than hanging
@@ -57,11 +59,23 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 | Goal/review summary (Pro) | `generateGoalSummary` | `goal-summary.ts` | `templateGoalSummary` | `actions/goals.ts` `generateGoalSummaryAction` → goal detail |
 | Learning synthesis (Pro) | `synthesizeLearning` | `learning-synthesis.ts` | `rulesLearningSynthesis` | `actions/learning.ts` `synthesizeLearningAction` → learning detail |
 
+## OpenAI routing
+
+| Route | Model tier | Reasoning | Why |
+| --- | --- | --- | --- |
+| Quick/Backfill/Universal Capture, Strengthen, ordinary brag-doc formats, goal evidence/summary, learning synthesis | Luna | none or low | Frequent restructuring and grounded writing where responsiveness matters. |
+| Performance review + promotion packet | Terra | medium | High-stakes synthesis across multiple pieces of evidence. |
+| Promotion readiness + goal→competency mapping | Terra | medium | Rubric interpretation and cross-evidence competency assessment. |
+
+All routes retain the same 20s/45s timeouts, output caps, one retry, and
+deterministic fallback. Terra is selected by feature/format in code, not by user
+input, so arbitrary prompts cannot escalate model cost.
+
 ### Notes per flow
 
 - **`generateBragDoc`** — returns Markdown for the chosen format/tone from
-  selected wins. Structured prompt per format in `bragdoc.ts` (uses the
-  higher-quality model).
+  selected wins. Performance-review and promotion-packet formats use Terra;
+  the other formats use Luna.
 - **`draftWinFromText`** — parses freeform text into a structured win draft
   (form-shaped). Strict-JSON prompt; defensively normalized; metric left empty
   when absent.

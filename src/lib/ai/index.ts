@@ -1,5 +1,5 @@
 import { extractWinsFromText, heuristicSplit } from "@/lib/ai/backfill";
-import { generateDoc } from "@/lib/ai/bragdoc";
+import { documentAIFeature, generateDoc } from "@/lib/ai/bragdoc";
 import { extractCaptureItems, heuristicCapture } from "@/lib/ai/capture";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
 import {
@@ -82,6 +82,7 @@ function logFallback(feature: Parameters<typeof fallbackMetadata>[0], error: unk
 export async function generateBragDoc(
   input: GenerateDocInput,
 ): Promise<GenerateDocResult> {
+  const feature = documentAIFeature(input.format);
   if (isAIEnabled()) {
     try {
       const { value: content, metadata } = await generateDoc(input);
@@ -90,7 +91,7 @@ export async function generateBragDoc(
       return {
         content: renderTemplate(input),
         source: "template",
-        metadata: logFallback("brag-doc", error),
+        metadata: logFallback(feature, error),
       };
     }
   }
@@ -98,7 +99,7 @@ export async function generateBragDoc(
   return {
     content: renderTemplate(input),
     source: "template",
-    metadata: fallbackMetadata("brag-doc"),
+    metadata: fallbackMetadata(feature),
   };
 }
 
