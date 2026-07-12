@@ -1,4 +1,5 @@
 import type { DocFormat, WritingTone } from "@/lib/constants";
+import type { AICallMetadata } from "@/lib/ai/provider";
 
 /** A win flattened to just what a generated document needs. */
 export type WinForDoc = {
@@ -29,6 +30,7 @@ export type GenerateDocInput = {
 export type GenerateDocResult = {
   content: string;
   source: "ai" | "template";
+  metadata: AICallMetadata;
 };
 
 /** A win flattened to just what the AI coach needs to critique it. */

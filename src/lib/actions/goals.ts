@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { goals } from "@/db/schema";
 import {
+  aiEventProperties,
   analyzeGoalEvidence,
   analyzeReadiness,
   generateGoalSummary,
@@ -161,12 +162,15 @@ export async function analyzeGoalEvidenceAction(goalId: string) {
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
   const linkedWins = await listWinDetailsByIds(user.id, goal.linkedWinIds);
-  const { evidence, source } = await analyzeGoalEvidence({
+  const { evidence, source, metadata } = await analyzeGoalEvidence({
     goal: goalForAI(goal),
     linkedWins,
   });
 
-  captureServer(ANALYTICS_EVENTS.goalEvidenceAnalyzed, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.goalEvidenceAnalyzed, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   return { ok: true as const, evidence, source };
 }
@@ -200,13 +204,16 @@ export async function generateGoalSummaryAction(goalId: string) {
     skill: l.skill,
   }));
 
-  const { content, source } = await generateGoalSummary({
+  const { content, source, metadata } = await generateGoalSummary({
     goal: goalForAI(goal),
     linkedWins,
     linkedLearning,
   });
 
-  captureServer(ANALYTICS_EVENTS.goalSummaryGenerated, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.goalSummaryGenerated, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   return { ok: true as const, content, source };
 }
@@ -262,7 +269,7 @@ export async function mapGoalToCompetencies(goalId: string, rubricId?: string) {
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
-  const { readiness, source } = await analyzeReadiness({
+  const { readiness, source, metadata } = await analyzeReadiness({
     track,
     level,
     wins: linkedWins,
@@ -270,7 +277,10 @@ export async function mapGoalToCompetencies(goalId: string, rubricId?: string) {
     rubricText,
   });
 
-  captureServer(ANALYTICS_EVENTS.goalEvidenceMapped, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.goalEvidenceMapped, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   return {
     ok: true as const,

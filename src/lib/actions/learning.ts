@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { goals, learningEntries } from "@/db/schema";
-import { synthesizeLearning } from "@/lib/ai";
+import { aiEventProperties, synthesizeLearning } from "@/lib/ai";
 import { getEntitlements } from "@/lib/billing/queries";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
@@ -157,7 +157,7 @@ export async function synthesizeLearningAction(entryId: string) {
     : [];
   const linkedWins = await listWinDetailsByIds(user.id, entry.linkedWinIds);
 
-  const { synthesis, source } = await synthesizeLearning({
+  const { synthesis, source, metadata } = await synthesizeLearning({
     entry: {
       title: entry.title,
       skill: entry.skill,
@@ -170,7 +170,10 @@ export async function synthesizeLearningAction(entryId: string) {
     linkedWins,
   });
 
-  captureServer(ANALYTICS_EVENTS.learningSynthesized, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.learningSynthesized, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   return { ok: true as const, synthesis, source };
 }

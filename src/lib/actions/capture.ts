@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { wins } from "@/db/schema";
 import { createGoalsBulk } from "@/lib/actions/goals";
 import { createLearningEntriesBulk } from "@/lib/actions/learning";
-import { draftCaptureItems } from "@/lib/ai";
+import { aiEventProperties, draftCaptureItems } from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
@@ -36,11 +36,12 @@ export async function draftCapture(input: CaptureInput) {
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
-  const { drafts, source } = await draftCaptureItems(text);
+  const { drafts, source, metadata } = await draftCaptureItems(text);
 
   captureServer(ANALYTICS_EVENTS.captureDrafted, user.id, {
     source,
     count: drafts.length,
+    ...aiEventProperties(metadata),
   });
 
   return { ok: true as const, drafts, source };

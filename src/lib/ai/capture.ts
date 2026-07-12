@@ -1,11 +1,14 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import {
   IMPACT_CATEGORY_VALUES,
   LEARNING_SOURCE_TYPE_VALUES,
 } from "@/lib/constants";
-import { heavyCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { CaptureDraft } from "@/lib/ai/types";
 
 /**
@@ -73,14 +76,20 @@ const captureObjectSchema = z.object({
   items: z.array(captureItemSchema).max(MAX_ITEMS),
 });
 
-export async function extractCaptureItems(text: string): Promise<CaptureDraft[]> {
-  const { object } = await generateObject({
-    ...heavyCallSettings(),
-    schema: captureObjectSchema,
+export async function extractCaptureItems(
+  text: string,
+): Promise<AIProviderResult<CaptureDraft[]>> {
+  const call = prepareAICall("universal-capture");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: captureObjectSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(text),
   });
-  return object.items.slice(0, MAX_ITEMS).map(normalizeItem);
+  return {
+    value: result.output.items.slice(0, MAX_ITEMS).map(normalizeItem),
+    metadata: call.metadata(result),
+  };
 }
 
 /**

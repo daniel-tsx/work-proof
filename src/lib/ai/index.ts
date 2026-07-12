@@ -3,17 +3,21 @@ import { generateDoc } from "@/lib/ai/bragdoc";
 import { extractCaptureItems, heuristicCapture } from "@/lib/ai/capture";
 import { extractWinFromText, heuristicExtract } from "@/lib/ai/extract";
 import {
-  analyzeGoalEvidenceWithGemini,
+  analyzeGoalEvidenceWithAI,
   rulesGoalEvidence,
 } from "@/lib/ai/goal-evidence";
 import { generateGoalSummaryDoc, templateGoalSummary } from "@/lib/ai/goal-summary";
 import {
   rulesLearningSynthesis,
-  synthesizeLearningWithGemini,
+  synthesizeLearningWithAI,
 } from "@/lib/ai/learning-synthesis";
-import { isAIEnabled } from "@/lib/ai/provider";
-import { analyzeReadinessWithGemini, rulesReadiness } from "@/lib/ai/readiness";
-import { coachWithGemini, rulesCoach } from "@/lib/ai/strengthen";
+import {
+  fallbackMetadata,
+  isAIEnabled,
+  type AICallMetadata,
+} from "@/lib/ai/provider";
+import { analyzeReadinessWithAI, rulesReadiness } from "@/lib/ai/readiness";
+import { coachWithAI, rulesCoach } from "@/lib/ai/strengthen";
 import { renderTemplate } from "@/lib/ai/templates";
 import type {
   CaptureDraft,
@@ -53,6 +57,19 @@ export type {
   WinForDoc,
   WinForReadiness,
 } from "@/lib/ai/types";
+export { aiEventProperties } from "@/lib/ai/provider";
+export type { AICallMetadata, AIFeature } from "@/lib/ai/provider";
+
+function logFallback(feature: Parameters<typeof fallbackMetadata>[0], error: unknown) {
+  const metadata = fallbackMetadata(feature, error);
+  console.error("[ai] provider call failed; using deterministic fallback", {
+    feature: metadata.feature,
+    provider: metadata.provider,
+    model: metadata.model,
+    errorCategory: metadata.errorCategory,
+  });
+  return metadata;
+}
 
 /**
  * Generates a career document from a set of wins.
@@ -67,19 +84,28 @@ export async function generateBragDoc(
 ): Promise<GenerateDocResult> {
   if (isAIEnabled()) {
     try {
-      const content = await generateDoc(input);
-      return { content, source: "ai" };
+      const { value: content, metadata } = await generateDoc(input);
+      return { content, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] Gemini generation failed, using template:", error);
+      return {
+        content: renderTemplate(input),
+        source: "template",
+        metadata: logFallback("brag-doc", error),
+      };
     }
   }
 
-  return { content: renderTemplate(input), source: "template" };
+  return {
+    content: renderTemplate(input),
+    source: "template",
+    metadata: fallbackMetadata("brag-doc"),
+  };
 }
 
 export type DraftWinResult = {
   draft: ExtractedWin;
   source: "ai" | "heuristic";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -90,18 +116,28 @@ export type DraftWinResult = {
 export async function draftWinFromText(text: string): Promise<DraftWinResult> {
   if (isAIEnabled()) {
     try {
-      return { draft: await extractWinFromText(text), source: "ai" };
+      const { value: draft, metadata } = await extractWinFromText(text);
+      return { draft, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] win extraction failed, using heuristic:", error);
+      return {
+        draft: heuristicExtract(text),
+        source: "heuristic",
+        metadata: logFallback("quick-capture", error),
+      };
     }
   }
 
-  return { draft: heuristicExtract(text), source: "heuristic" };
+  return {
+    draft: heuristicExtract(text),
+    source: "heuristic",
+    metadata: fallbackMetadata("quick-capture"),
+  };
 }
 
 export type DraftWinsResult = {
   drafts: ExtractedWin[];
   source: "ai" | "heuristic";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -112,18 +148,28 @@ export type DraftWinsResult = {
 export async function draftWinsFromText(text: string): Promise<DraftWinsResult> {
   if (isAIEnabled()) {
     try {
-      return { drafts: await extractWinsFromText(text), source: "ai" };
+      const { value: drafts, metadata } = await extractWinsFromText(text);
+      return { drafts, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] backfill extraction failed, using heuristic:", error);
+      return {
+        drafts: heuristicSplit(text),
+        source: "heuristic",
+        metadata: logFallback("backfill", error),
+      };
     }
   }
 
-  return { drafts: heuristicSplit(text), source: "heuristic" };
+  return {
+    drafts: heuristicSplit(text),
+    source: "heuristic",
+    metadata: fallbackMetadata("backfill"),
+  };
 }
 
 export type DraftCaptureResult = {
   drafts: CaptureDraft[];
   source: "ai" | "heuristic";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -137,18 +183,28 @@ export async function draftCaptureItems(
 ): Promise<DraftCaptureResult> {
   if (isAIEnabled()) {
     try {
-      return { drafts: await extractCaptureItems(text), source: "ai" };
+      const { value: drafts, metadata } = await extractCaptureItems(text);
+      return { drafts, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] capture extraction failed, using heuristic:", error);
+      return {
+        drafts: heuristicCapture(text),
+        source: "heuristic",
+        metadata: logFallback("universal-capture", error),
+      };
     }
   }
 
-  return { drafts: heuristicCapture(text), source: "heuristic" };
+  return {
+    drafts: heuristicCapture(text),
+    source: "heuristic",
+    metadata: fallbackMetadata("universal-capture"),
+  };
 }
 
 export type CoachWinResult = {
   coaching: CoachResult;
   source: "ai" | "rules";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -159,18 +215,28 @@ export type CoachWinResult = {
 export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
   if (isAIEnabled()) {
     try {
-      return { coaching: await coachWithGemini(win), source: "ai" };
+      const { value: coaching, metadata } = await coachWithAI(win);
+      return { coaching, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] win coaching failed, using rules:", error);
+      return {
+        coaching: rulesCoach(win),
+        source: "rules",
+        metadata: logFallback("strengthen-win", error),
+      };
     }
   }
 
-  return { coaching: rulesCoach(win), source: "rules" };
+  return {
+    coaching: rulesCoach(win),
+    source: "rules",
+    metadata: fallbackMetadata("strengthen-win"),
+  };
 }
 
 export type GoalEvidenceAnalysis = {
   evidence: GoalEvidenceResult;
   source: "ai" | "rules";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -183,18 +249,28 @@ export async function analyzeGoalEvidence(
 ): Promise<GoalEvidenceAnalysis> {
   if (isAIEnabled()) {
     try {
-      return { evidence: await analyzeGoalEvidenceWithGemini(input), source: "ai" };
+      const { value: evidence, metadata } = await analyzeGoalEvidenceWithAI(input);
+      return { evidence, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] goal evidence analysis failed, using rules:", error);
+      return {
+        evidence: rulesGoalEvidence(input),
+        source: "rules",
+        metadata: logFallback("goal-evidence", error),
+      };
     }
   }
 
-  return { evidence: rulesGoalEvidence(input), source: "rules" };
+  return {
+    evidence: rulesGoalEvidence(input),
+    source: "rules",
+    metadata: fallbackMetadata("goal-evidence"),
+  };
 }
 
 export type GoalSummaryResult = {
   content: string;
   source: "ai" | "template";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -207,18 +283,28 @@ export async function generateGoalSummary(
 ): Promise<GoalSummaryResult> {
   if (isAIEnabled()) {
     try {
-      return { content: await generateGoalSummaryDoc(input), source: "ai" };
+      const { value: content, metadata } = await generateGoalSummaryDoc(input);
+      return { content, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] goal summary failed, using template:", error);
+      return {
+        content: templateGoalSummary(input),
+        source: "template",
+        metadata: logFallback("goal-summary", error),
+      };
     }
   }
 
-  return { content: templateGoalSummary(input), source: "template" };
+  return {
+    content: templateGoalSummary(input),
+    source: "template",
+    metadata: fallbackMetadata("goal-summary"),
+  };
 }
 
 export type LearningSynthesis = {
   synthesis: LearningSynthesisResult;
   source: "ai" | "rules";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -232,18 +318,28 @@ export async function synthesizeLearning(
 ): Promise<LearningSynthesis> {
   if (isAIEnabled()) {
     try {
-      return { synthesis: await synthesizeLearningWithGemini(input), source: "ai" };
+      const { value: synthesis, metadata } = await synthesizeLearningWithAI(input);
+      return { synthesis, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] learning synthesis failed, using rules:", error);
+      return {
+        synthesis: rulesLearningSynthesis(input),
+        source: "rules",
+        metadata: logFallback("learning-synthesis", error),
+      };
     }
   }
 
-  return { synthesis: rulesLearningSynthesis(input), source: "rules" };
+  return {
+    synthesis: rulesLearningSynthesis(input),
+    source: "rules",
+    metadata: fallbackMetadata("learning-synthesis"),
+  };
 }
 
 export type ReadinessAnalysis = {
   readiness: ReadinessResult;
   source: "ai" | "rules";
+  metadata: AICallMetadata;
 };
 
 /**
@@ -256,11 +352,20 @@ export async function analyzeReadiness(
 ): Promise<ReadinessAnalysis> {
   if (isAIEnabled()) {
     try {
-      return { readiness: await analyzeReadinessWithGemini(input), source: "ai" };
+      const { value: readiness, metadata } = await analyzeReadinessWithAI(input);
+      return { readiness, source: "ai", metadata };
     } catch (error) {
-      console.error("[ai] readiness analysis failed, using rules:", error);
+      return {
+        readiness: rulesReadiness(input),
+        source: "rules",
+        metadata: logFallback("promotion-readiness", error),
+      };
     }
   }
 
-  return { readiness: rulesReadiness(input), source: "rules" };
+  return {
+    readiness: rulesReadiness(input),
+    source: "rules",
+    metadata: fallbackMetadata("promotion-readiness"),
+  };
 }

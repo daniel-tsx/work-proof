@@ -5,7 +5,12 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { projects, reviewCycles, wins } from "@/db/schema";
-import { coachWin, draftWinFromText, draftWinsFromText } from "@/lib/ai";
+import {
+  aiEventProperties,
+  coachWin,
+  draftWinFromText,
+  draftWinsFromText,
+} from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull, joinList, parseList } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
@@ -145,9 +150,12 @@ export async function draftWin(input: QuickCaptureInput) {
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
-  const { draft, source } = await draftWinFromText(text);
+  const { draft, source, metadata } = await draftWinFromText(text);
 
-  captureServer(ANALYTICS_EVENTS.quickCaptureUsed, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.quickCaptureUsed, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   const values: Partial<WinInput> = {
     title: draft.title,
@@ -179,11 +187,12 @@ export async function draftBackfill(input: BackfillInput) {
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
-  const { drafts, source } = await draftWinsFromText(text);
+  const { drafts, source, metadata } = await draftWinsFromText(text);
 
   captureServer(ANALYTICS_EVENTS.backfillDrafted, user.id, {
     source,
     count: drafts.length,
+    ...aiEventProperties(metadata),
   });
 
   const values: Partial<WinInput>[] = drafts.map((draft) => ({
@@ -242,7 +251,7 @@ export async function coachWinAction(id: string) {
   const quota = await consumeAiCredit(user.id);
   if (!quota.ok) return { ok: false as const, error: aiQuotaError(quota) };
 
-  const { coaching, source } = await coachWin({
+  const { coaching, source, metadata } = await coachWin({
     title: win.title,
     situation: win.situation,
     action: win.action,
@@ -254,7 +263,10 @@ export async function coachWinAction(id: string) {
     peopleInvolved: win.peopleInvolved,
   });
 
-  captureServer(ANALYTICS_EVENTS.winCoached, user.id, { source });
+  captureServer(ANALYTICS_EVENTS.winCoached, user.id, {
+    source,
+    ...aiEventProperties(metadata),
+  });
 
   return { ok: true as const, coaching, source };
 }

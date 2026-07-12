@@ -1,4 +1,4 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import {
@@ -9,7 +9,10 @@ import {
   competencyLabel,
   impactCategoryLabel,
 } from "@/lib/constants";
-import { heavyCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type {
   CompetencyCoverage,
   CompetencyDef,
@@ -111,16 +114,20 @@ const readinessSchema = z.object({
 
 type RawReadiness = z.infer<typeof readinessSchema>;
 
-export async function analyzeReadinessWithGemini(
+export async function analyzeReadinessWithAI(
   input: ReadinessInput,
-): Promise<ReadinessResult> {
-  const { object } = await generateObject({
-    ...heavyCallSettings(),
-    schema: readinessSchema,
+): Promise<AIProviderResult<ReadinessResult>> {
+  const call = prepareAICall("promotion-readiness");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: readinessSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(input),
   });
-  return normalize(object, input.wins, competencyDefs(input));
+  return {
+    value: normalize(result.output, input.wins, competencyDefs(input)),
+    metadata: call.metadata(result),
+  };
 }
 
 // --- Deterministic fallback ------------------------------------------------

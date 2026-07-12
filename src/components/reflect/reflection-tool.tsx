@@ -59,6 +59,7 @@ export function ReflectionTool({
   function generate() {
     startTransition(async () => {
       const res = await createGeneratedDoc({
+        origin: "reflection",
         title: `Update — ${formatDate(from)} to ${formatDate(today)}`,
         format: "status-update" as never,
         tone: defaultTone as never,

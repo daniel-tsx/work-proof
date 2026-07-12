@@ -1,7 +1,10 @@
 import { generateText } from "ai";
 
 import { impactCategoryLabel } from "@/lib/constants";
-import { heavyCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { GoalSummaryInput, WinForReadiness } from "@/lib/ai/types";
 
 /**
@@ -49,13 +52,16 @@ function buildPrompt(input: GoalSummaryInput): string {
 
 export async function generateGoalSummaryDoc(
   input: GoalSummaryInput,
-): Promise<string> {
-  const { text } = await generateText({
-    ...heavyCallSettings(),
+): Promise<AIProviderResult<string>> {
+  const call = prepareAICall("goal-summary");
+  const result = await generateText({
+    ...call.settings,
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(input),
   });
-  return text.trim();
+  const content = result.text.trim();
+  if (!content) throw new Error("Empty response from AI provider");
+  return { value: content, metadata: call.metadata(result) };
 }
 
 /** Deterministic, no-network goal summary built straight from the linked data. */

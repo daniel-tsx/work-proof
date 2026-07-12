@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { generatedDocs } from "@/db/schema";
 import {
+  aiEventProperties,
   analyzeReadiness,
   type CompetencyDef,
   type ReadinessResult,
@@ -38,6 +39,8 @@ const COVERAGE_LABEL: Record<string, string> = {
   thin: "Thin",
   none: "No evidence",
 };
+
+const MAX_READINESS_WINS = 100;
 
 /** Cookd's generic competencies as `CompetencyDef`s (the default framework). */
 const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
@@ -96,6 +99,12 @@ export async function runReadiness(input: ReadinessFormInput) {
         : "No wins in this range. Capture a few wins first.",
     };
   }
+  if (rows.length > MAX_READINESS_WINS) {
+    return {
+      ok: false as const,
+      error: `This range has more than ${MAX_READINESS_WINS} wins. Narrow the date range or choose a review cycle so the analysis stays focused.`,
+    };
+  }
 
   const burst = await checkAiRateLimit(user.id);
   if (!burst.ok) return { ok: false as const, error: burst.error };
@@ -114,7 +123,7 @@ export async function runReadiness(input: ReadinessFormInput) {
     skills: w.skills,
   }));
 
-  const { readiness, source } = await analyzeReadiness({
+  const { readiness, source, metadata } = await analyzeReadiness({
     track,
     level,
     wins,
@@ -126,6 +135,7 @@ export async function runReadiness(input: ReadinessFormInput) {
     source,
     track,
     level,
+    ...aiEventProperties(metadata),
   });
 
   const winList: ReadinessWin[] = rows.map((w) => ({

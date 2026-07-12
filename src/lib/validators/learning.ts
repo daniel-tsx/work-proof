@@ -18,7 +18,9 @@ export const learningSchema = z.object({
   summary: z.string().trim().max(2000).optional().or(z.literal("")),
   lesson: z.string().trim().max(2000).optional().or(z.literal("")),
   nextStep: z.string().trim().max(1000).optional().or(z.literal("")),
-  linkedWinIds: z.array(z.string()),
+  linkedWinIds: z
+    .array(z.string())
+    .max(50, "Link no more than 50 wins to one learning entry."),
   goalId: z.string(),
 });
 

@@ -2,7 +2,10 @@ import { generateText } from "ai";
 
 import { docFormatLabel, impactCategoryLabel, writingToneLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
-import { heavyCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { GenerateDocInput, WinForDoc } from "@/lib/ai/types";
 
 const SYSTEM_PROMPT = `You are a careful writing assistant that helps a person turn the work they've recorded into clear, credible career evidence — a document they will send to their manager or use in a performance review.
@@ -94,14 +97,17 @@ function buildUserPrompt(input: GenerateDocInput): string {
   ].join("\n");
 }
 
-export async function generateDoc(input: GenerateDocInput): Promise<string> {
-  const { text } = await generateText({
-    ...heavyCallSettings(),
+export async function generateDoc(
+  input: GenerateDocInput,
+): Promise<AIProviderResult<string>> {
+  const call = prepareAICall("brag-doc");
+  const result = await generateText({
+    ...call.settings,
     system: SYSTEM_PROMPT,
     prompt: buildUserPrompt(input),
   });
 
-  const trimmed = text.trim();
+  const trimmed = result.text.trim();
   if (!trimmed) throw new Error("Empty response from AI provider");
-  return trimmed;
+  return { value: trimmed, metadata: call.metadata(result) };
 }

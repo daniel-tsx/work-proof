@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
 
-const optionalText = z.string().trim().optional().or(z.literal(""));
+const optionalText = z.string().trim().max(4000).optional().or(z.literal(""));
 
 /**
  * Form-shaped win schema. Selects use string sentinels ("none") and the

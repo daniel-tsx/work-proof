@@ -5,7 +5,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/db";
 import { generatedDocs, profiles, wins } from "@/db/schema";
-import { generateBragDoc, type WinForDoc } from "@/lib/ai";
+import { aiEventProperties, generateBragDoc, type WinForDoc } from "@/lib/ai";
 import { aiQuotaError, consumeAiCredit } from "@/lib/billing/usage";
 import { emptyToNull } from "@/lib/format";
 import { ANALYTICS_EVENTS } from "@/lib/observability/events";
@@ -63,7 +63,7 @@ export async function createGeneratedDoc(input: CreateDocInput) {
     projectName: w.project?.name ?? null,
   }));
 
-  const { content, source } = await generateBragDoc({
+  const { content, source, metadata } = await generateBragDoc({
     format: data.format,
     tone: data.tone,
     title: data.title,
@@ -89,10 +89,17 @@ export async function createGeneratedDoc(input: CreateDocInput) {
     })
     .returning({ id: generatedDocs.id });
 
-  captureServer(ANALYTICS_EVENTS.bragDocGenerated, user.id, {
-    format: data.format,
-    source,
-  });
+  captureServer(
+    data.origin === "reflection"
+      ? ANALYTICS_EVENTS.reflectionGenerated
+      : ANALYTICS_EVENTS.bragDocGenerated,
+    user.id,
+    {
+      format: data.format,
+      source,
+      ...aiEventProperties(metadata),
+    },
+  );
 
   revalidatePath("/brag-docs");
   return { ok: true as const, id: row.id, source };

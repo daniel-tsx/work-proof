@@ -153,6 +153,7 @@ export function BragDocGenerator({
   function handleGenerate() {
     startTransition(async () => {
       const res = await createGeneratedDoc({
+        origin: "brag-doc",
         title: title.trim() || docFormatLabel(format),
         format: format as never,
         tone: tone as never,

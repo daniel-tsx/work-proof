@@ -1,9 +1,12 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
 import { extractSchema, heuristicExtract, normalize } from "@/lib/ai/extract";
-import { heavyCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { ExtractedWin } from "@/lib/ai/types";
 
 /**
@@ -41,14 +44,22 @@ const backfillObjectSchema = z.object({
   wins: z.array(extractSchema).max(MAX_WINS),
 });
 
-export async function extractWinsFromText(text: string): Promise<ExtractedWin[]> {
-  const { object } = await generateObject({
-    ...heavyCallSettings(),
-    schema: backfillObjectSchema,
+export async function extractWinsFromText(
+  text: string,
+): Promise<AIProviderResult<ExtractedWin[]>> {
+  const call = prepareAICall("backfill");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: backfillObjectSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(text),
   });
-  return object.wins.slice(0, MAX_WINS).map((win) => normalize(win, text));
+  return {
+    value: result.output.wins
+      .slice(0, MAX_WINS)
+      .map((win) => normalize(win, text)),
+    metadata: call.metadata(result),
+  };
 }
 
 /**

@@ -1,8 +1,11 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import { learningSourceTypeLabel } from "@/lib/constants";
-import { lightCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type {
   LearningForAI,
   LearningSynthesisInput,
@@ -67,16 +70,20 @@ const synthesisSchema = z.object({
 
 type RawSynthesis = z.infer<typeof synthesisSchema>;
 
-export async function synthesizeLearningWithGemini(
+export async function synthesizeLearningWithAI(
   input: LearningSynthesisInput,
-): Promise<LearningSynthesisResult> {
-  const { object } = await generateObject({
-    ...lightCallSettings(),
-    schema: synthesisSchema,
+): Promise<AIProviderResult<LearningSynthesisResult>> {
+  const call = prepareAICall("learning-synthesis");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: synthesisSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(input),
   });
-  return normalize(object, input.linkedWins);
+  return {
+    value: normalize(result.output, input.linkedWins),
+    metadata: call.metadata(result),
+  };
 }
 
 /** Deterministic, no-network synthesis: restate the lessons + link the wins. */

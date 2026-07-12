@@ -1,8 +1,11 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import { impactCategoryLabel } from "@/lib/constants";
-import { lightCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { CoachResult, WinForCoach } from "@/lib/ai/types";
 
 /**
@@ -55,14 +58,20 @@ const coachSchema = z.object({
 
 type RawCoach = z.infer<typeof coachSchema>;
 
-export async function coachWithGemini(win: WinForCoach): Promise<CoachResult> {
-  const { object } = await generateObject({
-    ...lightCallSettings(),
-    schema: coachSchema,
+export async function coachWithAI(
+  win: WinForCoach,
+): Promise<AIProviderResult<CoachResult>> {
+  const call = prepareAICall("strengthen-win");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: coachSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(win),
   });
-  return normalize(object);
+  return {
+    value: normalize(result.output),
+    metadata: call.metadata(result),
+  };
 }
 
 /** Deterministic, no-network coaching: gap checklist + strengthening questions. */

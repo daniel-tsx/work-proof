@@ -1,67 +1,295 @@
 import { google } from "@ai-sdk/google";
-import type { LanguageModel } from "ai";
+import {
+  openai,
+  type OpenAIResponsesProviderOptions,
+} from "@ai-sdk/openai";
+import type { LanguageModel, LanguageModelUsage } from "ai";
 
-/**
- * Shared Gemini provider helpers for the AI layer. Keeps model selection in one
- * place so each flow (brag docs, win extraction, coaching, readiness) stays small
- * and consistent. The `@ai-sdk/google` provider reads the API key from
- * `GOOGLE_GENERATIVE_AI_API_KEY` automatically, so no client wiring is needed.
- *
- * Two tiers: a fast default for light tasks and a higher-quality model for the
- * generation- and reasoning-heavy flows. Both are overridable via env.
- */
+export type AIFeature =
+  | "quick-capture"
+  | "backfill"
+  | "universal-capture"
+  | "strengthen-win"
+  | "brag-doc"
+  | "promotion-readiness"
+  | "goal-evidence"
+  | "goal-summary"
+  | "learning-synthesis";
 
-// Fast, cost-effective default for light tasks (extraction, coaching).
-const DEFAULT_MODEL = process.env.GEMINI_MODEL ?? "gemini-3-flash-preview";
-// Higher-quality model for long-form writing and rubric reasoning.
-const HIGH_MODEL = process.env.GEMINI_MODEL_HIGH ?? "gemini-3.5-flash";
+export type AIProviderName = "google" | "openai";
+export type AIModelTier = "luna" | "terra";
+export type AIReasoningEffort = "none" | "low" | "medium";
 
-// Wall-clock budgets per tier. On timeout the call aborts and the caller falls
-// back to its deterministic path instead of hanging the Server Action.
-const LIGHT_TIMEOUT_MS = 20_000;
-const HEAVY_TIMEOUT_MS = 45_000;
+type FeaturePolicy = {
+  googleTier: "light" | "heavy";
+  openaiTier: AIModelTier;
+  reasoningEffort: AIReasoningEffort;
+  timeoutMs: number;
+  maxOutputTokens: number;
+};
 
-/** True when a Gemini key is configured; otherwise flows use their fallback. */
+const FEATURE_POLICIES: Record<AIFeature, FeaturePolicy> = {
+  "quick-capture": {
+    googleTier: "light",
+    openaiTier: "luna",
+    reasoningEffort: "none",
+    timeoutMs: 20_000,
+    maxOutputTokens: 2_048,
+  },
+  backfill: {
+    googleTier: "heavy",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 45_000,
+    maxOutputTokens: 8_192,
+  },
+  "universal-capture": {
+    googleTier: "heavy",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 45_000,
+    maxOutputTokens: 8_192,
+  },
+  "strengthen-win": {
+    googleTier: "light",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 20_000,
+    maxOutputTokens: 2_048,
+  },
+  "brag-doc": {
+    googleTier: "heavy",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 45_000,
+    maxOutputTokens: 8_192,
+  },
+  "promotion-readiness": {
+    googleTier: "heavy",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 45_000,
+    maxOutputTokens: 8_192,
+  },
+  "goal-evidence": {
+    googleTier: "light",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 20_000,
+    maxOutputTokens: 2_048,
+  },
+  "goal-summary": {
+    googleTier: "heavy",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 45_000,
+    maxOutputTokens: 4_096,
+  },
+  "learning-synthesis": {
+    googleTier: "light",
+    openaiTier: "luna",
+    reasoningEffort: "low",
+    timeoutMs: 20_000,
+    maxOutputTokens: 2_048,
+  },
+};
+
+const GOOGLE_LIGHT_MODEL = process.env.GEMINI_MODEL ?? "gemini-3-flash-preview";
+const GOOGLE_HEAVY_MODEL = process.env.GEMINI_MODEL_HIGH ?? "gemini-3.5-flash";
+const OPENAI_LUNA_MODEL = process.env.OPENAI_MODEL_LUNA ?? "gpt-5.6-luna";
+const OPENAI_TERRA_MODEL = process.env.OPENAI_MODEL_TERRA ?? "gpt-5.6-terra";
+const MAX_RETRIES = 1;
+
+export type AICallMetadata = {
+  feature: AIFeature;
+  provider: AIProviderName | "none";
+  model: string | null;
+  tier: AIModelTier | null;
+  reasoningEffort: AIReasoningEffort | null;
+  status: "succeeded" | "fallback";
+  durationMs?: number;
+  finishReason?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  reasoningTokens?: number;
+  cachedInputTokens?: number;
+  totalTokens?: number;
+  maxRetries: number;
+  errorCategory?: string;
+};
+
+export type AIProviderResult<T> = {
+  value: T;
+  metadata: AICallMetadata;
+};
+
+type CompletedCall = {
+  totalUsage: LanguageModelUsage;
+  finishReason: string;
+};
+
+type JSONValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JSONValue[]
+  | { [key: string]: JSONValue };
+type ProviderOptions = Record<string, { [key: string]: JSONValue }>;
+
+function configuredProvider(): AIProviderName | null {
+  const requested = process.env.AI_PROVIDER;
+
+  if (requested === "openai") {
+    return process.env.OPENAI_API_KEY ? "openai" : null;
+  }
+  if (requested === "google") {
+    return process.env.GOOGLE_GENERATIVE_AI_API_KEY ? "google" : null;
+  }
+  if (requested) return null;
+
+  // Preserve the existing provider until the Luna rollout phase explicitly
+  // changes the default. An OpenAI-only environment still works for previews.
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return "google";
+  if (process.env.OPENAI_API_KEY) return "openai";
+  return null;
+}
+
+function modelFor(
+  provider: AIProviderName,
+  policy: FeaturePolicy,
+): { model: LanguageModel; modelId: string; tier: AIModelTier | null } {
+  if (provider === "google") {
+    const modelId =
+      policy.googleTier === "light" ? GOOGLE_LIGHT_MODEL : GOOGLE_HEAVY_MODEL;
+    return { model: google(modelId), modelId, tier: null };
+  }
+
+  const modelId =
+    policy.openaiTier === "luna" ? OPENAI_LUNA_MODEL : OPENAI_TERRA_MODEL;
+  return { model: openai.responses(modelId), modelId, tier: policy.openaiTier };
+}
+
+/** True when the selected provider has a server-side API key configured. */
 export function isAIEnabled(): boolean {
-  return Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
+  return configuredProvider() !== null;
 }
 
-/** The fast default model (Gemini 3 Flash). */
-function defaultModel(): LanguageModel {
-  return google(DEFAULT_MODEL);
-}
-
-/** The higher-quality model (Gemini 3.5 Flash) for harder flows. */
-function highModel(): LanguageModel {
-  return google(HIGH_MODEL);
+export function getFeaturePolicy(feature: AIFeature): Readonly<FeaturePolicy> {
+  return FEATURE_POLICIES[feature];
 }
 
 /**
- * Shared call settings for light flows (Quick Capture, Strengthen). These are
- * simple restructuring tasks, so we use the fast model with a low thinking level
- * and a bounded, small output — cheaper and faster than Gemini 3's default
- * dynamic thinking. Spread into `generateText`/`generateObject`.
+ * Prepares one provider call and a sanitizer that turns the result into safe
+ * operational metadata. Prompts and generated content are never included.
  */
-export function lightCallSettings() {
+export function prepareAICall(feature: AIFeature) {
+  const provider = configuredProvider();
+  if (!provider) throw new Error("AI provider is not configured");
+
+  const policy = FEATURE_POLICIES[feature];
+  const selected = modelFor(provider, policy);
+  const startedAt = Date.now();
+
+  const openaiOptions = {
+    reasoningEffort: policy.reasoningEffort,
+    store: false,
+    strictJsonSchema: true,
+  } satisfies OpenAIResponsesProviderOptions;
+
+  const providerOptions: ProviderOptions | undefined =
+    provider === "openai"
+      ? { openai: openaiOptions }
+      : policy.googleTier === "light"
+        ? { google: { thinkingConfig: { thinkingLevel: "low" as const } } }
+        : undefined;
+
   return {
-    model: defaultModel(),
-    maxOutputTokens: 2048,
-    abortSignal: AbortSignal.timeout(LIGHT_TIMEOUT_MS),
-    providerOptions: {
-      google: { thinkingConfig: { thinkingLevel: "low" } },
+    settings: {
+      model: selected.model,
+      maxOutputTokens: policy.maxOutputTokens,
+      maxRetries: MAX_RETRIES,
+      abortSignal: AbortSignal.timeout(policy.timeoutMs),
+      providerOptions,
+    },
+    metadata(result: CompletedCall): AICallMetadata {
+      const usage = result.totalUsage;
+      return {
+        feature,
+        provider,
+        model: selected.modelId,
+        tier: selected.tier,
+        reasoningEffort:
+          provider === "openai" ? policy.reasoningEffort : null,
+        status: "succeeded",
+        durationMs: Date.now() - startedAt,
+        finishReason: result.finishReason,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        reasoningTokens: usage.outputTokenDetails.reasoningTokens,
+        cachedInputTokens: usage.inputTokenDetails.cacheReadTokens,
+        totalTokens: usage.totalTokens,
+        maxRetries: MAX_RETRIES,
+      };
     },
   };
 }
 
-/**
- * Shared call settings for the generation- and reasoning-heavy flows (brag docs,
- * readiness): the higher-quality model with default (dynamic) thinking. No token
- * cap — the output is long-form/variable, so the wall-clock timeout (not a token
- * limit) bounds the worst case and avoids truncating a valid result.
- */
-export function heavyCallSettings() {
+function errorCategory(error?: unknown): string {
+  if (!error) return "not_configured";
+  if (error instanceof DOMException) {
+    if (error.name === "TimeoutError" || error.name === "AbortError") {
+      return "timeout";
+    }
+  }
+  const name = error instanceof Error ? error.name.toLowerCase() : "";
+  if (name.includes("nooutput") || name.includes("validation")) {
+    return "invalid_output";
+  }
+  return "provider_error";
+}
+
+/** Safe metadata for an unconfigured or failed call that used a fallback. */
+export function fallbackMetadata(
+  feature: AIFeature,
+  error?: unknown,
+): AICallMetadata {
+  const provider = configuredProvider();
+  const policy = FEATURE_POLICIES[feature];
+  const selected = provider ? modelFor(provider, policy) : null;
+
   return {
-    model: highModel(),
-    abortSignal: AbortSignal.timeout(HEAVY_TIMEOUT_MS),
+    feature,
+    provider: provider ?? "none",
+    model: selected?.modelId ?? null,
+    tier: selected?.tier ?? null,
+    reasoningEffort:
+      provider === "openai" ? policy.reasoningEffort : null,
+    status: "fallback",
+    maxRetries: MAX_RETRIES,
+    errorCategory: errorCategory(error),
+  };
+}
+
+/** PostHog-safe metadata: operational numbers only, never prompts or output. */
+export function aiEventProperties(
+  metadata: AICallMetadata,
+): Record<string, unknown> {
+  return {
+    ai_feature: metadata.feature,
+    ai_provider: metadata.provider,
+    ai_model: metadata.model,
+    ai_tier: metadata.tier,
+    ai_reasoning_effort: metadata.reasoningEffort,
+    ai_status: metadata.status,
+    ai_duration_ms: metadata.durationMs,
+    ai_finish_reason: metadata.finishReason,
+    ai_input_tokens: metadata.inputTokens,
+    ai_output_tokens: metadata.outputTokens,
+    ai_reasoning_tokens: metadata.reasoningTokens,
+    ai_cached_input_tokens: metadata.cachedInputTokens,
+    ai_total_tokens: metadata.totalTokens,
+    ai_max_retries: metadata.maxRetries,
+    ai_error_category: metadata.errorCategory,
   };
 }

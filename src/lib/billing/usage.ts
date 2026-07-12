@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { usageCounters } from "@/db/schema";
@@ -17,9 +17,9 @@ export function aiQuotaError(check: Extract<QuotaCheck, { ok: false }>): string 
  * enforces the monthly cap (refusing once the limit is hit); Pro is unlimited
  * but the generation is still recorded, so per-user AI usage stays observable
  * (the `/billing` meter and admin overview read this counter). Call once at the
- * start of an AI action: the credit is consumed on attempt, which is equivalent
- * to "on success" here because every AI flow has a deterministic fallback and so
- * always returns a result (nothing to refund).
+ * start of an AI action. A failed provider call or an unconfigured provider still
+ * consumes the credit because the action returns a useful deterministic fallback;
+ * this is an intentional attempt-based product rule, not a provider-cost counter.
  *
  * Only Free needs the usage read up front (for the cap); reserving up front
  * (rather than recording afterward) avoids a second entitlements/subscription
@@ -27,16 +27,38 @@ export function aiQuotaError(check: Extract<QuotaCheck, { ok: false }>): string 
  */
 export async function consumeAiCredit(userId: string): Promise<QuotaCheck> {
   const { aiMonthlyLimit } = await getEntitlements(userId);
+  const period = currentPeriod();
 
-  // Free enforces the monthly cap; Pro (null) is unlimited but still recorded.
+  // Free reserves atomically. The conditional conflict update prevents two
+  // concurrent requests from overshooting the allowance.
   if (aiMonthlyLimit !== null) {
-    const used = await getUsage(userId);
-    if (used >= aiMonthlyLimit) return { ok: false, limit: aiMonthlyLimit, used };
+    const [reserved] = await db
+      .insert(usageCounters)
+      .values({ userId, period, aiGenerations: 1 })
+      .onConflictDoUpdate({
+        target: [usageCounters.userId, usageCounters.period],
+        set: {
+          aiGenerations: sql`${usageCounters.aiGenerations} + 1`,
+          updatedAt: new Date(),
+        },
+        setWhere: lt(usageCounters.aiGenerations, aiMonthlyLimit),
+      })
+      .returning({ aiGenerations: usageCounters.aiGenerations });
+
+    if (!reserved) {
+      return {
+        ok: false,
+        limit: aiMonthlyLimit,
+        used: await getUsage(userId),
+      };
+    }
+    return { ok: true };
   }
 
+  // Pro is unlimited but still recorded for the existing usage meter.
   await db
     .insert(usageCounters)
-    .values({ userId, period: currentPeriod(), aiGenerations: 1 })
+    .values({ userId, period, aiGenerations: 1 })
     .onConflictDoUpdate({
       target: [usageCounters.userId, usageCounters.period],
       set: {

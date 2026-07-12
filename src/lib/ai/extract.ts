@@ -1,8 +1,11 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
-import { lightCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type { ExtractedWin } from "@/lib/ai/types";
 
 /**
@@ -45,14 +48,20 @@ export const extractSchema = z.object({
 
 export type RawExtract = z.infer<typeof extractSchema>;
 
-export async function extractWinFromText(text: string): Promise<ExtractedWin> {
-  const { object } = await generateObject({
-    ...lightCallSettings(),
-    schema: extractSchema,
+export async function extractWinFromText(
+  text: string,
+): Promise<AIProviderResult<ExtractedWin>> {
+  const call = prepareAICall("quick-capture");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: extractSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(text),
   });
-  return normalize(object, text);
+  return {
+    value: normalize(result.output, text),
+    metadata: call.metadata(result),
+  };
 }
 
 /** No-network fallback: keep the note, let the person structure it themselves. */

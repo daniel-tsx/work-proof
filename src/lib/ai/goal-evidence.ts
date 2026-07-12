@@ -1,8 +1,11 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 import { impactCategoryLabel } from "@/lib/constants";
-import { lightCallSettings } from "@/lib/ai/provider";
+import {
+  prepareAICall,
+  type AIProviderResult,
+} from "@/lib/ai/provider";
 import type {
   CompetencyCoverage,
   GoalEvidenceInput,
@@ -65,16 +68,20 @@ const evidenceSchema = z.object({
 
 type RawEvidence = z.infer<typeof evidenceSchema>;
 
-export async function analyzeGoalEvidenceWithGemini(
+export async function analyzeGoalEvidenceWithAI(
   input: GoalEvidenceInput,
-): Promise<GoalEvidenceResult> {
-  const { object } = await generateObject({
-    ...lightCallSettings(),
-    schema: evidenceSchema,
+): Promise<AIProviderResult<GoalEvidenceResult>> {
+  const call = prepareAICall("goal-evidence");
+  const result = await generateText({
+    ...call.settings,
+    output: Output.object({ schema: evidenceSchema }),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(input),
   });
-  return normalize(object, input.linkedWins);
+  return {
+    value: normalize(result.output, input.linkedWins),
+    metadata: call.metadata(result),
+  };
 }
 
 /** Deterministic, no-network goal-evidence read: based on linked-win count + metric. */
