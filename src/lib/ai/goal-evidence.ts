@@ -6,6 +6,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type {
   CompetencyCoverage,
   GoalEvidenceInput,
@@ -29,7 +30,8 @@ Strict rules — follow all of them:
 - "supportingWinIds": the subset of the provided win ids that genuinely support this goal (use [] if none). Only use ids that were provided.
 - "gaps": short, concrete things missing to make the goal's evidence convincing (e.g. "No measurable outcome yet", "No win shows leadership at this scope").
 - "nextSteps": concrete suggestions — wins to capture or strengthen. Keep each to one sentence.
-- If there are no linked wins, set strength to "none", say the goal has no evidence yet, and suggest what to capture.`;
+- If there are no linked wins, set strength to "none", say the goal has no evidence yet, and suggest what to capture.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function serializeWin(win: WinForReadiness): string {
   const bits = [`id: ${win.id}`, `title: ${win.title}`, `category: ${impactCategoryLabel(win.impactCategory)}`];
@@ -42,20 +44,10 @@ function serializeWin(win: WinForReadiness): string {
 
 function buildPrompt(input: GoalEvidenceInput): string {
   const { goal, linkedWins } = input;
-  const lines = [
-    "Goal:",
-    `- title: ${goal.title}`,
-    goal.description ? `- description: ${goal.description}` : "",
-    goal.successMetric ? `- success metric: ${goal.successMetric}` : "- success metric: (none)",
-    goal.targetDate ? `- target date: ${goal.targetDate}` : "",
-    goal.skills.length ? `- skills: ${goal.skills.join(", ")}` : "",
-    "",
-    linkedWins.length
-      ? "Linked wins (the evidence to assess):"
-      : "Linked wins: (none — this goal has no evidence yet)",
-    ...linkedWins.map(serializeWin),
-  ];
-  return lines.filter(Boolean).join("\n");
+  return sourceDataPrompt("Assess the goal against its linked wins.", {
+    goal,
+    linkedWins: linkedWins.map(serializeWin),
+  });
 }
 
 const evidenceSchema = z.object({

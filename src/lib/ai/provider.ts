@@ -148,10 +148,10 @@ function configuredProvider(): AIProviderName | null {
   }
   if (requested) return null;
 
-  // Preserve the existing provider until the Luna rollout phase explicitly
-  // changes the default. An OpenAI-only environment still works for previews.
-  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return "google";
+  // OpenAI is the primary path. Google remains available when explicitly
+  // selected or when it is the only configured key, keeping rollback simple.
   if (process.env.OPENAI_API_KEY) return "openai";
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) return "google";
   return null;
 }
 
@@ -177,6 +177,23 @@ export function isAIEnabled(): boolean {
 
 export function getFeaturePolicy(feature: AIFeature): Readonly<FeaturePolicy> {
   return FEATURE_POLICIES[feature];
+}
+
+/** No-secrets status for admin and diagnostics surfaces. */
+export function getAIConfiguration(): {
+  enabled: boolean;
+  provider: AIProviderName | null;
+  models: string[];
+} {
+  const provider = configuredProvider();
+  if (!provider) return { enabled: false, provider: null, models: [] };
+
+  const models = new Set(
+    Object.values(FEATURE_POLICIES).map(
+      (policy) => modelFor(provider, policy).modelId,
+    ),
+  );
+  return { enabled: true, provider, models: [...models] };
 }
 
 /**

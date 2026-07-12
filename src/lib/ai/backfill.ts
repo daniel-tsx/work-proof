@@ -7,6 +7,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { ExtractedWin } from "@/lib/ai/types";
 
 /**
@@ -28,16 +29,14 @@ Strict rules — follow all of them:
 - If a win has no measurable result in the recap, leave impactMetric as "" — do not fabricate one.
 - Write each title, situation, action, result, and impactSummary in the first person, concisely.
 - impactCategory MUST be one of the allowed values; if unsure, use "other".
-- Return at most ${MAX_WINS} wins — merge the least significant items if there would be more.`;
+- Return at most ${MAX_WINS} wins — merge the least significant items if there would be more.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function buildPrompt(text: string): string {
-  return [
-    `Allowed impactCategory values: ${IMPACT_CATEGORY_VALUES.join(", ")}.`,
-    'Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
-    "",
-    "Recap to split into wins:",
-    text,
-  ].join("\n");
+  return sourceDataPrompt(
+    'Split the recap into wins. Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
+    { recap: text, allowedImpactCategories: IMPACT_CATEGORY_VALUES },
+  );
 }
 
 const backfillObjectSchema = z.object({

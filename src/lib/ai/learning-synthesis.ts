@@ -6,6 +6,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type {
   LearningForAI,
   LearningSynthesisInput,
@@ -28,7 +29,8 @@ Strict rules — follow all of them:
 - "skillStatement": one or two first-person sentences capturing the skill growth and how it shows up in real work. Concrete, not buzzwordy. Use "" if there's nothing to synthesize.
 - "themes": short recurring themes across the learning (e.g. "distributed systems", "code review"). Use [] if unclear.
 - "evidenceWinIds": the subset of the provided win ids that demonstrate the skill in practice (use [] if none). Only use ids that were provided.
-- "nextSteps": concrete suggestions to keep growing the skill. Keep each to one sentence.`;
+- "nextSteps": concrete suggestions to keep growing the skill. Keep each to one sentence.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function serializeEntry(entry: LearningForAI): string {
   const bits = [`title: ${entry.title}`, `source: ${learningSourceTypeLabel(entry.sourceType)}`];
@@ -49,16 +51,11 @@ function serializeWin(win: WinForReadiness): string {
 
 function buildPrompt(input: LearningSynthesisInput): string {
   const { entry, relatedEntries, linkedWins } = input;
-  const lines = ["Learning entry to synthesize:", serializeEntry(entry)];
-  if (relatedEntries.length) {
-    lines.push("", "Other learning for the same skill:", ...relatedEntries.map(serializeEntry));
-  }
-  lines.push(
-    "",
-    linkedWins.length ? "Wins that may demonstrate the skill:" : "Linked wins: (none)",
-    ...linkedWins.map(serializeWin),
-  );
-  return lines.join("\n");
+  return sourceDataPrompt("Synthesize this learning into skill evidence.", {
+    entry: serializeEntry(entry),
+    relatedEntries: relatedEntries.map(serializeEntry),
+    linkedWins: linkedWins.map(serializeWin),
+  });
 }
 
 const synthesisSchema = z.object({

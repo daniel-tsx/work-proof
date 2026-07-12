@@ -6,6 +6,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { GenerateDocInput, WinForDoc } from "@/lib/ai/types";
 
 const SYSTEM_PROMPT = `You are a careful writing assistant that helps a person turn the work they've recorded into clear, credible career evidence — a document they will send to their manager or use in a performance review.
@@ -16,7 +17,8 @@ Strict rules — follow all of them:
 - Write natural, professional first-person prose, as the person speaking about their own work ("I led…", "I improved…", "Over the first half of 2026, I…").
 - Write for the reader — a manager or reviewer. This is their document, not a report about an app: NEVER mention any tool or product, and never use tracking language like "wins", "captured", "logged", "entries", or counts of items ("8 wins"). Describe the work and its impact directly.
 - Be confident but never arrogant or hype-y. Avoid clichés like "10x" or "rockstar".
-- Output GitHub-flavored Markdown only. Do not add any preamble, commentary, or sign-off outside the document itself.`;
+- Output GitHub-flavored Markdown only. Do not add any preamble, commentary, or sign-off outside the document itself.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function formatSections(format: GenerateDocInput["format"]): string {
   switch (format) {
@@ -80,21 +82,19 @@ function buildUserPrompt(input: GenerateDocInput): string {
         )}`
       : "not specified";
 
-  return [
+  const task = [
     `Produce a ${docFormatLabel(input.format)} in a ${writingToneLabel(
       input.tone,
     )} tone.`,
-    "",
-    `Document title: ${input.title}`,
-    `Author: ${authorBits || "not specified"}`,
-    `Period covered: ${range}`,
-    "",
     formatSections(input.format),
-    "",
-    "Use only these accomplishments as your source material:",
-    "",
-    input.wins.map(serializeWin).join("\n\n"),
   ].join("\n");
+
+  return sourceDataPrompt(task, {
+    documentTitle: input.title,
+    author: authorBits || "not specified",
+    periodCovered: range,
+    accomplishments: input.wins.map(serializeWin),
+  });
 }
 
 export async function generateDoc(

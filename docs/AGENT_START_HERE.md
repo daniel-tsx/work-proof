@@ -1,6 +1,7 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-07-08** (re-verified the stack table vs code: the light AI model default is `gemini-3-flash-preview`; a daily capture-reminder **email cron** — `vercel.json` + `/api/cron/capture-reminders` + `src/lib/reminders.ts` — exists but is dormant/unreleased pre-launch)
+Status: **current** · Last verified: **2026-07-08** (a daily capture-reminder
+**email cron** exists but is dormant/unreleased pre-launch)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
 every session. It tells you what is true *now*, what to read, and how to verify.
@@ -36,7 +37,8 @@ plus generated **brag docs**. The **work-memory** layer adds owner-scoped
 **goals** (`/goals`, personal goals/OKRs) and **learning entries** (`/learning`,
 a skill-growth log), both able to link the wins that are evidence for them.
 
-AI-assisted capabilities (Gemini when keyed, deterministic fallback otherwise):
+AI-assisted capabilities (OpenAI by default when keyed, deterministic fallback
+otherwise; Google retained for rollback):
 **Universal Capture** (`/capture`, one messy recap → reviewed win / goal /
 learning drafts), **Quick Capture** (`/wins/quick`, text → structured win draft), **Strengthen a
 win** (AI coaching on the win detail page), **Insights** (`/insights`, trends/
@@ -76,7 +78,7 @@ dormant/unreleased for the pre-launch MVP: it's inert unless `CRON_SECRET` +
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
 | DB | **PostgreSQL** via `postgres` (postgres-js) + **Drizzle ORM** 0.45; `casing: "snake_case"`; `prepare: false` for Neon pgbouncer; btree indexes on owner-scoping columns (`user_id`, `(user_id, win_date)`, FK columns) — migration `0002` | `src/db/index.ts`, `drizzle.config.ts`, `src/db/schema/*.ts` |
 | Auth | **BetterAuth** 1.6.20, Drizzle adapter (`provider: "pg"`); plugins: `@better-auth/infra` `dash()` (hosted dashboard/analytics, no-op until `BETTER_AUTH_API_KEY` set) then `nextCookies()` last. Email/password **+ password reset + email verification** (soft: sent on sign-up, in-app nudge, sign-in not blocked) **+ env-gated Google**. Auth mail via `src/lib/email.ts` (Resend when keyed, console fallback) | `src/lib/auth.ts`, `auth-client.ts`, `email.ts` |
-| AI | **Vercel AI SDK** (`ai` + `@ai-sdk/google`) → **Gemini** (`gemini-3-flash-preview` for light flows, `gemini-3.5-flash` for brag docs + readiness + capture; override `GEMINI_MODEL`/`GEMINI_MODEL_HIGH`); flows for brag docs, quick-capture / backfill / universal-capture, coaching, readiness, and the **Pro** work-memory coach (goal-evidence analysis, goal summaries, learning synthesis, goal→competency mapping) — each with a deterministic fallback when no key | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
+| AI | **Vercel AI SDK** (`ai` + direct `@ai-sdk/openai`) → **OpenAI Responses API** with `store:false`; routine flows use `gpt-5.6-luna` (overridable), Google Gemini is retained as an explicit rollback provider, and every flow has a deterministic fallback. Flows cover brag docs, capture, coaching, readiness, and the **Pro** work-memory coach. | `src/lib/ai/*`, [`AI.md`](features/AI.md) |
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | `vercel.json` defines one daily **Vercel Cron** (`/api/cron/capture-reminders`, `0 14 * * *`); no other CI in-repo. Target is **Vercel + Neon**; runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `vercel.json`, `operations/DEPLOY.md` |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
@@ -92,14 +94,14 @@ As of last-verified date:
   `CLAUDE.md` before it existed (old path `docs/DESIGN_SYSTEM.md`). Now created
   and references fixed. If you still see `docs/DESIGN_SYSTEM.md` anywhere active,
   it's stale.
-- **Env vars:** `NEXT_PUBLIC_APP_URL` (client auth base URL) and
-  `GEMINI_MODEL`/`GEMINI_MODEL_HIGH` (optional model overrides) exist in code and
-  are listed in the README env table. See Environment-variable truth below.
+- **Env vars:** `NEXT_PUBLIC_APP_URL` (client auth base URL) exists in code and
+  is listed in the README env table. See Environment-variable truth below.
 - **`.env.example`** was previously gitignored by `.env*`, so the file the README
   tells you to copy wasn't actually committed. Fixed by adding `!.env.example`
   to `.gitignore` (the template holds placeholders only, no secrets).
-- No automated test suite exists yet; "verification" means typecheck + lint +
-  build (+ manual run). Don't claim tests pass — there are none.
+- No broad application test suite exists; `pnpm test:ai` is a focused AI
+  migration suite. Verification still includes typecheck + lint + build where
+  required, plus manual flows.
 
 ## Source-of-truth map
 
@@ -110,7 +112,7 @@ As of last-verified date:
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. Public `(marketing)` routes: `/`, `/example`, `/pricing`, `/terms`, `/privacy`, `/refund-policy`. |
 | Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005`; the owner-scoped `goals` + `learning_entries` tables (work-memory expansion) are migration `0007` (`pnpm db:push` or `db:migrate` to apply). |
 | Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
-| AI generation | `src/lib/ai/{index,provider,bragdoc,templates,extract,backfill,capture,strengthen,readiness,goal-evidence,goal-summary,learning-synthesis,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Gemini via Vercel AI SDK; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
+| AI generation | `src/lib/ai/{index,provider,prompt-safety,bragdoc,templates,extract,backfill,capture,strengthen,readiness,goal-evidence,goal-summary,learning-synthesis,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Direct OpenAI Responses API via Vercel AI SDK; Google rollback; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. Pro work-memory entitlements (`canUseAdvancedGoalAnalysis`, `canUseLearningSynthesis`, `canUseAdvancedEvidenceLinks`) gate the goal/learning AI coach; manual goal/learning CRUD stays free. |
 | Admin | `src/lib/admin/*`, `src/app/(admin)/admin/**` | [`features/ADMIN.md`](features/ADMIN.md) | Gated by `requireAdmin()` (env `ADMIN_EMAIL`, no DB role; non-admins 404). Queries are **cross-account, not owner-scoped** — admin-only by design. Safe actions only (no deletes). |
@@ -190,9 +192,11 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
 | `ADMIN_EMAIL` | no | `src/lib/admin/config.ts` | Single email that unlocks the `/admin` dashboard. Unset → `/admin` 404s for everyone. |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | no | `src/lib/ai/provider.ts` | Enables Gemini generation; unset → deterministic fallback. |
-| `GEMINI_MODEL` | no | `src/lib/ai/provider.ts` | Overrides the light-flow model (`gemini-3-flash-preview`). |
-| `GEMINI_MODEL_HIGH` | no | `src/lib/ai/provider.ts` | Overrides the high-quality model for brag docs + readiness (`gemini-3.5-flash`). |
+| `OPENAI_API_KEY` | no | `src/lib/ai/provider.ts` | Enables direct OpenAI Responses calls; preferred when both provider keys exist. |
+| `AI_PROVIDER` | no | `src/lib/ai/provider.ts` | Optional `openai` / `google` selector; invalid values disable provider calls. |
+| `OPENAI_MODEL_LUNA` / `OPENAI_MODEL_TERRA` | no | `src/lib/ai/provider.ts` | Override the two OpenAI model tiers. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | no | `src/lib/ai/provider.ts` | Optional Google rollback provider key. |
+| `GEMINI_MODEL` / `GEMINI_MODEL_HIGH` | no | `src/lib/ai/provider.ts` | Optional Google rollback model overrides. |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | no | `src/lib/billing/*` | All required together to turn billing on; unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_VARIANT_PRO_MONTHLY` / `LEMONSQUEEZY_VARIANT_PRO_ANNUAL` | no | `src/lib/billing/plans.ts` | Pro variant ids (upgrade/downgrade paths). |
 | `NEXT_PUBLIC_SENTRY_DSN` | no | `src/instrumentation*.ts`, `src/lib/observability/config.ts` | Enables Sentry (client + server + edge). Unset → no error/perf monitoring. |

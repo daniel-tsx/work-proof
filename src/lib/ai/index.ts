@@ -74,8 +74,8 @@ function logFallback(feature: Parameters<typeof fallbackMetadata>[0], error: unk
 /**
  * Generates a career document from a set of wins.
  *
- * Provider selection is isolated here: when a Gemini key is set we use the
- * model; otherwise (or if the call fails) we fall back to deterministic,
+ * Provider selection is isolated here: when a provider key is set we use the
+ * selected model; otherwise (or if the call fails) we fall back to deterministic,
  * no-network template generation. Both paths are grounded only in the user's
  * own wins.
  */
@@ -109,8 +109,8 @@ export type DraftWinResult = {
 };
 
 /**
- * Quick Capture: draft a structured win from freeform text. Uses Gemini when a
- * key is set and falls back to a deterministic heuristic otherwise. Both paths
+ * Quick Capture: draft a structured win from freeform text. Uses the selected
+ * provider when keyed and a deterministic heuristic otherwise. Both paths
  * only restate the user's own words.
  */
 export async function draftWinFromText(text: string): Promise<DraftWinResult> {
@@ -142,7 +142,7 @@ export type DraftWinsResult = {
 
 /**
  * Backfill: split one freeform recap of a whole period into several structured
- * win drafts. Uses Gemini when keyed and a deterministic chunk-split otherwise.
+ * win drafts. Uses the selected provider when keyed and a deterministic chunk-split otherwise.
  * Both only restate the user's own words — nothing is persisted here.
  */
 export async function draftWinsFromText(text: string): Promise<DraftWinsResult> {
@@ -174,7 +174,7 @@ export type DraftCaptureResult = {
 
 /**
  * Universal Capture: sort one blob of messy notes into typed drafts (wins,
- * goals, learning entries). Uses Gemini when keyed and a deterministic
+ * goals, learning entries). Uses the selected provider when keyed and a deterministic
  * keyword-classified chunk-split otherwise. Both only restate the user's own
  * words — nothing is persisted here.
  */
@@ -209,7 +209,7 @@ export type CoachWinResult = {
 
 /**
  * Coach a single win: sharpen the summary, tighten STAR, and flag gaps. Uses
- * Gemini when keyed and a deterministic rules pass otherwise. Both only restate
+ * the selected provider when keyed and a deterministic rules pass otherwise. Both only restate
  * the user's own content — suggestions never invent figures.
  */
 export async function coachWin(win: WinForCoach): Promise<CoachWinResult> {
@@ -241,7 +241,7 @@ export type GoalEvidenceAnalysis = {
 
 /**
  * Goal-evidence analysis (Pro): assess how well a goal's linked wins evidence
- * it. Uses Gemini when keyed and a deterministic count-based read otherwise.
+ * it. Uses the selected provider when keyed and a deterministic count-based read otherwise.
  * Both are grounded only in the goal and wins provided.
  */
 export async function analyzeGoalEvidence(
@@ -275,7 +275,7 @@ export type GoalSummaryResult = {
 
 /**
  * Goal/review summary (Pro): a review-ready Markdown summary of a goal's
- * progress. Uses Gemini when keyed and a deterministic template otherwise. Both
+ * progress. Uses the selected provider when keyed and a deterministic template otherwise. Both
  * are grounded only in the goal's own linked wins and learning.
  */
 export async function generateGoalSummary(
@@ -309,7 +309,7 @@ export type LearningSynthesis = {
 
 /**
  * Learning-to-skill synthesis (Pro): turn a person's learning notes for one
- * skill into a review/resume-ready skill-growth statement. Uses Gemini when
+ * skill into a review/resume-ready skill-growth statement. Uses the selected provider when
  * keyed and a deterministic restatement otherwise. Both are grounded only in the
  * user's own learning entries and linked wins.
  */
@@ -344,7 +344,7 @@ export type ReadinessAnalysis = {
 
 /**
  * Promotion readiness: assess how well the user's wins cover the competencies
- * for a target track + level. Uses Gemini when keyed and a deterministic
+ * for a target track + level. Uses the selected provider when keyed and a deterministic
  * category-mapping otherwise. Both are grounded only in the user's own wins.
  */
 export async function analyzeReadiness(

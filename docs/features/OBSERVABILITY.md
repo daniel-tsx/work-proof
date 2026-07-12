@@ -70,16 +70,19 @@ client identity. Names live in `src/lib/observability/events.ts`.
 | Event | Emitted from | Props |
 | --- | --- | --- |
 | `win_created` | `actions/wins.ts` `createWin` | — |
-| `quick_capture_used` | `actions/wins.ts` `draftWin` | `source` |
-| `win_coached` | `actions/wins.ts` `coachWinAction` | `source` |
-| `brag_doc_generated` | `actions/generated-docs.ts` | `format`, `source` |
+| `quick_capture_used`, `backfill_drafted`, `capture_drafted`, `win_coached` | capture/win actions | `source` + safe AI operations metadata |
+| `brag_doc_generated`, `reflection_generated` | `actions/generated-docs.ts` | `format`, `source` + safe AI operations metadata |
+| `goal_evidence_analyzed`, `goal_summary_generated`, `goal_evidence_mapped`, `learning_synthesized` | goal/learning actions | `source` + safe AI operations metadata |
 | `review_cycle_created` | `actions/review-cycles.ts` | — |
 | `project_created` | `actions/projects.ts` | — |
-| `prep_readiness_run` | `actions/readiness.ts` | `source`, `track`, `level` |
+| `prep_readiness_run` | `actions/readiness.ts` | `source`, `track`, `level` + safe AI operations metadata |
 | `subscription_updated` | `billing/webhook.ts` (rolls up lifecycle events) | `event_name` |
 
-Defined-but-not-yet-instrumented (extend when needed): `win_updated`,
-`win_deleted`, `reflection_generated`, `checkout_started`, `ai_quota_blocked`.
+AI operations metadata is limited to feature, provider/model/tier, reasoning
+effort, success/fallback status, latency, finish reason, token counts, retry cap,
+and a coarse error category. Prompts, generated text, and raw provider errors are
+never attached. Defined-but-not-yet-instrumented (extend when needed):
+`win_updated`, `win_deleted`, `checkout_started`, `ai_quota_blocked`.
 
 ### Adding an event
 1. Add the name to `ANALYTICS_EVENTS` in `events.ts`.

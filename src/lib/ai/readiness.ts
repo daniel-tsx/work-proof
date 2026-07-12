@@ -13,6 +13,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type {
   CompetencyCoverage,
   CompetencyDef,
@@ -39,7 +40,8 @@ Strict rules — follow all of them:
 - For each competency, set "coverage" to one of: "strong", "some", "thin", "none".
 - "evidenceWinIds" must be a subset of the provided win ids that support that competency (use [] when none).
 - "gap" briefly says what's missing for the target level; "suggestion" is one concrete next step (evidence to capture or strengthen). Keep both to one sentence.
-- Be honest: if there is little evidence for a competency at this level, say so.`;
+- Be honest: if there is little evidence for a competency at this level, say so.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 /** Cookd's generic competencies as `CompetencyDef`s. */
 const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
@@ -69,34 +71,18 @@ function serializeWin(win: WinForReadiness): string {
 }
 
 function buildPrompt(input: ReadinessInput): string {
-  const competencyList = competencyDefs(input)
-    .map((c) => `${c.key} (${c.label}): ${c.description}`)
-    .join("\n");
-
-  const lines: string[] = [
-    `Target: ${careerLevelLabel(input.level)} on the ${careerTrackLabel(
-      input.track,
-    )} track.`,
-    "",
-  ];
-
-  if (input.rubricText?.trim()) {
-    lines.push(
-      "Company rubric text (defines what each competency means; NOT evidence of the user's work):",
-      input.rubricText.trim(),
-      "",
-    );
-  }
-
-  lines.push(
-    "Competencies to assess (use the key on the left, one entry per competency):",
-    competencyList,
-    "",
-    "Wins:",
-    input.wins.map(serializeWin).join("\n"),
+  return sourceDataPrompt(
+    "Assess every competency and use its key in the result.",
+    {
+      target: {
+        level: careerLevelLabel(input.level),
+        track: careerTrackLabel(input.track),
+      },
+      companyRubricText: input.rubricText?.trim() || null,
+      competencies: competencyDefs(input),
+      wins: input.wins.map(serializeWin),
+    },
   );
-
-  return lines.join("\n");
 }
 
 const readinessSchema = z.object({

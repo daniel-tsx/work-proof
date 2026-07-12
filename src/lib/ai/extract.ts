@@ -6,6 +6,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { ExtractedWin } from "@/lib/ai/types";
 
 /**
@@ -22,16 +23,14 @@ Strict rules — follow all of them:
 - Use ONLY what the note says. Never invent metrics, numbers, percentages, names, dates, job titles, or outcomes.
 - If there is no measurable result in the note, leave impactMetric as "" — do not fabricate one.
 - Write title, situation, action, result, and impactSummary in the first person, concisely.
-- impactCategory MUST be one of the allowed values; if unsure, use "other".`;
+- impactCategory MUST be one of the allowed values; if unsure, use "other".
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function buildPrompt(text: string): string {
-  return [
-    `Allowed impactCategory values: ${IMPACT_CATEGORY_VALUES.join(", ")}.`,
-    'Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
-    "",
-    "Note to convert:",
-    text,
-  ].join("\n");
+  return sourceDataPrompt(
+    'Convert the note. Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
+    { note: text, allowedImpactCategories: IMPACT_CATEGORY_VALUES },
+  );
 }
 
 export const extractSchema = z.object({

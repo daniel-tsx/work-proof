@@ -11,26 +11,35 @@ The provider is isolated so flows stay small and the app works **with no API key
   profile) the user provides. They never invent metrics, numbers, names, dates,
   job titles, or outcomes. Where a figure is missing, they nudge/ask — never
   fabricate.
-- **Provider isolated.** Gemini calls go through the [Vercel AI SDK](https://ai-sdk.dev)
-  (`ai` + `@ai-sdk/google`). `src/lib/ai/provider.ts` centralizes model + call
-  settings (`isAIEnabled`, plus `lightCallSettings`/`heavyCallSettings` which
-  bundle the model, a wall-clock timeout, and thinking level); the
-  `@ai-sdk/google` provider reads the key from `GOOGLE_GENERATIVE_AI_API_KEY`
-  automatically. The structured (JSON) flows use `generateObject` with a Zod
-  schema (no manual parsing); brag-doc and goal-summary generation use
-  `generateText`.
+- **Provider isolated.** Calls go through the [Vercel AI SDK](https://ai-sdk.dev)
+  directly to provider APIs — there is no AI gateway. `src/lib/ai/provider.ts`
+  centralizes per-feature model routing, reasoning effort, wall-clock timeout,
+  output cap, retry count, `store:false`, and sanitized operational metadata.
+  Structured flows use `generateText` with `Output.object` and a Zod schema;
+  prose flows use `generateText`.
 - **Graceful fallback.** Every flow has a deterministic, no-network fallback, so
-  the product is fully usable when `GOOGLE_GENERATIVE_AI_API_KEY` is unset. Each
+  the product is fully usable when no provider is configured. Each
   entry point returns a `source` tag (`ai` vs `template`/`heuristic`/`rules`) so
   the UI can be honest about how a result was produced.
-- **Models (two tiers).** `gemini-3-flash-preview` for light flows (Quick Capture,
-  Strengthen) — `low` thinking + a small output cap, since these are simple
-  restructuring tasks; `gemini-3.5-flash` for the generation- and reasoning-heavy
-  flows (brag docs, readiness) — default (dynamic) thinking, no token cap.
-  Override with `GEMINI_MODEL` / `GEMINI_MODEL_HIGH`.
+- **Provider selection.** `OPENAI_API_KEY` enables the primary OpenAI Responses
+  path and is preferred when both keys exist. `AI_PROVIDER=openai|google`
+  explicitly selects a provider; Google is retained as a rollback. An invalid
+  selector or missing selected key uses the deterministic fallback.
+- **Models.** Routine OpenAI flows use `gpt-5.6-luna`, overridable with
+  `OPENAI_MODEL_LUNA`. `OPENAI_MODEL_TERRA` reserves the higher-reasoning tier.
+  Google rollback models remain overridable with `GEMINI_MODEL` /
+  `GEMINI_MODEL_HIGH`.
 - **Bounded calls.** Every call carries a wall-clock timeout (20s light, 45s
-  heavy) via `AbortSignal`; on timeout (or any error) the flow uses its
-  deterministic fallback rather than hanging the Server Action.
+  heavy), an output cap, and one SDK retry. On timeout, invalid output, or any
+  provider error, the flow uses its deterministic fallback rather than hanging
+  the Server Action.
+- **Prompt boundary.** User-authored work and rubric text are serialized as
+  JSON labelled `SOURCE_DATA` and explicitly treated as untrusted content, not
+  instructions. Output is still normalized and grounded against valid ids.
+- **Privacy-safe telemetry.** Existing PostHog generation events receive only
+  feature, provider/model/tier, reasoning effort, status, latency, finish reason,
+  token counts, retry cap, and a coarse error category — never prompt, output,
+  or raw provider-error content.
 
 ## Flows
 
@@ -91,11 +100,11 @@ All flows are surfaced through `src/lib/ai/index.ts`.
 
 ## Adding a new flow
 
-1. Add a provider impl file under `src/lib/ai/` spreading `lightCallSettings()`
-   or `heavyCallSettings()` into `generateText`/`generateObject` (so the new flow
-   inherits the model, timeout, and thinking level), plus a deterministic
-   fallback in the same file.
-2. Expose a selector in `index.ts` that tries Gemini when `isAIEnabled()` and
-   falls back otherwise, returning a `source` tag.
+1. Add a feature policy in `provider.ts`, then use `prepareAICall(feature)` in a
+   provider implementation under `src/lib/ai/`. Use `sourceDataPrompt` for any
+   user-authored input and add a deterministic fallback in the same file.
+2. Expose a selector in `index.ts` that tries the selected provider when
+   `isAIEnabled()` and falls back otherwise, returning a `source` tag and safe
+   metadata.
 3. Add types to `src/lib/ai/types.ts`; call it from an owner-scoped server
    action; keep the grounding rules above.

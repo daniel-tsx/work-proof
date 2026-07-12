@@ -5,6 +5,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { GoalSummaryInput, WinForReadiness } from "@/lib/ai/types";
 
 /**
@@ -20,7 +21,8 @@ Strict rules — follow all of them:
 - Use ONLY the provided goal, wins, and learning. Never invent progress, metrics, numbers, names, dates, or outcomes.
 - Write in the first person, in GitHub-flavored Markdown.
 - Structure: a one-line status sentence, then a short "Progress so far" with the linked wins as evidence (bullet points), then "What's next" if there are clear gaps. Keep it tight — a few short paragraphs / bullets, not an essay.
-- If there are no linked wins, say plainly that there's no captured evidence yet and suggest what to capture. Do not pad with invented detail.`;
+- If there are no linked wins, say plainly that there's no captured evidence yet and suggest what to capture. Do not pad with invented detail.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function serializeWin(win: WinForReadiness): string {
   const parts = [win.impactSummary || win.result || win.title];
@@ -30,24 +32,11 @@ function serializeWin(win: WinForReadiness): string {
 
 function buildPrompt(input: GoalSummaryInput): string {
   const { goal, linkedWins, linkedLearning } = input;
-  const lines = [
-    "Goal:",
-    `- title: ${goal.title}`,
-    `- status: ${goal.status}`,
-    goal.description ? `- description: ${goal.description}` : "",
-    goal.successMetric ? `- success metric: ${goal.successMetric}` : "- success metric: (none)",
-    goal.targetDate ? `- target date: ${goal.targetDate}` : "",
-    "",
-    linkedWins.length ? "Linked wins (evidence):" : "Linked wins: (none)",
-    ...linkedWins.map(serializeWin),
-  ];
-  if (linkedLearning.length) {
-    lines.push("", "Linked learning:");
-    for (const l of linkedLearning) {
-      lines.push(`- ${l.title}${l.lesson ? ` — ${l.lesson}` : ""}`);
-    }
-  }
-  return lines.filter(Boolean).join("\n");
+  return sourceDataPrompt("Write the goal progress summary.", {
+    goal,
+    linkedWins: linkedWins.map(serializeWin),
+    linkedLearning,
+  });
 }
 
 export async function generateGoalSummaryDoc(

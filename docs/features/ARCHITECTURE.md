@@ -92,12 +92,15 @@ for Backfill), text → typed drafts (`draftCaptureItems` for Universal Capture,
 which classifies into win / goal / learning), win coaching (`coachWin`),
 promotion readiness (`analyzeReadiness`), and the **Pro** work-memory coach
 (`analyzeGoalEvidence`, `generateGoalSummary`, `synthesizeLearning`; goal →
-competency mapping reuses `analyzeReadiness`). Each uses Gemini when
-`GOOGLE_GENERATIVE_AI_API_KEY` is set and falls back to a deterministic path
-otherwise, returning a `source` tag.
+competency mapping reuses `analyzeReadiness`). Each uses the direct OpenAI
+Responses API when `OPENAI_API_KEY` is set (or Google only when selected as the
+rollback provider) and falls back to a deterministic path otherwise, returning
+a `source` tag.
 All paths are grounded **only** in the user's own data — no invented metrics.
-Model selection (via the Vercel AI SDK) lives in `lib/ai/provider.ts`; each flow
-has its own provider + fallback file. `analyzeReadiness` accepts an optional custom
+Model selection, timeouts, output caps, retry count, and provider-safe telemetry
+live in `lib/ai/provider.ts`; each flow has its own provider + fallback file.
+OpenAI calls use `store:false`, and user-authored work is serialized as untrusted
+JSON source data. `analyzeReadiness` accepts an optional custom
 competency framework (from a saved rubric in the `rubrics` table) plus the
 rubric's pasted text, which only *interprets* the competencies and is never
 treated as evidence. See [`AI.md`](AI.md) for the full map and rules.

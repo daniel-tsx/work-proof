@@ -22,7 +22,7 @@ export default function TermsPage() {
   return (
     <LegalLayout
       title="Terms of Service"
-      updated="June 30, 2026"
+      updated="July 12, 2026"
       intro="These terms govern your use of Cookd. By creating an account or using the product, you agree to them. They're written to be readable — please read them."
     >
       <LegalSection title="1. Who we are">
@@ -70,8 +70,9 @@ export default function TermsPage() {
         <p>
           Some features use AI to help you capture and strengthen your work,
           analyze goals and promotion readiness, and generate documents. When
-          you use them, the relevant text you&rsquo;ve captured is sent to our AI
-          provider, Google, via the Gemini API, to generate a response. A few
+          you use them, the relevant text you&rsquo;ve captured is sent to our
+          configured AI provider — OpenAI by default, or Google Gemini when the
+          rollback configuration is active — to generate a response. A few
           things to know:
         </p>
         <ul>

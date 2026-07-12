@@ -36,9 +36,10 @@ bullets, and more.
 - **Weekly reflection** — review recent wins and turn them into a manager update in
   one click, with gentle in-app capture nudges.
 
-AI features use Google Gemini when `GOOGLE_GENERATIVE_AI_API_KEY` is set and fall
-back to deterministic, no-network generation otherwise — the app is fully usable
-with no key. Everything is grounded only in your own work — never invented.
+AI features use OpenAI's Responses API directly when `OPENAI_API_KEY` is set and
+fall back to deterministic, no-network generation otherwise — the app is fully
+usable with no key. Google Gemini remains an explicit rollback provider.
+Everything is grounded only in your own work — never invented.
 
 ## Tech stack
 
@@ -47,7 +48,7 @@ with no key. Everything is grounded only in your own work — never invented.
 - **React Hook Form** + **Zod**
 - **Drizzle ORM** + **PostgreSQL** (Neon-compatible, via `postgres`)
 - **BetterAuth** (email/password)
-- **Google Gemini** (optional, via Vercel AI SDK) for AI flows; **react-markdown** for doc preview/export
+- **OpenAI Responses API** (optional, direct via Vercel AI SDK; Google rollback) for AI flows; **react-markdown** for doc preview/export
 
 ## Getting started
 
@@ -76,9 +77,11 @@ Open http://localhost:3000.
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Enable Google sign-in. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ADMIN_EMAIL`         | no          | Single email that unlocks the internal admin dashboard at `/admin`. Unset → `/admin` returns 404 for everyone. |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | no | Enables the Gemini-powered AI flows; falls back to deterministic generation. |
-| `GEMINI_MODEL`        | no          | Overrides the default light-flow model (`gemini-3-flash-preview`). |
-| `GEMINI_MODEL_HIGH`   | no          | Overrides the high-quality model for brag docs + readiness (`gemini-3.5-flash`). |
+| `OPENAI_API_KEY`      | no          | Enables direct OpenAI Responses API calls; unset with no rollback key → deterministic generation. |
+| `AI_PROVIDER`         | no          | Optional `openai` / `google` selector. Unset prefers OpenAI; Google is the rollback. |
+| `OPENAI_MODEL_LUNA` / `OPENAI_MODEL_TERRA` | no | Override the two direct OpenAI model tiers. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | no | Optional Google rollback provider key. |
+| `GEMINI_MODEL` / `GEMINI_MODEL_HIGH` | no | Optional Google rollback model overrides. |
 | `LEMONSQUEEZY_API_KEY` | no         | Turns on Free/Pro billing. Unset → no plan limits, billing UI hidden. |
 | `LEMONSQUEEZY_STORE_ID` | no        | Lemon Squeezy store id (required with the API key). |
 | `LEMONSQUEEZY_WEBHOOK_SECRET` | no  | Verifies webhook requests at `/api/billing/webhook`. |

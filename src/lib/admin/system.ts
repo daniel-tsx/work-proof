@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { adminEnv, isAdminConfigured } from "@/lib/admin/config";
+import { getAIConfiguration } from "@/lib/ai/provider";
 import { isBillingConfigured } from "@/lib/billing/config";
 import { isPostHogEnabled, isSentryEnabled } from "@/lib/observability/config";
 
@@ -38,6 +39,7 @@ async function checkDatabase(): Promise<IntegrationStatus> {
  */
 export async function getSystemStatus() {
   const database = await checkDatabase();
+  const ai = getAIConfiguration();
 
   const integrations: IntegrationStatus[] = [
     database,
@@ -52,11 +54,11 @@ export async function getSystemStatus() {
       detail: maskEmail(adminEnv.email),
     },
     {
-      name: "AI (Gemini)",
-      enabled: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
-      detail: process.env.GOOGLE_GENERATIVE_AI_API_KEY
-        ? process.env.GEMINI_MODEL || "gemini-3-flash-preview"
-        : "Template fallback",
+      name: "AI provider",
+      enabled: ai.enabled,
+      detail: ai.enabled
+        ? `${ai.provider}: ${ai.models.join(", ")}`
+        : "Deterministic fallbacks",
     },
     {
       name: "Billing (Lemon Squeezy)",

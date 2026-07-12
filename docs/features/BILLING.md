@@ -130,9 +130,12 @@ immediately for a responsive UI.
 
 - AI actions call `consumeAiCredit()` once up front
   ([`usage.ts`](../../src/lib/billing/usage.ts)): for Free it checks the monthly
-  cap (a single read) and reserves the credit; Pro is unlimited (no cap, no usage
-  read) but the generation is **still recorded** in `usage_counters`, so per-user
-  AI usage stays observable on `/billing` and in admin.
+  cap with an atomic conditional upsert and reserves the credit; Pro is unlimited
+  but the generation is **still recorded** in `usage_counters`, so per-user AI
+  usage stays observable on `/billing` and in admin. Credits are attempt-based:
+  a provider failure, timeout, invalid output, or no-key deterministic fallback
+  still consumes the reserved Free-plan credit because the action returns a
+  useful result.
 - Brag-doc PDF + formatted-copy exports are gated by `canExport`
   ([`brag-doc-editor.tsx`](../../src/components/brag-docs/brag-doc-editor.tsx)).
 - Custom rubrics are gated by `canUseCustomRubrics`: the rubric create/update
@@ -166,5 +169,5 @@ of these stay open (Pro-equivalent access).
 3. Use a test-mode card to subscribe; expose the webhook locally with a tunnel.
    Verify rows land in `subscriptions` / `billing_events` and that gating flips.
 
-No automated tests exist (see ROADMAP); verify with typecheck + lint + build +
-manual run.
+The focused AI suite (`pnpm test:ai`) covers fallback and routing invariants.
+Also verify with typecheck + lint + build + a manual test-mode run.

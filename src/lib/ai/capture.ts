@@ -9,6 +9,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { CaptureDraft } from "@/lib/ai/types";
 
 /**
@@ -31,17 +32,18 @@ Strict rules — follow all of them:
 - Leave any field you can't fill as "" (empty string). Never fabricate a value to fill it.
 - Write titles and prose in the first person, concisely.
 - impactCategory MUST be one of the allowed win categories; if unsure use "other". sourceType MUST be one of the allowed learning sources; if unsure use "other".
-- Return at most ${MAX_ITEMS} items — merge the least significant if there would be more.`;
+- Return at most ${MAX_ITEMS} items — merge the least significant if there would be more.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function buildPrompt(text: string): string {
-  return [
-    `Allowed win impactCategory values: ${IMPACT_CATEGORY_VALUES.join(", ")}.`,
-    `Allowed learning sourceType values: ${LEARNING_SOURCE_TYPE_VALUES.join(", ")}.`,
-    'Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
-    "",
-    "Notes to sort:",
-    text,
-  ].join("\n");
+  return sourceDataPrompt(
+    'Sort the notes. Use "" for unknown strings; skills and peopleInvolved are arrays of short strings.',
+    {
+      notes: text,
+      allowedImpactCategories: IMPACT_CATEGORY_VALUES,
+      allowedLearningSourceTypes: LEARNING_SOURCE_TYPE_VALUES,
+    },
+  );
 }
 
 // One flat item schema (rather than a discriminated union) keeps structured

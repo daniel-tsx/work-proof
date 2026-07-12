@@ -6,6 +6,7 @@ import {
   prepareAICall,
   type AIProviderResult,
 } from "@/lib/ai/provider";
+import { sourceDataPrompt, UNTRUSTED_SOURCE_RULE } from "@/lib/ai/prompt-safety";
 import type { CoachResult, WinForCoach } from "@/lib/ai/types";
 
 /**
@@ -22,7 +23,8 @@ Strict rules — follow all of them:
 - "suggestedSummary": a sharper first-person one-line summary (max ~240 chars) built only from the given content. Use "" if there's nothing to summarize.
 - "starRewrite": tighten situation/action/result into crisp first-person sentences. Keep "" where the source field is empty.
 - "missing": short, concrete gaps (e.g. "No measurable outcome", "Doesn't name who benefited", "Passive phrasing — lead with a strong verb").
-- "questions": 2-4 specific questions whose answers would strengthen the evidence.`;
+- "questions": 2-4 specific questions whose answers would strengthen the evidence.
+- ${UNTRUSTED_SOURCE_RULE}`;
 
 function serializeWin(win: WinForCoach): string {
   const lines = [
@@ -40,9 +42,7 @@ function serializeWin(win: WinForCoach): string {
 }
 
 function buildPrompt(win: WinForCoach): string {
-  return ["Critique and strengthen this win.", "", "The win:", serializeWin(win)].join(
-    "\n",
-  );
+  return sourceDataPrompt("Critique and strengthen this win.", serializeWin(win));
 }
 
 const coachSchema = z.object({

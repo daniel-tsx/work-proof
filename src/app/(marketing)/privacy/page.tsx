@@ -23,7 +23,7 @@ export default function PrivacyPage() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      updated="June 30, 2026"
+      updated="July 12, 2026"
       intro="Cookd holds a record of your work — so privacy isn't a footnote, it's the point. This explains what we collect, why, who helps us run the service, and the control you keep over your data."
     >
       <LegalSection title="Who we are">
@@ -46,9 +46,9 @@ export default function PrivacyPage() {
             advertising.
           </li>
           <li>
-            AI features run on a <strong>paid Google Gemini API tier</strong>;
-            under Google&rsquo;s paid-API terms, your content isn&rsquo;t used to
-            train its models.
+            AI features use the <strong>OpenAI API</strong> by default, with
+            model-response storage disabled. OpenAI states that API data is not
+            used to train its models by default.
           </li>
           <li>
             You can export the documents you generate and ask us to delete your
@@ -100,29 +100,27 @@ export default function PrivacyPage() {
         </ul>
         <p>
           We don&rsquo;t sell your personal data or use it for advertising, and
-          your content isn&rsquo;t used to train AI models when it&rsquo;s
-          processed on our paid Gemini tier (see{" "}
+          your content isn&rsquo;t used to train AI models by our primary API
+          provider by default (see{" "}
           <strong>AI processing</strong>, below).
         </p>
       </LegalSection>
 
       <LegalSection title="AI processing">
-        {/* TODO (founder): the no-training claim below relies on using the PAID,
-            billing-enabled Gemini API tier. Confirm the production
-            GOOGLE_GENERATIVE_AI_API_KEY is on a paid tier before launch — free-
-            tier keys may be used by Google to improve its products. */}
+        {/* TODO (founder/legal): re-confirm the production provider account's
+            data-control settings and this wording before public launch. */}
         <p>
           When you use an AI feature — capturing or strengthening your work,
           analyzing goals or promotion readiness, or generating a document — the
-          relevant text you&rsquo;ve captured is sent to Google&rsquo;s{" "}
-          <strong>Gemini API</strong> to generate a response. We use a{" "}
-          <strong>paid, billing-enabled</strong> Gemini API tier. Under
-          Google&rsquo;s terms for paid Gemini API use, Google states that it
-          does <strong>not</strong> use your prompts or the responses to train or
-          improve its models, and applies only limited processing for abuse
-          monitoring. Those terms are set by Google and may change. Only the
-          content needed for a given request is sent, and output is grounded in
-          your own data.
+          content needed for that request is sent to the <strong>OpenAI
+          API</strong> by default. Cookd sends each request with response storage
+          disabled. OpenAI states that API data is not used to train its models
+          by default, though limited data may be retained for abuse monitoring
+          under OpenAI&rsquo;s API data controls. Google Gemini is retained as an
+          operator-controlled rollback provider and may process the same
+          request data if that rollback is active. Provider terms and controls
+          may change. Cookd grounds output in your own data, but you should
+          always review it.
         </p>
         <p>
           AI is optional. Where no provider is configured, Cookd uses a built-in
@@ -145,8 +143,12 @@ export default function PrivacyPage() {
             content is stored.
           </li>
           <li>
-            <strong>Google</strong> — Gemini API for AI features, and Google
-            Sign-In if you choose it.
+            <strong>OpenAI</strong> — the primary API provider for AI-assisted
+            features.
+          </li>
+          <li>
+            <strong>Google</strong> — an optional Gemini rollback provider for AI
+            features, and Google Sign-In if you choose it.
           </li>
           <li>
             <strong>Resend</strong> — transactional email (verification,
