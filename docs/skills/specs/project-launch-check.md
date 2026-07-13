@@ -31,8 +31,8 @@ updating Cookd (Product Hunt, HN, X, a pricing change going live).
 2. Cookd-specific gates: AI flows degrade correctly with **no** Gemini key;
    Free cap (10/month) enforced when billing on; entitlement checks precede
    credit consumption; `/admin` 404s for non-admins; demo seed never in prod;
-   Resend + Upstash flagged as launch-required (email recovery breaks and rate
-   limiting fails open without them).
+   Resend + Upstash + Turnstile flagged as launch-required (public production
+   auth now fails closed when its email/bot/rate-limit dependencies are absent).
 3. Classify every finding: P0/P1 blocker vs P2/P3 follow-up. Fix
    small-to-medium issues; don't half-fix large ones.
 4. Produce the human-only production checklist (domain, env vars, webhook,

@@ -74,8 +74,10 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_APP_URL` | recommended | Client auth base URL (e.g. `http://localhost:3000`).     |
 | `BETTER_AUTH_API_KEY` | no          | Connects the `@better-auth/infra` `dash()` plugin to the hosted Better Auth dashboard (analytics + audit logs). Unset → plugin is a no-op. Optional overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL`. |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical site URL for SEO (metadata base, sitemap, robots, OG). Unset → `https://www.cookd.work`. |
-| `RESEND_API_KEY`      | no          | Sends password-reset / verification email; unset → links logged to console. |
+| `RESEND_API_KEY`      | production email auth | Sends password-reset / verification email; production sends fail closed when unset. Local logs contain no recipient or token. |
 | `EMAIL_FROM`          | no          | Verified sender for auth email (default: Resend sandbox).  |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production signup/reset | Public widget key for signup and password-reset requests; local development uses Cloudflare's test key when unset. |
+| `TURNSTILE_SECRET_KEY` | production signup/reset | Server-only Siteverify secret; never expose with a `NEXT_PUBLIC_` prefix. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Enable Google sign-in. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | Set `true` to show the "Continue with Google" button. |
 | `ADMIN_EMAIL`         | no          | Single email that unlocks the internal admin dashboard at `/admin`. Unset → `/admin` returns 404 for everyone. |
@@ -92,7 +94,7 @@ Open http://localhost:3000.
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | Source-map upload at build (CI). Only used when the auth token is set. |
 | `NEXT_PUBLIC_POSTHOG_KEY`  | no          | Turns on PostHog product analytics (client + server). Unset → no events. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | no          | PostHog ingest host; default US (`https://us.i.posthog.com`). |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | Turns on rate limiting (auth, AI bursts, billing, webhook) + admin-overview caching. Unset → limiters fail open, cache passes through. Recommended in production. |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | production public auth | Rate limiting (granular auth, AI burst/daily, billing, webhook) + admin caching. Public auth fails closed in production when unavailable; lower-risk authenticated limits fail open. |
 
 ## Scripts
 
@@ -102,6 +104,7 @@ Open http://localhost:3000.
 | `pnpm build`       | Production build.                     |
 | `pnpm typecheck`   | `tsc --noEmit`.                       |
 | `pnpm lint`        | ESLint.                               |
+| `pnpm test:security` | Focused rate-limit, Turnstile, billing-quota, and entitlement tests. |
 | `pnpm test:ai`     | Focused AI fallback/routing regression suite. |
 | `pnpm eval:ai`     | Opt-in live evaluation on sanitized fixtures (`RUN_AI_EVALS=true`). |
 | `pnpm db:generate` | Generate SQL migrations from schema.  |
@@ -115,7 +118,9 @@ Open http://localhost:3000.
 Project docs live in [`docs/`](docs/README.md). Start with
 [`docs/AGENT_START_HERE.md`](docs/AGENT_START_HERE.md) — current source of truth,
 what to read first, and how to verify each system. Architecture and design-system
-guides are in [`docs/features/`](docs/features).
+guides are in [`docs/features/`](docs/features). The current abuse-protection
+matrix and launch tasks are in
+[`docs/operations/SECURITY_ABUSE_PROTECTION.md`](docs/operations/SECURITY_ABUSE_PROTECTION.md).
 
 ## Billing
 

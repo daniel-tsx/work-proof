@@ -72,8 +72,9 @@ Migration `0003`, schema in
 - **`subscriptions`** — 1:1 with `user`. Mirrors the Lemon Squeezy subscription
   object (`lemon_squeezy_id`, `variant_id`, `status`, `renews_at` / `ends_at` /
   `trial_ends_at`, card brand/last4, and `lemon_squeezy_updated_at` for the
-  ordering guard — migration `0004`). Plan + interval are derived from
-  `variant_id`; there is no separate plans table.
+  ordering guard — migration `0004`). Plan + interval are derived only from the
+  two configured Pro `variant_id` values; an unknown or missing variant never
+  grants Pro. There is no separate plans table.
 - **`usage_counters`** — `(user_id, period)` PK, `period` is a UTC `YYYY-MM`
   bucket. Enforces the Free monthly AI cap.
 - **`billing_events`** — append-only audit log of every verified webhook.
@@ -170,4 +171,6 @@ of these stay open (Pro-equivalent access).
    Verify rows land in `subscriptions` / `billing_events` and that gating flips.
 
 The focused AI suite (`pnpm test:ai`) covers fallback and routing invariants.
-Also verify with typecheck + lint + build + a manual test-mode run.
+`pnpm test:security` covers Free/Pro quota separation and rejects unknown
+variants for entitlement derivation. Also verify with typecheck + lint + build
++ a manual test-mode run.

@@ -1,6 +1,13 @@
 # Cloudflare Adoption Review
 
-Status: **current** · Last verified: **2026-06-21** (against code at this commit)
+Status: **superseded** · Superseded: **2026-07-13** by
+[`../operations/SECURITY_ABUSE_PROTECTION.md`](../operations/SECURITY_ABUSE_PROTECTION.md)
+
+This review remains useful as the original DNS/R2 decision record. Its deferred
+Turnstile plan and claim that Vercel preserves an upstream proxy's client IP are
+historical. Turnstile now protects signup/reset requests, and Vercel documents
+that it overwrites upstream `X-Forwarded-For` unless Enterprise Trusted Proxy is
+enabled. Use the current security document before changing proxy/WAF settings.
 
 > **Update 2026-07-08:** `vercel.json` and a daily **Vercel Cron** for
 > capture-reminder emails have since shipped (dormant/unreleased pre-launch,
@@ -317,7 +324,7 @@ abuse shows up or you launch open signups.
 ```ts
 // src/lib/security/turnstile.ts  (NOT created yet — speculative until needed)
 export async function verifyTurnstile(token: string | null, ip?: string) {
-  const secret = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY;
+  const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return true;          // fail-open when unconfigured (optional integration)
   if (!token) return false;
   const res = await fetch(
@@ -494,8 +501,8 @@ not add unused vars to `.env.example` now.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY` | Client widget site key (public) |
-| `CLOUDFLARE_TURNSTILE_SECRET_KEY` | Server verification secret |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Client widget site key (public) |
+| `TURNSTILE_SECRET_KEY` | Server verification secret |
 
 ---
 

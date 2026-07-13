@@ -49,8 +49,9 @@ planner — the voice is "come back after a week or three; your year is kept."
 7. **Never expose secrets.** `.env` points at real services — don't print or
    commit its values.
 8. **Verify before done:** `pnpm typecheck` + `pnpm lint`, plus `pnpm build`
-   for route/RSC/metadata changes. There is **no test suite** — never claim
-   tests pass.
+   for route/RSC/metadata changes. Run the focused `pnpm test:ai` and
+   `pnpm test:security` scripts when their surfaces change; there is no broad
+   end-to-end product suite.
 9. **Commit per task** with a conventional message when the task calls for it;
    **never push** unless explicitly instructed.
 10. **Update docs with behavior.** Architecture, routes, env vars, schema,
@@ -69,7 +70,7 @@ planner — the voice is "come back after a week or three; your year is kept."
 | Feature work (data + UI) | [`docs/features/ARCHITECTURE.md`](docs/features/ARCHITECTURE.md) · `src/db/schema/*` · the relevant `docs/features/*` doc |
 | AI flows | [`docs/features/AI.md`](docs/features/AI.md) · `src/lib/ai/provider.ts` · [`docs/features/BILLING.md`](docs/features/BILLING.md) (credit gating) |
 | Billing / pricing | [`docs/features/BILLING.md`](docs/features/BILLING.md) · `src/lib/billing/plans.ts` · [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §11 |
-| Security / access review | [`docs/agents/playbooks/security-and-access-review.md`](docs/agents/playbooks/security-and-access-review.md) · [`docs/architecture/api-review-upstash.md`](docs/architecture/api-review-upstash.md) · [`docs/features/ADMIN.md`](docs/features/ADMIN.md) |
+| Security / access review | [`docs/operations/SECURITY_ABUSE_PROTECTION.md`](docs/operations/SECURITY_ABUSE_PROTECTION.md) · [`docs/agents/playbooks/security-and-access-review.md`](docs/agents/playbooks/security-and-access-review.md) · [`docs/features/ADMIN.md`](docs/features/ADMIN.md) |
 | Content / copy update | [`docs/agents/playbooks/product-content-audit.md`](docs/agents/playbooks/product-content-audit.md) · [`docs/strategy/LAUNCH_MARKETING_PLAN_2026.md`](docs/strategy/LAUNCH_MARKETING_PLAN_2026.md) §4 + §10 |
 | SEO / AI discoverability | [`docs/operations/SEO_LAUNCH_CHECKLIST.md`](docs/operations/SEO_LAUNCH_CHECKLIST.md) · [`docs/operations/ai-discoverability.md`](docs/operations/ai-discoverability.md) |
 | Launch polish / readiness | [`docs/agents/playbooks/final-launch-polish.md`](docs/agents/playbooks/final-launch-polish.md) · [`docs/operations/DEPLOY.md`](docs/operations/DEPLOY.md) |
@@ -121,8 +122,9 @@ never widen data collection casually.
 ```bash
 pnpm install     pnpm dev          # setup + run (http://localhost:3000)
 pnpm typecheck   pnpm lint         # required before ending any task
+pnpm test:ai     pnpm test:security # focused AI + abuse/security regressions
 pnpm build                         # required for route/RSC/metadata changes
 pnpm db:generate | db:migrate | db:push | db:studio | db:seed   # Drizzle
 ```
 
-No test script exists. Seed login: `demo@cookd.work` / `cookd-demo`.
+No broad integration/E2E suite exists. Seed login: `demo@cookd.work` / `cookd-demo`.

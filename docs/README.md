@@ -1,6 +1,6 @@
 # Cookd Documentation
 
-Status: **current** · Last updated: **2026-07-03**
+Status: **current** · Last updated: **2026-07-13**
 
 Start with [`AGENT_START_HERE.md`](AGENT_START_HERE.md) (current truth) and the
 root [`AGENTS.md`](../AGENTS.md) (operating guide + task→docs matrix). New to
@@ -72,6 +72,9 @@ is the five-minute version.
 
 - [`operations/DEPLOY.md`](operations/DEPLOY.md) — Vercel + Neon production
   runbook and gotchas.
+- [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) —
+  current sensitive-operation inventory, rate limits, Turnstile, email/cron
+  safety, environment requirements, tests, and manual edge rules.
 - [`operations/AI_PROVIDER_ROLLOUT.md`](operations/AI_PROVIDER_ROLLOUT.md) —
   direct OpenAI activation, Luna/Terra evaluation gates, monitoring, and rollback.
 - [`operations/SEO_LAUNCH_CHECKLIST.md`](operations/SEO_LAUNCH_CHECKLIST.md) —
@@ -83,9 +86,9 @@ is the five-minute version.
 ## Architecture references & decisions
 
 - [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) —
-  full API inventory + where rate limiting/caching was (and wasn't) added.
+  superseded original Upstash/cache decision record.
 - [`architecture/cloudflare-review.md`](architecture/cloudflare-review.md) —
-  what Cloudflare is used for (DNS-only) and what was deliberately avoided.
+  superseded original DNS/R2/Cloudflare decision record.
 - [`architecture/logo-brand-notes.md`](architecture/logo-brand-notes.md) — the
   kept-ledger seal: rationale + asset map.
 - [`architecture/index.html`](architecture/index.html) — browsable HTML

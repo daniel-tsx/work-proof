@@ -337,7 +337,7 @@
         </p>
         <div class="meta">
           <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
-          <span class="pill">Last updated: <b>2026-06-26</b></span>
+          <span class="pill">Last updated: <b>2026-07-13</b></span>
           <span class="pill">Project: <b>Cookd</b> (work-proof)</span>
           <span class="pill">Next.js <b>16.2.9</b> · React <b>19.2.4</b></span>
         </div>
@@ -671,7 +671,7 @@ traffic+vitals⇢ Vercel Analytics + Speed Insights</code></pre>
             <tr><td><b>AI</b></td><td>5 grounded flows + deterministic fallbacks</td><td><code>src/lib/ai/*</code></td><td><a href="ai-architecture.html">ai</a></td><td>Cost = quota + burst + timeouts; no per-request gateway yet.</td></tr>
             <tr><td><b>Billing</b></td><td>Free/Pro, entitlements, webhook</td><td><code>src/lib/billing/*</code></td><td><a href="billing.html">billing</a></td><td>Off until all <code>LEMONSQUEEZY_*</code> set.</td></tr>
             <tr><td><b>Observability</b></td><td>Errors, product events, traffic, Web Vitals</td><td><code>src/lib/observability/*</code>, <code>instrumentation*.ts</code></td><td><a href="../features/OBSERVABILITY.md">observability</a></td><td>All dormant until keyed.</td></tr>
-            <tr><td><b>Security</b></td><td>Cross-cutting auth, validation, limits, headers</td><td><code>rate-limit.ts</code>, <code>billing/webhook.ts</code>, <code>next.config.ts</code></td><td><a href="security.html">security</a> · <a href="api-review-upstash.md">upstash</a></td><td>No CSP; rate limiting fails open.</td></tr>
+            <tr><td><b>Security</b></td><td>Cross-cutting auth, validation, limits, bot checks, headers</td><td><code>proxy.ts</code>, <code>rate-limit.ts</code>, <code>security/turnstile.ts</code>, <code>billing/webhook.ts</code>, <code>next.config.ts</code></td><td><a href="../operations/SECURITY_ABUSE_PROTECTION.md">abuse protection</a> · <a href="security.html">security</a></td><td>No CSP; public auth limits fail closed in production; lower-risk authenticated limits fail open.</td></tr>
           </tbody>
         </table>
       </div>
@@ -702,7 +702,7 @@ traffic+vitals⇢ Vercel Analytics + Speed Insights</code></pre>
         <ul style="margin-bottom: 0">
           <li><b>No Content-Security-Policy</b> — intentional for now (inline styles, theming, flag-gated WebGL); revisit before scaling public traffic.</li>
           <li><b>No automated tests</b> — "verification" = typecheck + lint + build + manual QA. See <a href="testing.html">testing</a>.</li>
-          <li><b>Rate limiting fails open</b> — when Upstash is unset, limiters allow all. Recommended in production; the AI quota + webhook HMAC still hold regardless.</li>
+          <li><b>Rate-limit failure is policy-specific</b> — public production auth fails closed without Upstash; authenticated AI/billing and the signed webhook fail open behind quota, ownership, and HMAC controls. Signup/reset requests also require server-verified Turnstile.</li>
           <li><b>Server Actions aren't IP rate-limited</b> at the edge — only <code>/api/auth/*</code> POSTs are. AI burst limits live inside the actions instead.</li>
           <li><b>Observability is opt-in</b> — with no keys set there is no error capture or analytics at all. Set Sentry + PostHog in production.</li>
           <li><b>Local email/password sign-in 500s</b> observed in dev — see <a href="authentication.html#debug">authentication → debugging</a>.</li>

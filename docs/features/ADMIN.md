@@ -1,6 +1,6 @@
 # Admin dashboard
 
-Status: **current** · Last verified: **2026-06-20**
+Status: **current** · Last verified: **2026-07-13**
 
 An internal operations console at `/admin`, gated to a single email address.
 Read-only observability plus a few safe management actions — no destructive
@@ -29,7 +29,7 @@ operations.
 | `/admin/users/[id]` | One account: profile, content counts, subscription, recent wins, sessions — plus safe admin actions. |
 | `/admin/subscribers` | Every Lemon Squeezy subscription joined to its account, with status/interval/dates/card and an MRR summary. Shows a "billing not configured" state when `LEMONSQUEEZY_*` is unset. |
 | `/admin/billing-events` | The verified-webhook audit trail (`billing_events`) with processed/failed status. |
-| `/admin/system` | A no-secrets snapshot of which integrations are wired up in this environment (DB liveness, auth, AI, billing, email, Google, Sentry, PostHog). |
+| `/admin/system` | A no-secrets snapshot of which integrations are wired up in this environment (DB liveness, auth, AI, billing, email, Upstash rate limiting, Turnstile, Google, Sentry, PostHog). |
 
 ## Data access
 

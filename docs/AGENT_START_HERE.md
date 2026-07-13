@@ -1,6 +1,6 @@
 # Agent Start Here
 
-Status: **current** · Last verified: **2026-07-08** (a daily capture-reminder
+Status: **current** · Last verified: **2026-07-13** (a daily capture-reminder
 **email cron** exists but is dormant/unreleased pre-launch)
 
 The single onboarding doc for AI-agent sessions on Cookd. Read this first,
@@ -82,7 +82,7 @@ dormant/unreleased for the pre-launch MVP: it's inert unless `CRON_SECRET` +
 | Markdown | `react-markdown` + `remark-gfm` for brag-doc preview / PDF export | `src/components/brag-docs/markdown.tsx`, `globals.css` (`.prose-workproof`) |
 | Hosting / deploy | `vercel.json` defines one daily **Vercel Cron** (`/api/cron/capture-reminders`, `0 14 * * *`); no other CI in-repo. Target is **Vercel + Neon**; runbook: [`operations/DEPLOY.md`](operations/DEPLOY.md). | `vercel.json`, `operations/DEPLOY.md` |
 | Security headers | Baseline headers on every route (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); **no CSP** yet | `next.config.ts` |
-| Rate limiting / cache | **Upstash** (optional, env-flagged, **fails open**): `src/proxy.ts` IP-limits sensitive auth POSTs; AI actions + billing actions + the billing webhook are limited; `getAdminOverview` is cached 60s. All no-op without `UPSTASH_*`. | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts`, [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) |
+| Abuse protection / cache | **Upstash**: granular auth IP/email policies (**fail closed in production**), per-user AI burst + daily limits, billing/webhook limits, and a 60s non-sensitive admin cache. **Turnstile** server-verifies signup + reset-email requests; official test keys are automatic outside production. | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/security/turnstile.ts`, `src/components/auth/turnstile-check.tsx`, [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) |
 | Billing | **Lemon Squeezy** `@lemonsqueezy/lemonsqueezy.js` 4 — optional Free/Pro (monthly + annual), env-flagged; signature-verified webhook (idempotent + ordering guard), plan gating; tables in migrations `0003`–`0004` | `src/lib/billing/*`, `src/app/api/billing/webhook`, [`BILLING.md`](features/BILLING.md) |
 | Observability | **Sentry** (errors + tracing), **PostHog** (product analytics, server-side domain events via `posthog-node`, `/ingest` reverse proxy), **Vercel** Analytics + Speed Insights. All env-flagged/dormant; conservative privacy (no replay, id+email, `sendDefaultPii:false`). | `src/instrumentation*.ts`, `src/lib/observability/*`, `next.config.ts`, [`OBSERVABILITY.md`](features/OBSERVABILITY.md) |
 
@@ -99,9 +99,9 @@ As of last-verified date:
 - **`.env.example`** was previously gitignored by `.env*`, so the file the README
   tells you to copy wasn't actually committed. Fixed by adding `!.env.example`
   to `.gitignore` (the template holds placeholders only, no secrets).
-- No broad application test suite exists; `pnpm test:ai` is a focused AI
-  migration suite. Verification still includes typecheck + lint + build where
-  required, plus manual flows.
+- No broad application test suite exists; `pnpm test:ai` and
+  `pnpm test:security` are focused regression suites. Verification still
+  includes typecheck + lint + build where required, plus manual flows.
 
 ## Source-of-truth map
 
@@ -116,10 +116,10 @@ As of last-verified date:
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. Pro work-memory entitlements (`canUseAdvancedGoalAnalysis`, `canUseLearningSynthesis`, `canUseAdvancedEvidenceLinks`) gate the goal/learning AI coach; manual goal/learning CRUD stays free. |
 | Admin | `src/lib/admin/*`, `src/app/(admin)/admin/**` | [`features/ADMIN.md`](features/ADMIN.md) | Gated by `requireAdmin()` (env `ADMIN_EMAIL`, no DB role; non-admins 404). Queries are **cross-account, not owner-scoped** — admin-only by design. Safe actions only (no deletes). |
-| Rate limiting / cache | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/cache.ts`, `src/lib/upstash/redis.ts` | [`architecture/api-review-upstash.md`](architecture/api-review-upstash.md) | Optional Upstash; **fails open** when `UPSTASH_*` unset. Presets: `auth`/`ai`/`billing`/`webhook`. Only cache non-sensitive cross-account data. |
+| Abuse protection / cache | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/security/turnstile.ts`, `src/lib/cache.ts` | [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) | Production public auth requires Upstash and fails closed; authenticated AI/billing and signed webhook limits fail open. Turnstile covers signup + reset requests only. Redis identifiers are HMACed. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
-| Reminders / cron | `src/lib/reminders.ts`, `src/lib/queries/reminders.ts`, `src/app/api/cron/capture-reminders/route.ts`, `vercel.json` | ARCHITECTURE.md (Routing) | Daily Vercel Cron emails capture reminders (cadence `off`/`weekly`/`biweekly` in `/settings`, throttled by `profiles.lastReminderSentAt`). **Built but dormant/unreleased** — 401s without `CRON_SECRET`; needs `RESEND_API_KEY` to send. |
+| Reminders / cron | `src/lib/reminders.ts`, `src/lib/queries/reminders.ts`, `src/app/api/cron/capture-reminders/route.ts`, `vercel.json` | [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) | Daily Vercel Cron emails capture reminders (cadence `off`/`weekly`/`biweekly`), atomically claims recipients and caps runs at 200. **Built but dormant/unreleased** — 401s without `CRON_SECRET`; needs `RESEND_API_KEY` to send. |
 
 ## Doc status guide
 
@@ -157,12 +157,14 @@ See [`docs/README.md`](README.md) for the full index and folder rules.
 
 ## Verification commands
 
-No test runner is configured. Verify with:
+Focused Node test suites plus the build gates:
 
 ```bash
 pnpm typecheck     # tsc --noEmit
 pnpm lint          # eslint
 pnpm build         # next build (catches RSC/route errors)
+pnpm test:ai       # AI fallback/routing invariants
+pnpm test:security # abuse, Turnstile, quota, entitlement invariants
 pnpm dev           # manual check at http://localhost:3000
 ```
 
@@ -186,11 +188,13 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `NEXT_PUBLIC_APP_URL` | recommended | `src/lib/auth-client.ts` (`baseURL`) | Client auth base URL; in `.env.example`. |
 | `BETTER_AUTH_API_KEY` | no | `src/lib/auth.ts` (`dash()` plugin, read internally) | Connects the `@better-auth/infra` dashboard plugin. Unset → no-op. Optional overrides: `BETTER_AUTH_API_URL`, `BETTER_AUTH_KV_URL`. |
 | `NEXT_PUBLIC_SITE_URL` | no | `src/lib/seo.ts` (`SITE_URL`) | Canonical site URL for SEO metadata/sitemap/robots/OG. Unset → `https://www.cookd.work`. |
-| `RESEND_API_KEY` | no | `src/lib/email.ts` | Sends auth mail via Resend; unset → links logged to console. |
+| `RESEND_API_KEY` | production auth email: yes | `src/lib/email.ts` | Sends auth/reminder mail. Production refuses sends when unset and never logs recipient/token links; local fallback logs only that no message was sent. |
 | `EMAIL_FROM` | no | `src/lib/email.ts` | Verified sender for auth mail (default: Resend sandbox). |
 | `CRON_SECRET` | no | `src/app/api/cron/capture-reminders/route.ts` | Bearer secret authorizing the daily capture-reminder cron. Unset → the endpoint 401s and no reminders send (the email cron is built but dormant/unreleased). Sending also needs `RESEND_API_KEY`. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | `src/lib/auth.ts` | Registers the Google provider when both are set. |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | no | `src/components/auth/auth-form.tsx` | `"true"` shows the "Continue with Google" button. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production signup/reset: yes | `src/components/auth/turnstile-check.tsx` | Public site key. Separate preview/production widgets recommended. Outside production, missing key uses Cloudflare's official test key. |
+| `TURNSTILE_SECRET_KEY` | production signup/reset: yes | `src/lib/security/turnstile.ts` | Server-only Siteverify secret. Missing production key fails protected auth closed. |
 | `ADMIN_EMAIL` | no | `src/lib/admin/config.ts` | Single email that unlocks the `/admin` dashboard. Unset → `/admin` 404s for everyone. |
 | `OPENAI_API_KEY` | no | `src/lib/ai/provider.ts` | Enables direct OpenAI Responses calls; preferred when both provider keys exist. |
 | `AI_PROVIDER` | no | `src/lib/ai/provider.ts` | Optional `openai` / `google` selector; invalid values disable provider calls. |
@@ -203,7 +207,7 @@ Verified against `.env.example` and `process.env.*` usages in code.
 | `SENTRY_ORG` / `SENTRY_PROJECT` / `SENTRY_AUTH_TOKEN` | no | `next.config.ts` (`withSentryConfig`) | Source-map upload at build; only runs when the auth token is set (CI). |
 | `NEXT_PUBLIC_POSTHOG_KEY` | no | `src/lib/observability/*` | Enables PostHog client + server analytics. Unset → no events. |
 | `NEXT_PUBLIC_POSTHOG_HOST` | no | `src/lib/observability/config.ts` | Ingest host for server-side capture; default `https://us.i.posthog.com` (EU: `https://eu.i.posthog.com`). |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | `src/lib/upstash/redis.ts` | Enable Upstash rate limiting + admin-overview cache. Unset → limiters fail open, cache passes through. Recommended in production. |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | production public auth: yes | `src/lib/upstash/redis.ts` | Enable rate limiting + admin cache. Missing/unavailable production Redis fails sensitive auth closed; authenticated AI/billing and signed webhook limits intentionally fail open. |
 
 ## Before ending a task — checklist
 

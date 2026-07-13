@@ -42,9 +42,10 @@ These three route handlers plus the Server Actions are the whole HTTP surface.
 src/
   db/            Drizzle schema (one file per entity) + client + seed
   lib/
-    auth.ts      BetterAuth instance (Drizzle adapter; reset/verify/social)
+    auth.ts      BetterAuth instance (Drizzle adapter; reset/verify/social + Turnstile)
     auth-client.ts  BetterAuth React client (signIn/Up, reset, verify, change)
-    email.ts     Transactional email (Resend when keyed; console fallback)
+    email.ts     Transactional email (Resend; safe subject-only local fallback)
+    rate-limit.ts Named Upstash policies for public auth and costly mutations
     session.ts   getSession() / requireUser() helpers
     constants.ts Domain vocabulary (categories, formats, tones, statuses)
     validators/  Zod schemas (one per entity)
@@ -120,9 +121,11 @@ rewrite:
 - **Reminder delivery** (email): **built but dormant/unreleased.** A daily
   **Vercel Cron** (`vercel.json` → `/api/cron/capture-reminders` →
   `lib/reminders.ts`) emails the cadence preference
-  (`profiles.captureReminderCadence`, set in `/settings`), throttled by
-  `profiles.lastReminderSentAt` and sent via `lib/email.ts`. It's inert unless
+  (`profiles.captureReminderCadence`, set in `/settings`). A conditional
+  database claim on `profiles.lastReminderSentAt` prevents overlapping cron
+  invocations from sending the same reminder; failed sends release that claim.
+  Delivery is capped per run and sent via `lib/email.ts`. It's inert unless
   `CRON_SECRET` + `RESEND_API_KEY` are set, so the pre-launch product still ships
   with the in-app nudge only; push/SMS delivery remains a future add.
-- **Teams / sharing / billing / notifications**: out of scope by design. The
+- **Teams / sharing / notifications**: out of scope by design. The
   isolated AI layer and owner-scoped data model keep these additive.

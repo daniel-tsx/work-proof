@@ -1,6 +1,6 @@
 # Repo Knowledge Map
 
-Status: **current** · Last verified: **2026-07-08**
+Status: **current** · Last verified: **2026-07-13**
 
 The one-page map of this repository for agents. Deep truth lives in
 [`../AGENT_START_HERE.md`](../AGENT_START_HERE.md) (stack/env/source-of-truth
@@ -67,8 +67,9 @@ updates.
 | OpenAI Responses (Vercel AI SDK, direct) | Primary AI; Luna routine + Terra strategic routes | deterministic fallbacks — app fully usable |
 | Google Gemini | Temporary explicit AI rollback provider | deterministic fallbacks — app fully usable |
 | Lemon Squeezy | Free/Pro billing, HMAC-verified webhook | no plan limits, billing UI hidden |
-| Resend | Auth email | links log to console (broken recovery in prod!) |
-| Upstash Redis | Rate limiting + admin cache | **fails open** |
+| Resend | Auth email | production sends fail closed; local fallback logs no recipients/tokens |
+| Upstash Redis | Rate limiting + admin cache | production public auth fails closed; authenticated limits/cache fail open |
+| Cloudflare Turnstile | Signup + reset-request bot verification | official test pair outside production; production requires both keys |
 | Sentry / PostHog / Vercel Analytics | Errors / product analytics / vitals | dormant |
 | Vercel | Hosting (Node runtime — not edge) + a daily capture-reminder Cron (`vercel.json`) | cron dormant until `CRON_SECRET` + `RESEND` set |
 

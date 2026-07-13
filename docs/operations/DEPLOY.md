@@ -1,6 +1,6 @@
 # Cookd — Deployment Runbook
 
-Status: **current** · Last verified: **2026-06-22** (verified against the live cookd.work deploy: env requirements + Better Auth dashboard connection)
+Status: **current** · Last verified: **2026-07-13** (app configuration and pre-launch abuse controls; no production infrastructure changed)
 
 How to deploy Cookd to production. Target stack: **Vercel** (app) + **Neon**
 (Postgres). The app is wired and documented for Vercel — Vercel Analytics +
@@ -28,8 +28,9 @@ this doc is the app + database + env runbook.
 | Neon project | Get **both** connection strings: **pooled** (`...-pooler...`) for runtime, **direct** (non-pooler) for migrations. |
 | Vercel account | Framework auto-detected; build `next build`, install `pnpm install`. |
 | `BETTER_AUTH_SECRET` | **Required in prod.** Generate with `openssl rand -base64 32` — or, without openssl: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. A missing/default secret 500s every `/api/auth/*` route (see gotchas). |
-| Resend (strongly recommended) | Without it, password-reset / verification links only print to the server console — account recovery is broken in prod. |
-| Upstash Redis (strongly recommended) | Without it, rate limiting **fails open** on serverless (no auth/AI/webhook protection). |
+| Resend | **Required for production email auth.** Without it, reset/verification sends fail closed; production never prints auth links or recipients. |
+| Upstash Redis | **Required for public production auth.** Auth limiters fail closed when it is missing/unavailable; lower-risk authenticated limiters intentionally fail open. |
+| Cloudflare Turnstile | **Required for production signup and reset requests.** Create separate preview/production widgets and hostname restrictions. Turnstile does not require proxying the zone. |
 
 ## Required environment variables (Production scope)
 
@@ -39,6 +40,10 @@ this doc is the app + database + env runbook.
 | `BETTER_AUTH_SECRET` | A long random secret (`openssl rand -base64 32`, or the Node one-liner in Prerequisites). Set once and keep stable — rotating it invalidates all sessions. Unset → Better Auth throws on the default secret and **every `/api/auth/*` route returns 500**. |
 | `BETTER_AUTH_URL` | Real prod origin, e.g. `https://cookd.work`. BetterAuth derives trusted origins from this — a wrong value breaks sign-in cookies. |
 | `NEXT_PUBLIC_APP_URL` | Same prod origin. |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST credentials. Server-side auth limiting fails closed without a valid pair. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public widget key for signup and password-reset requests. |
+| `TURNSTILE_SECRET_KEY` | Server-only Siteverify secret for the same widget. |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Transactional email credentials and a verified sender for recovery/verification. |
 
 Everything else is optional / feature-flagged — see the env tables in
 [`../../README.md`](../../README.md) and
@@ -50,8 +55,9 @@ For AI activation and rollback, follow
 
 | Tier | Service | Vars |
 | --- | --- | --- |
-| Strongly recommended | Resend | `RESEND_API_KEY`, `EMAIL_FROM` (verified `@cookd.work` sender) |
-| Strongly recommended | Upstash | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
+| Required for public email auth | Resend | `RESEND_API_KEY`, `EMAIL_FROM` (verified `@cookd.work` sender) |
+| Required for public auth | Upstash | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` |
+| Required for signup/reset requests | Cloudflare Turnstile | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, server-only `TURNSTILE_SECRET_KEY` |
 | Recommended | OpenAI | `OPENAI_API_KEY` (direct Responses API; else AI falls back); optional `OPENAI_MODEL_LUNA`, `OPENAI_MODEL_TERRA` |
 | Rollback only | Google Gemini | `AI_PROVIDER=google` + `GOOGLE_GENERATIVE_AI_API_KEY`; optional `GEMINI_MODEL`, `GEMINI_MODEL_HIGH` |
 | Optional | Lemon Squeezy | `LEMONSQUEEZY_*` (all 5); webhook URL `<APP_URL>/api/billing/webhook` |
@@ -63,9 +69,9 @@ For AI activation and rollback, follow
 
 ## Steps
 
-1. **Deploy from `main`.** Verify locally first (no test suite — this is the gate):
+1. **Deploy from `main`.** Verify locally first:
    ```bash
-   pnpm install && pnpm typecheck && pnpm lint && pnpm build
+   pnpm install && pnpm test:security && pnpm test:ai && pnpm typecheck && pnpm lint && pnpm build
    ```
 2. **Run migrations against Neon.** They do **not** run during `next build` — run
    them manually before launch and on every schema change. Use the **direct**
@@ -89,11 +95,12 @@ For AI activation and rollback, follow
 
 ## Production gotchas
 
-1. **Email is the silent breaker.** No `RESEND_API_KEY` → reset/verification
-   links go to console only. Set it with a verified domain sender (not the
-   `onboarding@resend.dev` sandbox default).
-2. **Rate limiting needs Upstash on serverless** — in-memory limiting doesn't
-   survive Vercel functions; without Upstash the limiters allow everything.
+1. **Email auth deliberately fails closed.** No `RESEND_API_KEY` means reset /
+   verification sends fail rather than leaking links to production logs. Set a
+   verified-domain sender (not the `onboarding@resend.dev` sandbox default).
+2. **Public auth deliberately depends on Upstash in production.** Missing or
+   unavailable credentials produce a temporary `503`; authenticated AI/billing
+   limits and the signed webhook fail open behind their independent controls.
 3. **Migrations are manual** — they don't run on deploy. Run `pnpm db:migrate`
    before flipping DNS and on every schema change.
 4. **Pooled vs direct Neon URL** — pooled for `DATABASE_URL` (runtime), direct
@@ -112,6 +119,10 @@ For AI activation and rollback, follow
 8. **Env-var changes need a redeploy.** Vercel applies env changes only to the
    *next* deployment, not the running one. After adding/editing any var
    (`BETTER_AUTH_SECRET`, `BETTER_AUTH_API_KEY`, etc.), trigger a redeploy.
+9. **Turnstile has two required keys.** A missing site key leaves the signup /
+   reset UI unavailable; a missing or invalid secret makes server verification
+   fail. Use separate preview/production widgets and restrict production
+   hostnames in Cloudflare.
 
 ### Connecting the Better Auth dashboard (`dash()`)
 
@@ -137,12 +148,14 @@ Diagnose by curling the endpoint:
 - `GET <APP_URL>/api/auth/get-session` → `200` with body `null` (a `500` means
   `BETTER_AUTH_SECRET` is missing — gotcha 7). If using the dashboard,
   `GET <APP_URL>/api/auth/dash/config` → `200`.
-- Sign up → confirm verification email arrives (Resend dashboard) and sign-in
-  works.
+- Sign up → confirm the Turnstile state completes, the verification email
+  arrives (Resend dashboard), and sign-in works. Request one password reset and
+  confirm the generic response plus a single Resend delivery.
 - Create a win; run Quick Capture / Strengthen (confirms `OPENAI_API_KEY` or
   the deterministic fallback; the admin system page shows the selected model).
-- Hit `/api/auth/sign-in` several times fast → expect a `429` (confirms Upstash
-  is live).
+- Exercise the documented preview-only limit checks in
+  [`SECURITY_ABUSE_PROTECTION.md`](SECURITY_ABUSE_PROTECTION.md); confirm `429`,
+  `Retry-After`, and `RateLimit-*` without brute-forcing a real account.
 - If billing is on: trigger a Lemon Squeezy test event → confirm the webhook
   `200`s and updates the plan.
 

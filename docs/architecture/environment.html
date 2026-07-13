@@ -34,12 +34,13 @@
         <h1>Environment &amp; Configuration</h1>
         <p class="summary">
           Every environment variable Cookd reads, whether it's required, what uses
-          it, and how to set up local vs. production. Only two are truly required;
-          the rest feature-flag optional integrations.
+          it, and how to set up local vs. production. Database/auth are the local
+          baseline; public production email auth also requires Resend, Upstash,
+          and Turnstile.
         </p>
         <div class="meta">
           <span class="pill"><span class="dot current"></span> Status: <b>current</b></span>
-          <span class="pill">Last updated: <b>2026-06-20</b></span>
+          <span class="pill">Last updated: <b>2026-07-13</b></span>
           <span class="pill">Template: <b><a href="../../.env.example">.env.example</a></b></span>
         </div>
       </header>
@@ -94,8 +95,19 @@
         <table>
           <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
           <tbody>
-            <tr><td><code>RESEND_API_KEY</code></td><td><span class="path">lib/email.ts</span></td><td>Sends auth mail via Resend. Unset → links logged to console.</td></tr>
+            <tr><td><code>RESEND_API_KEY</code></td><td><span class="path">lib/email.ts</span></td><td>Sends auth mail via Resend. Production sends fail closed when unset; local logs contain no recipient or token.</td></tr>
             <tr><td><code>EMAIL_FROM</code></td><td><span class="path">lib/email.ts</span></td><td>Verified sender. Default: <code>Cookd &lt;onboarding@resend.dev&gt;</code> (sandbox).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Abuse protection (required for public production auth)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Used by</th><th>Purpose / default</th></tr></thead>
+          <tbody>
+            <tr><td><code>UPSTASH_REDIS_REST_URL</code> / <code>UPSTASH_REDIS_REST_TOKEN</code></td><td><span class="path">lib/rate-limit.ts</span>, <span class="path">lib/cache.ts</span></td><td>Granular auth/AI/billing/webhook limits plus the aggregate admin cache. Public auth fails closed in production when unavailable.</td></tr>
+            <tr><td><code>NEXT_PUBLIC_TURNSTILE_SITE_KEY</code></td><td><span class="path">components/auth/turnstile-check.tsx</span></td><td>Public widget key for signup and reset requests. Local development uses Cloudflare's test key when unset.</td></tr>
+            <tr><td><code>TURNSTILE_SECRET_KEY</code></td><td><span class="path">lib/security/turnstile.ts</span></td><td>Server-only Siteverify secret. Production auth fails closed when missing or invalid.</td></tr>
           </tbody>
         </table>
       </div>
@@ -152,8 +164,8 @@
 
       <h2 id="public">Public vs. server-only</h2>
       <ul>
-        <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>, <code>NEXT_PUBLIC_SENTRY_DSN</code>, <code>NEXT_PUBLIC_POSTHOG_KEY</code>, <code>NEXT_PUBLIC_POSTHOG_HOST</code> (a Sentry DSN and a PostHog project key are designed to be public).</li>
-        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>GOOGLE_GENERATIVE_AI_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>GOOGLE_CLIENT_SECRET</code>, all <code>LEMONSQUEEZY_*</code>, <code>SENTRY_AUTH_TOKEN</code>.</li>
+        <li><strong>Public</strong> (shipped to the browser, non-secret): <code>NEXT_PUBLIC_APP_URL</code>, <code>NEXT_PUBLIC_TURNSTILE_SITE_KEY</code>, <code>NEXT_PUBLIC_GOOGLE_AUTH_ENABLED</code>, <code>NEXT_PUBLIC_SENTRY_DSN</code>, <code>NEXT_PUBLIC_POSTHOG_KEY</code>, <code>NEXT_PUBLIC_POSTHOG_HOST</code>.</li>
+        <li><strong>Server-only</strong> (never reach the client): everything else — <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, <code>TURNSTILE_SECRET_KEY</code>, <code>UPSTASH_REDIS_REST_TOKEN</code>, provider/email secrets, all <code>LEMONSQUEEZY_*</code>, <code>SENTRY_AUTH_TOKEN</code>.</li>
       </ul>
       <div class="callout warn">
         <div class="ctitle">Don't add NEXT_PUBLIC_ to a secret</div>
@@ -171,15 +183,17 @@ pnpm db:seed                # optional: demo@cookd.work / cookd-demo
 pnpm dev                    # http://localhost:3000</code></pre>
       <p>
         With only <code>DATABASE_URL</code>, <code>BETTER_AUTH_SECRET</code>, and
-        the URLs set, the app is fully functional: AI uses fallbacks, email logs to
-        the console, billing is off (full access), Google is hidden.
+        the URLs set, the app is fully functional: AI uses fallbacks, email logs
+        only a subject and does not send, Turnstile uses the official test pair,
+        billing is off (full access), and Google is hidden.
       </p>
 
       <h2 id="prod">Production setup</h2>
       <ul>
         <li>Set the three required vars + <code>NEXT_PUBLIC_APP_URL</code> to the production origin (HTTPS).</li>
         <li><code>BETTER_AUTH_URL</code> and <code>NEXT_PUBLIC_APP_URL</code> must match the real origin (auth callbacks + OAuth redirect URIs depend on it).</li>
-        <li>Add optional integration vars as needed: Google Gemini (AI), all five Lemon Squeezy (billing) + the webhook subscribed to <code>&lt;APP_URL&gt;/api/billing/webhook</code>, Resend with a verified <code>EMAIL_FROM</code>, Google creds + redirect URI.</li>
+        <li>Before opening public auth, set Resend with a verified <code>EMAIL_FROM</code>, both Upstash REST credentials, and separate preview/production Turnstile site + secret keys with production hostname restrictions.</li>
+        <li>Add optional integration vars as needed: OpenAI (primary AI), Google Gemini (rollback), all five Lemon Squeezy vars (billing) + the webhook subscribed to <code>&lt;APP_URL&gt;/api/billing/webhook</code>, and Google OAuth creds + redirect URI.</li>
         <li>Run migrations against the production DB (<code>db:migrate</code> or <code>db:push</code>) — see <a href="deployment.html">Deployment</a>.</li>
       </ul>
 
@@ -202,7 +216,9 @@ pnpm dev                    # http://localhost:3000</code></pre>
             <tr><td>Billing UI hidden after setup</td><td>One of the five <code>LEMONSQUEEZY_*</code> missing (all required together)</td></tr>
             <tr><td>Checkout redirect broken</td><td><code>NEXT_PUBLIC_APP_URL</code> unset</td></tr>
             <tr><td>AI always returns templates</td><td><code>GOOGLE_GENERATIVE_AI_API_KEY</code> unset / invalid</td></tr>
-            <tr><td>Emails never arrive</td><td>No <code>RESEND_API_KEY</code> (links in console) or unverified sender</td></tr>
+            <tr><td>Auth mutation returns 503</td><td>Production Upstash credentials are missing or unavailable</td></tr>
+            <tr><td>Signup/reset security check unavailable</td><td>Turnstile site/secret pair or expected hostname/action is missing/mismatched</td></tr>
+            <tr><td>Emails never arrive</td><td>No <code>RESEND_API_KEY</code> (production send fails closed) or unverified sender</td></tr>
             <tr><td>"prepared statement" DB error</td><td>Pooled Neon URL expecting <code>prepare:false</code> (already set in code)</td></tr>
           </tbody>
         </table>

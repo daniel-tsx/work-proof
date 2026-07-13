@@ -1,7 +1,11 @@
 # API Review & Upstash Integration
 
-Status: **current** · Last verified: **2026-06-21** (against code at this commit;
-Upstash rate limiting + admin-overview caching implemented and built clean)
+Status: **superseded** · Superseded: **2026-07-13** by
+[`../operations/SECURITY_ABUSE_PROTECTION.md`](../operations/SECURITY_ABUSE_PROTECTION.md)
+
+This document is retained as the original Upstash/cache decision record. Its API
+inventory, policy names, thresholds, and fail-open description are historical;
+use the current security document for implementation and launch operations.
 
 > **Update 2026-07-08:** a daily **Vercel Cron** (`vercel.json` →
 > `/api/cron/capture-reminders`) for capture-reminder emails has since shipped in
