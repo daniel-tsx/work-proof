@@ -12,14 +12,17 @@ export const createDocSchema = z.object({
   selectedWinIds: z
     .array(z.string().uuid())
     .min(1, "Select at least one win to include.")
-    .max(50, "Select no more than 50 wins for one document."),
+    .max(50, "Select no more than 50 wins for one document.")
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Each selected win must be unique.",
+    }),
   dateRangeStart: optionalText,
   dateRangeEnd: optionalText,
 });
 
 export const updateDocSchema = z.object({
   title: z.string().trim().min(1, "Give the document a title.").max(160),
-  content: z.string(),
+  content: z.string().max(100_000, "Keep this document under 100,000 characters."),
 });
 
 export type CreateDocInput = z.infer<typeof createDocSchema>;

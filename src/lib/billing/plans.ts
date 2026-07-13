@@ -123,9 +123,16 @@ const ACTIVE_STATUSES = new Set(["active", "on_trial", "past_due"]);
  * A cancelled subscription keeps Pro access until the paid period ends.
  */
 export function planFromSubscription(
-  sub?: { status: string; endsAt: string | null } | null,
+  sub?: { status: string; endsAt: string | null; variantId: string } | null,
 ): Plan {
   if (!sub) return "free";
+  if (
+    !sub.variantId ||
+    sub.variantId !== billingEnv.proMonthlyVariantId &&
+    sub.variantId !== billingEnv.proAnnualVariantId
+  ) {
+    return "free";
+  }
   if (ACTIVE_STATUSES.has(sub.status)) return "pro";
   if (sub.status === "cancelled" && sub.endsAt) {
     return new Date(sub.endsAt).getTime() > Date.now() ? "pro" : "free";

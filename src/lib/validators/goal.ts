@@ -3,6 +3,11 @@ import { z } from "zod";
 import { GOAL_CONFIDENCE_VALUES, GOAL_STATUS_VALUES } from "@/lib/constants";
 
 const optionalText = z.string().trim().optional().or(z.literal(""));
+const optionalId = z.union([
+  z.string().uuid(),
+  z.literal("none"),
+  z.literal(""),
+]);
 
 /**
  * Form-shaped goal schema. Selects use the "none" sentinel (review cycle); the
@@ -18,11 +23,14 @@ export const goalSchema = z.object({
   // `YYYY-MM-DD` string from the date picker (or empty).
   targetDate: optionalText,
   successMetric: z.string().trim().max(280).optional().or(z.literal("")),
-  reviewCycleId: z.string(),
+  reviewCycleId: optionalId,
   linkedWinIds: z
-    .array(z.string())
-    .max(50, "Link no more than 50 wins to one goal."),
-  skills: optionalText,
+    .array(z.string().uuid())
+    .max(50, "Link no more than 50 wins to one goal.")
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Each linked win must be unique.",
+    }),
+  skills: z.string().trim().max(1000).optional().or(z.literal("")),
   notes: z.string().trim().max(4000).optional().or(z.literal("")),
 });
 

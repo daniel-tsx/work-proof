@@ -10,6 +10,7 @@ import {
   sendEmail,
   verificationEmail,
 } from "@/lib/email";
+import { createTurnstilePlugin } from "@/lib/security/turnstile";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -51,7 +52,7 @@ export const auth = betterAuth({
   // `BETTER_AUTH_API_KEY` and defaults to the hosted dash/kv endpoints, so it's
   // a no-op until that key is set. `nextCookies` must stay LAST so Set-Cookie
   // headers from Server Actions are forwarded correctly.
-  plugins: [dash(), nextCookies()],
+  plugins: [createTurnstilePlugin(), dash(), nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;

@@ -22,6 +22,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Proxy only matches Better Auth. Keep its cloned request bodies small;
+    // src/proxy.ts returns 413 above the same public-auth payload boundary.
+    proxyClientMaxBodySize: "64kb",
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

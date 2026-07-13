@@ -1,48 +1,120 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import {
+  clientIp,
+  rateLimit,
+  rateLimitHeaders,
+  type RateLimitPreset,
+  type RateLimitResult,
+} from "@/lib/rate-limit";
 
-/**
- * Proxy (Next.js 16's renamed Middleware). Its only job here is to IP rate-limit
- * the unauthenticated BetterAuth endpoints — the app's main public attack
- * surface (credential stuffing, signup spam, password-reset email bombing).
- *
- * It deliberately touches *only* the sensitive POST paths: session reads
- * (`get-session`), OAuth callbacks, and GET verification links pass straight
- * through, so normal auth traffic isn't slowed and no Redis command is spent on
- * it. When Upstash isn't configured the limiter fails open (see `rate-limit.ts`).
- *
- * Note: Server Actions are POSTs to their *page* route, not `/api/auth/*`, so
- * they aren't covered here by design — AI burst limits live inside the actions.
- */
+const AUTH_BODY_LIMIT_BYTES = 64 * 1_024;
 
-// POST endpoints worth limiting. Matched as path fragments so this stays robust
-// across BetterAuth's route spellings (e.g. /sign-in/email, /sign-in/social).
-const SENSITIVE_AUTH_PATHS = [
-  "/sign-in",
-  "/sign-up",
-  "/forget-password",
-  "/request-password-reset",
-  "/reset-password",
-  "/send-verification-email",
-];
+type AuthProtection = {
+  ipPolicy: RateLimitPreset;
+  emailPolicy?: RateLimitPreset;
+};
+
+/** Only public Better Auth mutations with meaningful abuse or email cost. */
+function protectionFor(pathname: string): AuthProtection | null {
+  if (pathname.endsWith("/sign-in/email")) {
+    return { ipPolicy: "authSignIn" };
+  }
+  if (pathname.endsWith("/sign-up/email")) {
+    return { ipPolicy: "authSignUp" };
+  }
+  if (
+    pathname.endsWith("/request-password-reset") ||
+    pathname.endsWith("/forget-password")
+  ) {
+    return {
+      ipPolicy: "authEmailIp",
+      emailPolicy: "authEmailAddress",
+    };
+  }
+  if (pathname.endsWith("/send-verification-email")) {
+    return {
+      ipPolicy: "authEmailIp",
+      emailPolicy: "authEmailAddress",
+    };
+  }
+  if (pathname.endsWith("/reset-password")) {
+    return { ipPolicy: "authPasswordReset" };
+  }
+  return null;
+}
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  if (request.method !== "POST") return NextResponse.next();
 
-  const isSensitive =
-    request.method === "POST" &&
-    SENSITIVE_AUTH_PATHS.some((p) => pathname.includes(p));
+  const protection = protectionFor(request.nextUrl.pathname);
+  if (!protection) return NextResponse.next();
 
-  if (!isSensitive) return NextResponse.next();
+  const body = await readSmallAuthBody(request);
+  if (body instanceof Response) return body;
 
-  const { success, retryAfter } = await rateLimit("auth", clientIp(request.headers));
-  if (success) return NextResponse.next();
+  const ipResult = await rateLimit(
+    protection.ipPolicy,
+    clientIp(request.headers),
+  );
+  if (!ipResult.success) return blockedResponse(ipResult);
 
+  if (protection.emailPolicy && body.email) {
+    const emailResult = await rateLimit(protection.emailPolicy, body.email);
+    if (!emailResult.success) return blockedResponse(emailResult);
+  }
+
+  const response = NextResponse.next();
+  for (const [name, value] of Object.entries(rateLimitHeaders(ipResult))) {
+    response.headers.set(name, value);
+  }
+  return response;
+}
+
+async function readSmallAuthBody(
+  request: NextRequest,
+): Promise<{ email: string | null } | Response> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > AUTH_BODY_LIMIT_BYTES) {
+    return NextResponse.json(
+      { message: "This request is too large.", code: "PAYLOAD_TOO_LARGE" },
+      { status: 413 },
+    );
+  }
+
+  const text = await request.clone().text();
+  if (new TextEncoder().encode(text).byteLength > AUTH_BODY_LIMIT_BYTES) {
+    return NextResponse.json(
+      { message: "This request is too large.", code: "PAYLOAD_TOO_LARGE" },
+      { status: 413 },
+    );
+  }
+
+  try {
+    const body = JSON.parse(text) as { email?: unknown };
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : null;
+    return { email };
+  } catch {
+    // Better Auth owns schema/error handling; the IP bucket still applies.
+    return { email: null };
+  }
+}
+
+function blockedResponse(result: RateLimitResult) {
+  const unavailable = result.reason === "unavailable";
   return NextResponse.json(
-    { error: "Too many attempts. Please try again in a few minutes." },
-    { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    {
+      message: unavailable
+        ? "Security checks are temporarily unavailable. Please try again shortly."
+        : "Too many attempts. Please wait before trying again.",
+      code: unavailable ? "ABUSE_PROTECTION_UNAVAILABLE" : "RATE_LIMITED",
+    },
+    {
+      status: unavailable ? 503 : 429,
+      headers: rateLimitHeaders(result),
+    },
   );
 }
 

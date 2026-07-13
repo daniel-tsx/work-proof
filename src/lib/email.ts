@@ -1,11 +1,9 @@
 /**
  * Transactional email.
  *
- * Sends via Resend when `RESEND_API_KEY` is set. Without a key (local dev),
- * the message — including any action link — is logged to the server console so
- * password-reset and email-verification flows stay fully exercisable with no
- * external setup. Mirrors how the AI layer falls back when no provider key is
- * configured (see `src/lib/ai`).
+ * Sends via Resend when `RESEND_API_KEY` is set. Non-production environments
+ * may run without a key, but never print recipients or action links. Production
+ * fails closed so reset/verification tokens cannot leak into platform logs.
  */
 
 import { EASTBASE_NAME, EASTBASE_URL } from "@/lib/seo";
@@ -22,15 +20,13 @@ type SendEmailParams = {
 };
 
 export async function sendEmail({ to, subject, html, text }: SendEmailParams) {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
 
   if (!apiKey) {
-    console.info(
-      `[email] no RESEND_API_KEY — dev fallback. Not sent.\n` +
-        `  to:      ${to}\n` +
-        `  subject: ${subject}\n` +
-        `  ${text}`,
-    );
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Transactional email is not configured.");
+    }
+    console.info(`[email] no RESEND_API_KEY; message not sent (${subject})`);
     return;
   }
 
@@ -50,7 +46,7 @@ export async function sendEmail({ to, subject, html, text }: SendEmailParams) {
   });
 
   if (!res.ok) {
-    throw new Error(`Resend send failed (${res.status}): ${await res.text()}`);
+    throw new Error(`Resend send failed with status ${res.status}.`);
   }
 }
 

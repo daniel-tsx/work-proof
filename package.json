@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:ai": "tsx --test tests/ai/*.test.ts",
+    "test:security": "tsx --test tests/security/*.test.ts",
     "eval:ai": "tsx --env-file=.env scripts/eval-ai.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

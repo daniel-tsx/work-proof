@@ -3,6 +3,11 @@ import { z } from "zod";
 import { IMPACT_CATEGORY_VALUES } from "@/lib/constants";
 
 const optionalText = z.string().trim().max(4000).optional().or(z.literal(""));
+const optionalId = z.union([
+  z.string().uuid(),
+  z.literal("none"),
+  z.literal(""),
+]);
 
 /**
  * Form-shaped win schema. Selects use string sentinels ("none") and the
@@ -12,9 +17,11 @@ const optionalText = z.string().trim().max(4000).optional().or(z.literal(""));
  */
 export const winSchema = z.object({
   title: z.string().trim().min(1, "Give this win a short title.").max(160),
-  winDate: z.string().min(1, "When did this happen?"),
-  projectId: z.string(),
-  reviewCycleId: z.string(),
+  winDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
+  projectId: optionalId,
+  reviewCycleId: optionalId,
   roleContext: optionalText,
   situation: optionalText,
   action: optionalText,
@@ -27,7 +34,10 @@ export const winSchema = z.object({
   evidenceLinks: optionalText,
   notes: z.string().trim().max(4000).optional().or(z.literal("")),
   isPrivate: z.boolean(),
-  strengthScore: z.string(),
+  strengthScore: z.string().refine(
+    (value) => ["none", "", "1", "2", "3", "4", "5"].includes(value),
+    "Choose a valid evidence score.",
+  ),
 });
 
 export type WinInput = z.infer<typeof winSchema>;

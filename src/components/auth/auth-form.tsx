@@ -15,6 +15,7 @@ import {
   type SignupInput,
 } from "@/lib/validators/auth";
 import { Button } from "@/components/ui/button";
+import { TurnstileCheck } from "@/components/auth/turnstile-check";
 import {
   Field,
   FieldDescription,
@@ -33,6 +34,8 @@ export function AuthForm({ mode }: Props) {
   const router = useRouter();
   const isSignup = mode === "signup";
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   async function onGoogle() {
     setGoogleLoading(true);
@@ -62,12 +65,20 @@ export function AuthForm({ mode }: Props) {
   } = form;
 
   async function onSubmit(values: SignupInput) {
+    if (isSignup && !turnstileToken) {
+      toast.error("Please wait for the security check and try again.");
+      return;
+    }
+
     const { error } = isSignup
       ? await authClient.signUp.email({
           name: values.name,
           email: values.email,
           password: values.password,
           callbackURL: "/dashboard",
+          fetchOptions: {
+            headers: { "x-captcha-response": turnstileToken! },
+          },
         })
       : await authClient.signIn.email({
           email: values.email,
@@ -75,6 +86,7 @@ export function AuthForm({ mode }: Props) {
         });
 
     if (error) {
+      if (isSignup) setTurnstileReset((value) => value + 1);
       toast.error(error.message ?? "Something went wrong. Please try again.");
       return;
     }
@@ -183,7 +195,18 @@ export function AuthForm({ mode }: Props) {
             )}
           </Field>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full">
+          {isSignup && (
+            <TurnstileCheck
+              onToken={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
+          )}
+
+          <Button
+            type="submit"
+            disabled={isSubmitting || (isSignup && !turnstileToken)}
+            className="w-full"
+          >
             {isSubmitting && (
               <Loader2 className="animate-spin" data-icon="inline-start" />
             )}

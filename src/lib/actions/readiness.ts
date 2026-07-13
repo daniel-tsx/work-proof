@@ -24,7 +24,7 @@ import { ANALYTICS_EVENTS } from "@/lib/observability/events";
 import { captureServer } from "@/lib/observability/posthog-server";
 import { checkAiRateLimit } from "@/lib/rate-limit";
 import { getRubric } from "@/lib/queries/rubrics";
-import { listWins } from "@/lib/queries/wins";
+import { listWins, listWinsByIds } from "@/lib/queries/wins";
 import { requireUser } from "@/lib/session";
 import {
   readinessSchema,
@@ -170,6 +170,13 @@ export async function runReadiness(input: ReadinessFormInput) {
 export async function saveReadinessReport(input: SaveReadinessInput) {
   const user = await requireUser();
   const data = saveReadinessSchema.parse(input);
+  const ownedWins = await listWinsByIds(user.id, data.selectedWinIds);
+  if (ownedWins.length !== data.selectedWinIds.length) {
+    return {
+      ok: false as const,
+      error: "One or more selected wins were not found.",
+    };
+  }
 
   const [row] = await db
     .insert(generatedDocs)
@@ -178,7 +185,7 @@ export async function saveReadinessReport(input: SaveReadinessInput) {
       title: data.title,
       format: "promotion-readiness",
       content: data.content,
-      selectedWinIds: data.selectedWinIds,
+      selectedWinIds: ownedWins.map((win) => win.id),
       dateRangeStart: emptyToNull(data.dateRangeStart),
       dateRangeEnd: emptyToNull(data.dateRangeEnd),
     })

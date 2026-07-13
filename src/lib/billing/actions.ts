@@ -44,6 +44,9 @@ export async function createCheckoutUrl(
 ): Promise<ActionResult<{ url: string }>> {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
+  if (interval !== "month" && interval !== "year") {
+    return { ok: false, error: "That plan isn't available." };
+  }
 
   const limited = await rateLimit("billing", user.id);
   if (!limited.success) return TOO_MANY;
@@ -91,6 +94,9 @@ export async function changePlan(
 ): Promise<ActionResult> {
   const user = await requireUser();
   if (!isBillingConfigured()) return NOT_AVAILABLE;
+  if (interval !== "month" && interval !== "year") {
+    return { ok: false, error: "That plan isn't available." };
+  }
 
   const limited = await rateLimit("billing", user.id);
   if (!limited.success) return TOO_MANY;

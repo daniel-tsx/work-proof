@@ -8,11 +8,13 @@ export type DueReminder = {
   email: string;
   name: string;
   cadence: string;
+  lastReminderSentAt: Date | null;
 };
 
 /** Idle threshold per cadence. "off" is excluded entirely (no email). */
 const CADENCE_DAYS: Record<string, number> = { weekly: 7, biweekly: 14 };
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const MAX_REMINDERS_PER_RUN = 200;
 
 /**
  * Users who should receive a capture-reminder email now: email-verified, cadence
@@ -77,7 +79,9 @@ export async function getUsersDueForReminder(now: Date): Promise<DueReminder[]> 
       email: row.email,
       name: row.name,
       cadence,
+      lastReminderSentAt: row.lastReminderSentAt,
     });
+    if (due.length >= MAX_REMINDERS_PER_RUN) break;
   }
 
   return due;

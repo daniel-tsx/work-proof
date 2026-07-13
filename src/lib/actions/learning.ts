@@ -111,7 +111,7 @@ export async function deleteLearningEntry(id: string) {
  */
 export async function createLearningEntriesBulk(input: LearningInput[]) {
   const user = await requireUser();
-  const items = learningSchema.array().min(1).parse(input);
+  const items = learningSchema.array().min(1).max(50).parse(input);
 
   const values = await Promise.all(
     items.map(async (item) => ({

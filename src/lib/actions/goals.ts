@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { goals } from "@/db/schema";
+import { goals, reviewCycles } from "@/db/schema";
 import {
   aiEventProperties,
   analyzeGoalEvidence,
@@ -44,6 +44,19 @@ const DEFAULT_DEFS: CompetencyDef[] = COMPETENCIES.map((c) => ({
 /** Maps the "none" select sentinel to null. */
 function selectToNull(value: string): string | null {
   return value && value !== "none" ? value : null;
+}
+
+async function resolveOwnedReviewCycleId(
+  userId: string,
+  value: string,
+): Promise<string | null> {
+  const id = selectToNull(value);
+  if (!id) return null;
+  const owned = await db.query.reviewCycles.findFirst({
+    where: and(eq(reviewCycles.id, id), eq(reviewCycles.userId, userId)),
+    columns: { id: true },
+  });
+  return owned ? id : null;
 }
 
 /** Flattens a goal row to the shape the AI work-memory flows consume. */
@@ -86,7 +99,14 @@ export async function createGoal(input: GoalInput) {
 
   const [row] = await db
     .insert(goals)
-    .values({ userId: user.id, ...toValues(data) })
+    .values({
+      userId: user.id,
+      ...toValues(data),
+      reviewCycleId: await resolveOwnedReviewCycleId(
+        user.id,
+        data.reviewCycleId,
+      ),
+    })
     .returning({ id: goals.id });
 
   captureServer(ANALYTICS_EVENTS.goalCreated, user.id);
@@ -101,7 +121,14 @@ export async function updateGoal(id: string, input: GoalInput) {
 
   const [row] = await db
     .update(goals)
-    .set({ ...toValues(data), updatedAt: new Date() })
+    .set({
+      ...toValues(data),
+      reviewCycleId: await resolveOwnedReviewCycleId(
+        user.id,
+        data.reviewCycleId,
+      ),
+      updatedAt: new Date(),
+    })
     .where(and(eq(goals.id, id), eq(goals.userId, user.id)))
     .returning({ id: goals.id });
 
@@ -128,11 +155,22 @@ export async function deleteGoal(id: string) {
  */
 export async function createGoalsBulk(input: GoalInput[]) {
   const user = await requireUser();
-  const items = goalSchema.array().min(1).parse(input);
+  const items = goalSchema.array().min(1).max(50).parse(input);
+
+  const values = await Promise.all(
+    items.map(async (item) => ({
+      userId: user.id,
+      ...toValues(item),
+      reviewCycleId: await resolveOwnedReviewCycleId(
+        user.id,
+        item.reviewCycleId,
+      ),
+    })),
+  );
 
   const rows = await db
     .insert(goals)
-    .values(items.map((item) => ({ userId: user.id, ...toValues(item) })))
+    .values(values)
     .returning({ id: goals.id });
 
   revalidatePath("/goals");

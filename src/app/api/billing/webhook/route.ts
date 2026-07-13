@@ -6,11 +6,12 @@ import {
   verifyWebhookSignature,
   webhookHasMeta,
 } from "@/lib/billing/webhook";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 // HMAC verification needs the raw body and node:crypto.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const MAX_WEBHOOK_BYTES = 256 * 1_024;
 
 export async function POST(request: Request) {
   if (!isBillingConfigured()) {
@@ -24,12 +25,22 @@ export async function POST(request: Request) {
   if (!limited.success) {
     return new Response("Too many requests.", {
       status: 429,
-      headers: { "Retry-After": String(limited.retryAfter) },
+      headers: rateLimitHeaders(limited),
     });
   }
 
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_WEBHOOK_BYTES) {
+    return new Response("Payload too large.", { status: 413 });
+  }
+
   // Read the raw body BEFORE parsing — the signature is over these exact bytes.
-  const rawBody = await request.text();
+  // Enforce the cap while streaming so a chunked request cannot force an
+  // unbounded allocation before it can be rejected.
+  const rawBody = await readLimitedBody(request, MAX_WEBHOOK_BYTES);
+  if (rawBody === null) {
+    return new Response("Payload too large.", { status: 413 });
+  }
 
   if (!verifyWebhookSignature(rawBody, request.headers.get("X-Signature"))) {
     return new Response("Invalid signature.", { status: 401 });
@@ -56,4 +67,28 @@ export async function POST(request: Request) {
   }
 
   return new Response("OK", { status: 200 });
+}
+
+async function readLimitedBody(
+  request: Request,
+  maxBytes: number,
+): Promise<string | null> {
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    if (bytes > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(Buffer.from(value));
+  }
+
+  return Buffer.concat(chunks, bytes).toString("utf8");
 }

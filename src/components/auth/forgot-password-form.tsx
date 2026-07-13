@@ -13,11 +13,14 @@ import {
   type ForgotPasswordInput,
 } from "@/lib/validators/auth";
 import { Button } from "@/components/ui/button";
+import { TurnstileCheck } from "@/components/auth/turnstile-check";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const {
     register,
@@ -30,12 +33,21 @@ export function ForgotPasswordForm() {
   });
 
   async function onSubmit(values: ForgotPasswordInput) {
+    if (!turnstileToken) {
+      toast.error("Please wait for the security check and try again.");
+      return;
+    }
+
     const { error } = await requestPasswordReset({
       email: values.email,
       redirectTo: "/reset-password",
+      fetchOptions: {
+        headers: { "x-captcha-response": turnstileToken },
+      },
     });
 
     if (error) {
+      setTurnstileReset((value) => value + 1);
       toast.error(error.message ?? "Something went wrong. Please try again.");
       return;
     }
@@ -99,7 +111,16 @@ export function ForgotPasswordForm() {
             <FieldError errors={errors.email ? [errors.email] : undefined} />
           </Field>
 
-          <Button type="submit" disabled={isSubmitting} className="w-full">
+          <TurnstileCheck
+            onToken={setTurnstileToken}
+            resetSignal={turnstileReset}
+          />
+
+          <Button
+            type="submit"
+            disabled={isSubmitting || !turnstileToken}
+            className="w-full"
+          >
             {isSubmitting && (
               <Loader2 className="animate-spin" data-icon="inline-start" />
             )}

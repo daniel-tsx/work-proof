@@ -22,12 +22,15 @@ export type CaptureInput = z.infer<typeof captureSchema>;
  */
 export const saveCaptureSchema = z
   .object({
-    wins: z.array(winSchema),
-    goals: z.array(goalSchema),
-    learnings: z.array(learningSchema),
+    wins: z.array(winSchema).max(15),
+    goals: z.array(goalSchema).max(15),
+    learnings: z.array(learningSchema).max(15),
   })
   .refine((d) => d.wins.length + d.goals.length + d.learnings.length > 0, {
     message: "Select at least one item to save.",
+  })
+  .refine((d) => d.wins.length + d.goals.length + d.learnings.length <= 15, {
+    message: "Save no more than 15 capture items at once.",
   });
 
 export type SaveCaptureInput = z.infer<typeof saveCaptureSchema>;

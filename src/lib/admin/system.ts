@@ -5,6 +5,8 @@ import { adminEnv, isAdminConfigured } from "@/lib/admin/config";
 import { getAIConfiguration } from "@/lib/ai/provider";
 import { isBillingConfigured } from "@/lib/billing/config";
 import { isPostHogEnabled, isSentryEnabled } from "@/lib/observability/config";
+import { isTurnstileConfigured } from "@/lib/security/turnstile";
+import { isUpstashConfigured } from "@/lib/upstash/redis";
 
 export type IntegrationStatus = {
   name: string;
@@ -67,7 +69,19 @@ export async function getSystemStatus() {
     {
       name: "Email (Resend)",
       enabled: Boolean(process.env.RESEND_API_KEY),
-      detail: process.env.RESEND_API_KEY ? undefined : "Console fallback",
+      detail: process.env.RESEND_API_KEY ? undefined : "Not configured",
+    },
+    {
+      name: "Abuse protection (Upstash)",
+      enabled: isUpstashConfigured(),
+      detail: isUpstashConfigured() ? undefined : "Auth fails closed in production",
+    },
+    {
+      name: "Bot verification (Turnstile)",
+      enabled: isTurnstileConfigured(),
+      detail: isTurnstileConfigured()
+        ? "Signup + password reset"
+        : "Required for production auth forms",
     },
     {
       name: "Google sign-in",

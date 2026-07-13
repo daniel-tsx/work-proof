@@ -25,10 +25,14 @@ export type ReadinessFormInput = z.infer<typeof readinessSchema>;
 /** Persisting a readiness report as a saved document. */
 export const saveReadinessSchema = z.object({
   title: z.string().trim().min(1, "Give the report a title.").max(160),
-  content: z.string().min(1),
+  content: z.string().min(1).max(100_000),
   dateRangeStart: optionalText,
   dateRangeEnd: optionalText,
-  selectedWinIds: z.array(z.string().uuid()).default([]),
+  selectedWinIds: z
+    .array(z.string().uuid())
+    .max(100)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .default([]),
 });
 
 export type SaveReadinessInput = z.infer<typeof saveReadinessSchema>;

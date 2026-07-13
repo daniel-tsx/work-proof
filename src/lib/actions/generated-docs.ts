@@ -33,8 +33,11 @@ export async function createGeneratedDoc(input: CreateDocInput) {
     with: { project: { columns: { name: true } } },
   });
 
-  if (rows.length === 0) {
-    return { ok: false as const, error: "No matching wins were found." };
+  if (rows.length !== data.selectedWinIds.length) {
+    return {
+      ok: false as const,
+      error: "One or more selected wins were not found.",
+    };
   }
 
   const burst = await checkAiRateLimit(user.id);
@@ -83,7 +86,7 @@ export async function createGeneratedDoc(input: CreateDocInput) {
       title: data.title,
       format: data.format,
       content,
-      selectedWinIds: data.selectedWinIds,
+      selectedWinIds: rows.map((win) => win.id),
       dateRangeStart: emptyToNull(data.dateRangeStart),
       dateRangeEnd: emptyToNull(data.dateRangeEnd),
     })
