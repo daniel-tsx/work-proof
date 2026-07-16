@@ -111,7 +111,7 @@ As of last-verified date:
 | Design system / UI | `src/app/globals.css`, `components.json`, `src/components/ui/**` | `docs/features/DESIGN_SYSTEM.md` | Tokens are in `globals.css`; components are base-ui, not Radix. |
 | Routes | `src/app/(marketing|auth|app)/**`, `src/app/api/auth/[...all]` | `docs/features/ARCHITECTURE.md` (Routing) | `(app)` layout calls `requireUser()`. Public `(marketing)` routes: `/`, `/example`, `/pricing`, `/terms`, `/privacy`, `/refund-policy`. |
 | Data model | `src/db/schema/*.ts` | `docs/features/ARCHITECTURE.md` (Data access rules) | Owner-scoped by `userId`; auth table consts must stay `user`/`session`/`account`/`verification`. `profiles.captureReminderCadence` + owner-scoping indexes are captured in migration `0002`; the owner-scoped `rubrics` table (saved custom promotion rubrics) is migration `0005`; the owner-scoped `goals` + `learning_entries` tables (work-memory expansion) are migration `0007` (`pnpm db:push` or `db:migrate` to apply). |
-| Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
+| Auth | `src/lib/auth.ts`, `auth-client.ts`, `session.ts`, `email.ts` | `README.md`, ARCHITECTURE.md, [`features/EMAIL.md`](features/EMAIL.md) | Email/password + reset (`/forgot-password`, `/reset-password`) + verification (banner in `(app)/layout.tsx`) + change-password (`/settings`) + env-gated Google. |
 | AI generation | `src/lib/ai/{index,provider,prompt-safety,bragdoc,templates,extract,backfill,capture,strengthen,readiness,goal-evidence,goal-summary,learning-synthesis,types}.ts` | [`features/AI.md`](features/AI.md), ARCHITECTURE.md | Direct OpenAI Responses API via Vercel AI SDK; Google rollback; model selection isolated in `provider.ts`; grounded only in user's own data; every flow has a deterministic fallback. |
 | Domain vocabulary | `src/lib/constants.ts` | (code is source of truth) | Categories, formats, tones, statuses. Keep DB defaults in sync. |
 | Billing | `src/lib/billing/*`, `src/app/api/billing/webhook`, `src/app/(app)/billing` | [`features/BILLING.md`](features/BILLING.md) | Optional (env-flagged). Webhook is source of truth; entitlements via `getEntitlements()`; owner-scoped actions. Tables in migrations `0003`–`0004`. Pro work-memory entitlements (`canUseAdvancedGoalAnalysis`, `canUseLearningSynthesis`, `canUseAdvancedEvidenceLinks`) gate the goal/learning AI coach; manual goal/learning CRUD stays free. |
@@ -119,6 +119,7 @@ As of last-verified date:
 | Abuse protection / cache | `src/proxy.ts`, `src/lib/rate-limit.ts`, `src/lib/security/turnstile.ts`, `src/lib/cache.ts` | [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) | Production public auth requires Upstash and fails closed; authenticated AI/billing and signed webhook limits fail open. Turnstile covers signup + reset requests only. Redis identifiers are HMACed. |
 | Env / config | `.env.example`, `process.env.*` usages | `README.md`, this file | See Environment-variable truth. |
 | Demo data | `src/db/seed.ts` | `README.md` (`pnpm db:seed`) | Login `demo@cookd.work` / `cookd-demo`. |
+| Transactional email | `src/lib/email.ts`, `scripts/preview-emails.ts`, `tests/email/` | [`features/EMAIL.md`](features/EMAIL.md) | Send layer + shared email-safe template system (escaped dynamic values, text fallbacks). `pnpm email:preview` renders all templates locally; `pnpm test:email` guards escaping/links. |
 | Reminders / cron | `src/lib/reminders.ts`, `src/lib/queries/reminders.ts`, `src/app/api/cron/capture-reminders/route.ts`, `vercel.json` | [`operations/SECURITY_ABUSE_PROTECTION.md`](operations/SECURITY_ABUSE_PROTECTION.md) | Daily Vercel Cron emails capture reminders (cadence `off`/`weekly`/`biweekly`), atomically claims recipients and caps runs at 200. **Built but dormant/unreleased** — 401s without `CRON_SECRET`; needs `RESEND_API_KEY` to send. |
 
 ## Doc status guide
@@ -164,7 +165,9 @@ pnpm typecheck     # tsc --noEmit
 pnpm lint          # eslint
 pnpm build         # next build (catches RSC/route errors)
 pnpm test:ai       # AI fallback/routing invariants
+pnpm test:email    # email template escaping/link/fallback invariants
 pnpm test:security # abuse, Turnstile, quota, entitlement invariants
+pnpm email:preview # render all email templates to .email-previews/ (no sends)
 pnpm dev           # manual check at http://localhost:3000
 ```
 

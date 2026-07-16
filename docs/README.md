@@ -63,6 +63,8 @@ is the five-minute version.
 - [`features/DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) — the "Editorial
   Archive" signature: tokens, utilities, charts, states, motion. Required for
   any UI work.
+- [`features/EMAIL.md`](features/EMAIL.md) — transactional email: the send
+  layer, the shared email-safe template system, previews, and tests.
 - [`features/OBSERVABILITY.md`](features/OBSERVABILITY.md) — Sentry + PostHog
   + Vercel wiring, event taxonomy, privacy posture.
 - [`features/ADMIN.md`](features/ADMIN.md) — the `/admin` console: gating,

@@ -123,6 +123,7 @@ never widen data collection casually.
 pnpm install     pnpm dev          # setup + run (http://localhost:3000)
 pnpm typecheck   pnpm lint         # required before ending any task
 pnpm test:ai     pnpm test:security # focused AI + abuse/security regressions
+pnpm test:email  pnpm email:preview # email template tests + local previews
 pnpm build                         # required for route/RSC/metadata changes
 pnpm db:generate | db:migrate | db:push | db:studio | db:seed   # Drizzle
 ```

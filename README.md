@@ -106,6 +106,8 @@ Open http://localhost:3000.
 | `pnpm lint`        | ESLint.                               |
 | `pnpm test:security` | Focused rate-limit, Turnstile, billing-quota, and entitlement tests. |
 | `pnpm test:ai`     | Focused AI fallback/routing regression suite. |
+| `pnpm test:email`  | Email template tests (escaping, links, text fallbacks). |
+| `pnpm email:preview` | Render every email template to `.email-previews/` (nothing is sent). |
 | `pnpm eval:ai`     | Opt-in live evaluation on sanitized fixtures (`RUN_AI_EVALS=true`). |
 | `pnpm db:generate` | Generate SQL migrations from schema.  |
 | `pnpm db:push`     | Push schema directly to the database. |
