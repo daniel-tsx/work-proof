@@ -1,7 +1,7 @@
 /**
  * Single source of truth for SEO / social-sharing values. Imported by the root
- * metadata, the marketing pages, robots/sitemap/manifest, and the generated
- * OG image + app icons. Keep product copy here so it's edited in one place.
+ * metadata, the marketing pages, robots/sitemap/manifest, and the social
+ * preview + app icons. Keep product copy here so it's edited in one place.
  *
  * Production domain: www.cookd.work (live on Vercel). Override locally or on
  * preview deploys with NEXT_PUBLIC_SITE_URL.
@@ -19,6 +19,11 @@ export const SITE_DESCRIPTION =
 
 /** Punchier line for social cards (X / LinkedIn / Reddit / Product Hunt). */
 export const OG_TITLE = "Cookd — your private work memory for career evidence";
+
+export const OG_IMAGE_PATH = "/marketing/social/cookd-open-graph-1200x630.png";
+export const OG_IMAGE_URL = new URL(OG_IMAGE_PATH, SITE_URL).toString();
+export const OG_IMAGE_ALT =
+  "Cookd — turn work wins into career evidence. A private work memory with a year-kept dashboard and performance review draft.";
 
 export const EASTBASE_URL = "https://eastbase.studio";
 export const EASTBASE_NAME = "Eastbase Studio";
@@ -52,7 +57,7 @@ export const BRAND = {
 
 /**
  * The Cookd seal as a standalone SVG string (literal colors, no CSS vars) so it
- * can be reused by the static favicon, the OG image, and the apple icon.
+ * can be reused by the static favicon and the apple icon.
  * Mirrors <Seal> in components/brand.tsx — a "kept ledger" struck into a brass
  * coin: a header rule that's kept (brass), an evergreen spine + base, and two
  * ragged logged entries, reading together as a C.

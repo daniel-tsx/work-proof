@@ -45,9 +45,10 @@ Explore: prototypes + directions doc + recommendation. Implement: the new
 landing + aligned surfaces + archived exploration docs.
 
 **Files likely touched:** `src/app/(marketing)/**`,
-`src/components/marketing/**`, `src/app/opengraph-image.tsx`,
-`src/lib/seo.ts`, `public/llms*.txt`, `docs/features/DESIGN_SYSTEM.md`,
-`docs/archive/ui/*`.
+`src/components/marketing/**`,
+`public/marketing/social/cookd-open-graph-1200x630.png`,
+`src/app/layout.tsx`, `src/lib/seo.ts`, `public/llms*.txt`,
+`docs/features/DESIGN_SYSTEM.md`, `docs/archive/ui/*`.
 
 ## Checks
 

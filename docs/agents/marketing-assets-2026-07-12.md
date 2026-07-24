@@ -235,10 +235,10 @@ Squeezy image slots/sizes in the LS dashboard.*
 
 ## 7. OG image concept note
 
-Current OG ([`src/app/opengraph-image.tsx`](../../src/app/opengraph-image.tsx), 1200×630) is
-strong and on-system: paper, brass frame, seal, *"Two minutes now. A promotion case in
-December,"* footer FEB/JUL/DEC year-spine, "An Eastbase Studio product · www.cookd.work."
-**No change recommended for the default.** Optional launch-moment variants, all staying inside
+The current OG ([`public/marketing/social/cookd-open-graph-1200x630.png`](../../public/marketing/social/cookd-open-graph-1200x630.png), 1200×630) is
+strong and on-system: evergreen cloth, warm paper, brass ledger details, the
+real dashboard and performance-review UI, and *"Turn work wins into career
+evidence."* **No change recommended for the default.** Optional launch-moment variants, all staying inside
 the "year, kept" system (proposed as **written specs / drafts only — no code changed**):
 
 - **Variant A — "Kept ledger" close-up:** swap the value line for three ruled ledger entries

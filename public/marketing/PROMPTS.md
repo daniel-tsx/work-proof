@@ -67,3 +67,13 @@ Final workflow labels were set deterministically to `CAPTURE`, `SEE PATTERNS`, `
 **References:** insights, review cycles, seal.
 
 > Create a compact 3:2 visual around evidence building over time: a focused insights chart, two small review-cycle cards, and the seal, composed like clipped excerpts from a private career ledger. Keep high clarity at thumbnail size and clean upper-left copy space.
+
+## 11. Open Graph — private work memory
+
+**References:** dashboard, performance-review output, year-kept campaign header, seal.
+
+> Create a wide Open Graph composition for Cookd's “Editorial Archive” identity: an opened clothbound career ledger with deep evergreen book cloth, warm tactile paper, sparse brass rules, one large dashboard plane on the right, and one restrained performance-review slip. Keep the left 43% clear for deterministic logo and headline placement. Use the supplied UI as the visual truth; no generated headline, fabricated metrics, unrelated interface, people, stock props, gradients, neon, glassmorphism, extra logos, or watermarks.
+
+The final 1200×630 asset uses the official dark-surface logo, the exact headline
+`Turn work wins into career evidence.`, and direct crops from the source dashboard
+and performance-review screenshots.

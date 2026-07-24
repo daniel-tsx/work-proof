@@ -10,6 +10,8 @@ import {
   BRAND,
   EASTBASE_NAME,
   EASTBASE_URL,
+  OG_IMAGE_ALT,
+  OG_IMAGE_URL,
   OG_TITLE,
   SEO_KEYWORDS,
   SITE_DESCRIPTION,
@@ -55,11 +57,21 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     locale: "en_US",
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: OG_IMAGE_ALT,
+        type: "image/png",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: OG_TITLE,
     description: SITE_DESCRIPTION,
+    images: [{ url: OG_IMAGE_URL, alt: OG_IMAGE_ALT }],
   },
   robots: {
     index: true,

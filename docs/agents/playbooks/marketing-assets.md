@@ -24,8 +24,9 @@ signature) and [`../../architecture/logo-brand-notes.md`](../../architecture/log
   `demo@cookd.work` / `cookd-demo`), never real user data; check the browser
   frame for personal details before capturing.
 - Visuals carry the signature: warm paper, evergreen, brass moments, Fraunces —
-  consistent with the OG image (`src/app/opengraph-image.tsx`) so every surface
-  looks like one product.
+  consistent with the OG image
+  (`public/marketing/social/cookd-open-graph-1200x630.png`) so every surface looks
+  like one product.
 - Blog/long-form goes through the Eastbase voice (Claude Code: the
   `eastbase-blog-post` skill): practical, honest, founder/dev, useful even if
   the reader never buys.
@@ -37,8 +38,8 @@ signature) and [`../../architecture/logo-brand-notes.md`](../../architecture/log
   strengthen, `/prep` readiness, brag-doc preview/export, pricing. Consistent
   viewport, seeded data, short benefit caption per shot.
 - **OG image concepts:** variations must stay recognizably the "year, kept"
-  system (seal, spine, ledger type) — propose in code (`opengraph-image.tsx`
-  drafts) or as specs, not off-brand mockups.
+  system (seal, spine, ledger type) — propose as alternate static assets plus
+  metadata specs, not off-brand mockups.
 - **Social drafts (X/LinkedIn):** from the §10 copy bank; lead with the pain
   (forgotten wins at review time), show a real capture→artifact moment; one
   clear link; no hashtag walls.

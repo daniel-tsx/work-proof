@@ -56,14 +56,14 @@ proxies (`/ingest/*`, `/monitoring`).
 | Robots | [`src/app/robots.ts`](../../src/app/robots.ts) | Allows `/`, disallows app/admin/api/proxies; references sitemap. |
 | Web manifest | [`src/app/manifest.ts`](../../src/app/manifest.ts) | Name, theme/background color, SVG icon. |
 | Favicons / app icons | [`src/app/icon.svg`](../../src/app/icon.svg) · `src/app/favicon.ico` · [`scripts/generate-icons.mjs`](../../scripts/generate-icons.mjs) | Brand seal as scalable SVG plus a generated 16/32/48px multi-size `.ico`; 192px and 512px manifest tiles are generated from the same mark. |
-| OG image (1200×630) | [`src/app/opengraph-image.tsx`](../../src/app/opengraph-image.tsx) | Generated via `next/og`. Twitter/LinkedIn/Reddit/Slack/PH fall back to it. |
+| OG image (1200×630) | [`public/marketing/social/cookd-open-graph-1200x630.png`](../../public/marketing/social/cookd-open-graph-1200x630.png) · [`src/app/layout.tsx`](../../src/app/layout.tsx) | ImageGen-backed Editorial Archive card with exact screenshot crops and explicit absolute OG/Twitter metadata. |
 | Apple touch icon (180×180) | [`src/app/apple-icon.tsx`](../../src/app/apple-icon.tsx) | Seal on paper background. |
 | Noindex on private areas | `(app)`, `(admin)`, `(auth)` layouts | `robots: { index: false, follow: false }`. |
 
 **Verified locally** (build + dev): `pnpm typecheck`, `pnpm lint`, `pnpm build`
 all pass. `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest` serve correct
-content with the `www.cookd.work` domain; `/opengraph-image` returns a 1200×630
-PNG; `/apple-icon` a 180×180 PNG; homepage `<head>` has canonical, OG/Twitter
+content with the `www.cookd.work` domain; `/marketing/social/cookd-open-graph-1200x630.png`
+returns a 1200×630 PNG; `/apple-icon` a 180×180 PNG; homepage `<head>` has canonical, OG/Twitter
 tags, theme-color, SVG icon, apple-touch-icon, and valid FAQPage +
 SoftwareApplication JSON-LD; one H1 (the brand hook).
 
@@ -72,10 +72,10 @@ SoftwareApplication JSON-LD; one H1 (the brand hook).
 ## 3. Metadata values in use
 
 - **Site title template:** `%s · Cookd`
-- **Default title (fallback):** `Cookd — keep the receipts on everything you cook at work`
-- **Homepage `<title>`:** `Cookd — Brag docs & performance review prep`
-- **Description (site-wide):** *A private record of your work wins — turned into review drafts, promotion cases, and resume bullets by AI that only ever uses what you actually did.*
-- **OG/Twitter title:** `Cookd — keep the receipts on your best work`
+- **Default title (fallback):** `Cookd — a year of your work, kept`
+- **Homepage `<title>`:** `Cookd — Your private work memory for career evidence`
+- **Description (site-wide):** *Your private work memory: save wins, goals, and learning, then turn them into review drafts, promotion cases, and resume bullets — grounded only in your work.*
+- **OG/Twitter title:** `Cookd — your private work memory for career evidence`
 - **Twitter card:** `summary_large_image` (no handle set — add `twitter.creator`/`site` once a Cookd or Eastbase X handle exists; **[Needs clarification]**).
 - **Publisher/author:** Eastbase Studio (`https://eastbase.studio`).
 

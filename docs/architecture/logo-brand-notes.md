@@ -66,8 +66,9 @@ hidden by a missing animation. All of it is gated behind
 - `src/app/globals.css` — the `wp-seal--animated` / `wp-seal--idle` keyframes
   (`wp-ink-in`, `wp-glint`, `wp-breathe`) + reduced-motion handling.
 - `src/app/icon.svg` — static favicon (auto-served by Next).
-- `src/lib/seo.ts` `SEAL_SVG` — literal-color mark string reused by the OG image
-  (`src/app/opengraph-image.tsx`) and Apple touch icon (`src/app/apple-icon.tsx`).
+- `src/lib/seo.ts` `SEAL_SVG` — literal-color mark string used by the Apple touch
+  icon (`src/app/apple-icon.tsx`); the static OG card uses the exported
+  dark-surface lockup from `public/brand/logo-dark.svg`.
 - `src/app/manifest.ts` — PWA icons (SVG + 192/512 PNG tiles).
 
 ### Static exports — `public/brand/`

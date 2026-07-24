@@ -27,8 +27,8 @@ Code: apply the `eastbase-premium-ui` skill.
    sync), pricing sourced from `src/lib/billing/plans.ts`, footer legal/support
    links.
 3. Extend the direction's voice where it drifts: `/pricing`, `/example`, the
-   OG image (`src/app/opengraph-image.tsx`), and `src/lib/seo.ts` descriptions
-   — only as far as consistency requires.
+   OG image (`public/marketing/social/cookd-open-graph-1200x630.png`), and
+   `src/lib/seo.ts` descriptions — only as far as consistency requires.
 4. Update `public/llms.txt` / `llms-full.txt` / `ai-discovery.json` if the
    pitch/tagline changed.
 5. Delete the `/design-directions/*` prototypes; move the directions doc to
