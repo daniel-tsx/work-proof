@@ -37,6 +37,19 @@ const nextConfig: NextConfig = {
     // See docs/operations/TYPESCRIPT.md.
     useTypeScriptCli: false,
   },
+  compiler: {
+    // Drops Sentry's internal debug logging from the bundle. This lives here
+    // rather than in `withSentryConfig`'s `webpack.treeshake` because that
+    // option is only read on the webpack build path
+    // (@sentry/nextjs/build/cjs/config/webpack.js) and this project builds with
+    // Turbopack — Sentry documents tree-shaking as unsupported there. Defining
+    // the flag folds `DEBUG_BUILD` to false inside @sentry/*, so the guarded
+    // branches drop out. Verified: 8 `__SENTRY_DEBUG__` references and the
+    // "Sentry Logger" prefix disappear from .next/static/chunks.
+    // Note: this also applies in dev, so `Sentry.init({ debug: true })` is
+    // inert until you comment this out.
+    define: { __SENTRY_DEBUG__: false },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
@@ -70,7 +83,4 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
-  webpack: {
-    treeshake: { removeDebugLogging: true },
-  },
 });
