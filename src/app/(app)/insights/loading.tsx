@@ -1,14 +1,16 @@
-import { PageHeaderSkeleton } from "@/components/app/skeletons";
+import { InsightsPageHeader } from "@/components/insights/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Mirrors the Insights layout — the summary ledger band, the full-width trend
 // card, and the 2-col chart grid — so the swap-in doesn't jump from a generic
-// stacked list.
+// stacked list. The header is the real one, not a placeholder: none of it
+// depends on user data, so the destination is legible before the charts land.
+// /insights has no child routes, so this boundary only ever covers this page.
 export default function InsightsLoading() {
   return (
     <div>
-      <PageHeaderSkeleton />
+      <InsightsPageHeader />
 
       {/* Summary ledger band. */}
       <Card className="overflow-hidden">

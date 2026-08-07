@@ -84,6 +84,9 @@ is the five-minute version.
 - [`operations/ai-discoverability.md`](operations/ai-discoverability.md) — the
   `/llms.txt` · `/llms-full.txt` · `/ai-discovery.json` layer and its sync
   rules.
+- [`operations/TYPESCRIPT.md`](operations/TYPESCRIPT.md) — why TypeScript 7 and
+  6 are both installed, which command uses which, and how to drop the TS 6
+  alias.
 
 ## Architecture references & decisions
 
@@ -91,6 +94,9 @@ is the five-minute version.
   superseded original Upstash/cache decision record.
 - [`architecture/cloudflare-review.md`](architecture/cloudflare-review.md) —
   superseded original DNS/R2/Cloudflare decision record.
+- [`architecture/instant-navigation-review.md`](architecture/instant-navigation-review.md) —
+  route-by-route navigation matrix and why Cache Components / Partial
+  Prefetching stay off for now.
 - [`architecture/logo-brand-notes.md`](architecture/logo-brand-notes.md) — the
   kept-ledger seal: rationale + asset map.
 - [`architecture/index.html`](architecture/index.html) — browsable HTML

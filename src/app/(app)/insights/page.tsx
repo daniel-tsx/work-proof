@@ -10,7 +10,6 @@ import {
   Users,
 } from "lucide-react";
 
-import { PageHeader } from "@/components/app/page-header";
 import { LedgerStat } from "@/components/app/ledger-stat";
 import { Counter } from "@/components/motion/counter";
 import {
@@ -18,6 +17,7 @@ import {
   QualityGate,
   TrendArea,
 } from "@/components/insights/charts";
+import { InsightsPageHeader } from "@/components/insights/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -77,11 +77,7 @@ export default async function InsightsPage() {
   if (data.totalWins === 0) {
     return (
       <div>
-        <PageHeader
-          eyebrow="Analysis"
-          title="Insights"
-          description="Patterns in your impact — themes, cadence, and where your evidence is strong or thin."
-        />
+        <InsightsPageHeader />
         <Empty className="rounded-xl border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -114,11 +110,7 @@ export default async function InsightsPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Analysis"
-        title="Insights"
-        description="Patterns in your impact — themes, cadence, and where your evidence is strong or thin."
-      />
+      <InsightsPageHeader />
 
       {/* Summary ledger — a featured headline number, then secondary metrics. */}
       <Card className="relative overflow-hidden">

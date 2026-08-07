@@ -1,13 +1,16 @@
-import { PageHeaderSkeleton } from "@/components/app/skeletons";
+import { BragDocsPageHeader } from "@/components/brag-docs/page-header";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Mirrors the brag-docs list card grid (sm:2 / lg:3) so the swap-in doesn't jump
-// from the generic stacked-list fallback.
+// from the generic stacked-list fallback. The header is the real one, not a
+// placeholder: none of it depends on user data, so the destination and its
+// Generate action are usable before the list lands. `[id]` and `new` have their
+// own loading files, so this boundary only ever covers the index.
 export default function BragDocsLoading() {
   return (
     <div>
-      <PageHeaderSkeleton />
+      <BragDocsPageHeader />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <Card key={i}>

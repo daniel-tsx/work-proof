@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, Sparkles } from "lucide-react";
 
-import { PageHeader } from "@/components/app/page-header";
+import { BragDocsPageHeader } from "@/components/brag-docs/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,16 +33,7 @@ export default async function BragDocsPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Documents"
-        title="Brag docs"
-        description="Turn selected wins into review drafts, promotion packets, resume bullets, and more."
-      >
-        <Button render={<Link href="/brag-docs/new" />}>
-          <Sparkles data-icon="inline-start" />
-          Generate
-        </Button>
-      </PageHeader>
+      <BragDocsPageHeader />
 
       {docs.length === 0 ? (
         <Empty className="rounded-xl border border-dashed">

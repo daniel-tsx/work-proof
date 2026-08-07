@@ -26,6 +26,16 @@ const nextConfig: NextConfig = {
     // Proxy only matches Better Auth. Keep its cloned request bodies small;
     // src/proxy.ts returns 413 above the same public-auth payload boundary.
     proxyClientMaxBodySize: "64kb",
+    // TypeScript 7 ships no JS compiler API yet, so typescript-eslint still
+    // needs TypeScript 6. package.json follows Microsoft's aliasing guidance:
+    // `tsc` is TypeScript 7 (`pnpm typecheck`), while `require("typescript")`
+    // resolves to @typescript/typescript6 for ESLint and editors. That package
+    // exposes its CLI as `tsc6`, so Next's default CLI checker finds no `tsc`
+    // bin and tries to reinstall `typescript`. Point the build back at the
+    // compiler API instead — TypeScript 6 still ships it. Remove this and the
+    // TS 6 alias once typescript-eslint supports the TypeScript 7.1 API.
+    // See docs/operations/TYPESCRIPT.md.
+    useTypeScriptCli: false,
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -71,8 +71,8 @@ dormant/unreleased for the pre-launch MVP: it's inert unless `CRON_SECRET` +
 
 | Layer | Truth | Source |
 | --- | --- | --- |
-| Framework | Next.js **16.2.9**, App Router, Server Components + Server Actions | `package.json`, `src/app/**` |
-| Language | TypeScript 5, React **19.2.4** | `package.json` |
+| Framework | Next.js **16.3.0**, App Router, Server Components + Server Actions. Turbopack builds. Cache Components / Partial Prefetching deliberately **off** — see [`architecture/instant-navigation-review.md`](architecture/instant-navigation-review.md) | `package.json`, `src/app/**` |
+| Language | **TypeScript 7.0.2** (`pnpm typecheck`) alongside TypeScript 6.0.2 for ESLint + `next build` — both installed on purpose, see [`operations/TYPESCRIPT.md`](operations/TYPESCRIPT.md). React **19.2.8** | `package.json` |
 | Styling | Tailwind **v4** + shadcn/ui style **`base-nova`** via `@base-ui/react` (uses `render` props, **not** Radix `asChild`); lucide icons; CSS variables, neutral base. **"Editorial Archive" signature:** Fraunces serif display (`next/font`), brass accent token, grain/letterpress/ledger utilities | `components.json`, `src/app/globals.css`, [`DESIGN_SYSTEM.md`](features/DESIGN_SYSTEM.md) |
 | Motion | **GSAP** + `@gsap/react` (`Reveal`, `Counter` primitives); the landing's "A Year, Kept" timeline (`Spine`/`MonthMarker`/`CaptureCard`) with a scroll-drawn spine (`.wp-spine-progress`). The old 3D hero seal (R3F/three) was removed 2026-07-02. | `src/components/motion/**`, `src/components/marketing/timeline.tsx` |
 | Forms | React Hook Form 7 + `@hookform/resolvers` + **Zod 4** | `src/components/**`, `src/lib/validators/**` |
