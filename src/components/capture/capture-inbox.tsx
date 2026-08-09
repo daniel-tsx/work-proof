@@ -272,6 +272,10 @@ export function CaptureInbox() {
           : goalsPayload.length > 0
             ? "/goals"
             : "/learning";
+      setText("");
+      setRows(null);
+      setSource(null);
+      setNotice(null);
       router.push(dest);
       router.refresh();
     });

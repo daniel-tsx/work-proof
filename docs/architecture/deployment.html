@@ -106,8 +106,8 @@
       <h2 id="node">Node / edge usage</h2>
       <ul>
         <li>Most server code runs on the default Next.js server runtime.</li>
-        <li>The billing webhook <strong>pins Node</strong>: <code>export const runtime = "nodejs"</code> (+ <code>dynamic = "force-dynamic"</code>) because it uses <code>node:crypto</code> for HMAC. Don't move it to the edge.</li>
-        <li>No other route declares a runtime; there is no edge-specific code.</li>
+        <li>The project uses Next's default <strong>Node runtime</strong>. The billing webhook needs <code>node:crypto</code> for HMAC and remains request-time because it is a <code>POST</code>; Cache Components does not allow route-level <code>runtime</code>/<code>dynamic</code> exports.</li>
+        <li>No route opts into the edge runtime; there is no edge-specific code.</li>
       </ul>
 
       <h2 id="db">Database deployment &amp; migrations</h2>

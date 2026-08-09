@@ -85,6 +85,7 @@ export function LearningForm({
     }
 
     toast.success(isEdit ? "Entry updated." : "Entry saved.");
+    if (!isEdit) form.reset();
     router.push(`/learning/${res.id}`);
     router.refresh();
   }

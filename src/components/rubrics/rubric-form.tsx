@@ -75,6 +75,7 @@ export function RubricForm({ rubric }: { rubric?: Rubric }) {
     }
 
     toast.success(isEdit ? "Rubric updated." : "Rubric created.");
+    if (!isEdit) form.reset();
     router.push("/rubrics");
     router.refresh();
   }

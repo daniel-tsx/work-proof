@@ -157,6 +157,11 @@ export function BackfillTool({
       toast.success(
         `Saved ${res.count} ${res.count === 1 ? "win" : "wins"} to your archive.`,
       );
+      setText("");
+      setPeriod(defaultPeriod);
+      setCycleId("none");
+      setRows(null);
+      setSource(null);
       router.push("/wins");
       router.refresh();
     });

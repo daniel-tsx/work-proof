@@ -83,6 +83,7 @@ export function GoalForm({
     }
 
     toast.success(isEdit ? "Goal updated." : "Goal created.");
+    if (!isEdit) form.reset();
     router.push(`/goals/${res.id}`);
     router.refresh();
   }

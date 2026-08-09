@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useForm, type Resolver } from "react-hook-form";
@@ -31,7 +30,6 @@ const googleEnabled =
   process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
 export function AuthForm({ mode }: Props) {
-  const router = useRouter();
   const isSignup = mode === "signup";
   const [googleLoading, setGoogleLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -92,8 +90,9 @@ export function AuthForm({ mode }: Props) {
     }
 
     toast.success(isSignup ? "Welcome to Cookd." : "Welcome back.");
-    router.push("/dashboard");
-    router.refresh();
+    // A document navigation clears any Activity-preserved state left by a
+    // previous authenticated session before rendering private data.
+    window.location.replace("/dashboard");
   }
 
   return (

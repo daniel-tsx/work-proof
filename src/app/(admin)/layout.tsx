@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { SealLoader } from "@/components/app/seal-loader";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -15,7 +17,17 @@ import { isBillingConfigured } from "@/lib/billing/config";
 // Internal admin — never index.
 export const metadata = { robots: { index: false, follow: false } };
 
-export default async function AdminLayout({
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={<SealLoader label="Verifying archive access" className="min-h-svh" />}
+    >
+      <AuthorizedAdminLayout>{children}</AuthorizedAdminLayout>
+    </Suspense>
+  );
+}
+
+async function AuthorizedAdminLayout({
   children,
 }: {
   children: React.ReactNode;

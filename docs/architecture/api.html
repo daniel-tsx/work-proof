@@ -66,7 +66,7 @@
           <thead><tr><th>Route</th><th>Methods</th><th>Auth</th><th>Purpose</th></tr></thead>
           <tbody>
             <tr><td><code>/api/auth/[...all]</code></td><td>GET, POST</td><td>BetterAuth</td><td>All auth endpoints (sign-in/up/out, reset, verify, OAuth callback) via <code>toNextJsHandler(auth.handler)</code></td></tr>
-            <tr><td><code>/api/billing/webhook</code></td><td>POST</td><td>HMAC signature</td><td>Lemon Squeezy <code>subscription_*</code> events; node runtime, <code>force-dynamic</code></td></tr>
+            <tr><td><code>/api/billing/webhook</code></td><td>POST</td><td>HMAC signature</td><td>Lemon Squeezy <code>subscription_*</code> events; request-time on the project-default Node runtime</td></tr>
           </tbody>
         </table>
       </div>

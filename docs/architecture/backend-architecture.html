@@ -121,7 +121,7 @@ export async function createWin(input: WinInput) {
           <thead><tr><th>Route</th><th>Methods</th><th>Notes</th></tr></thead>
           <tbody>
             <tr><td><span class="path">api/auth/[...all]/route.ts</span></td><td>GET, POST</td><td>One line: <code>toNextJsHandler(auth.handler)</code>. All BetterAuth endpoints.</td></tr>
-            <tr><td><span class="path">api/billing/webhook/route.ts</span></td><td>POST</td><td><code>runtime = "nodejs"</code>, <code>dynamic = "force-dynamic"</code>. Reads raw body, verifies HMAC signature, processes.</td></tr>
+            <tr><td><span class="path">api/billing/webhook/route.ts</span></td><td>POST</td><td>Request-time on the project-default Node runtime. Reads raw body, verifies HMAC signature, processes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -175,7 +175,7 @@ export async function createWin(input: WinInput) {
 
       <h2 id="runtime">Runtime constraints</h2>
       <ul>
-        <li>Most server code runs on the default Next.js runtime. The billing webhook <strong>pins Node</strong> (<code>runtime = "nodejs"</code>) because it uses <code>node:crypto</code> for HMAC.</li>
+        <li>Server code runs on the default Next.js Node runtime. The billing webhook requires Node's <code>node:crypto</code> for HMAC and remains request-time as a <code>POST</code>; Cache Components forbids a route-level runtime override.</li>
         <li>The Drizzle client sets <code>prepare: false</code> for Neon's pooled (pgbouncer) endpoint, which doesn't support prepared statements.</li>
         <li>The <code>postgres()</code> client is cached on <code>globalThis</code> in non-production to survive hot-reload.</li>
       </ul>

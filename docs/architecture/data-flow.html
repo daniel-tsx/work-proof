@@ -133,7 +133,7 @@
         <li>Mutations call <code>revalidatePath()</code> for each affected route — e.g. creating a win revalidates <code>/wins</code> and <code>/dashboard</code>; updating one also revalidates <code>/wins/[id]</code>.</li>
         <li>Updating settings calls <code>revalidatePath("/", "layout")</code> to refresh the shell (name/avatar) everywhere.</li>
         <li>The billing webhook writes directly to the DB; the <code>/billing</code> page reads fresh on next load. Billing actions also <code>revalidatePath("/billing")</code>.</li>
-        <li>The webhook route is <code>export const dynamic = "force-dynamic"</code> and <code>runtime = "nodejs"</code>.</li>
+        <li>The webhook is a request-time <code>POST</code> on the project-default Node runtime; Cache Components forbids legacy route-level <code>dynamic</code>/<code>runtime</code> exports.</li>
       </ul>
 
       <h2 id="ai">AI-assisted flows</h2>

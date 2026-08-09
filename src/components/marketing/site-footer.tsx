@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Lock } from "lucide-react";
 
 import { Logo } from "@/components/brand";
@@ -31,7 +32,10 @@ const COLUMNS = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  "use cache";
+  cacheLife("days");
+
   const year = new Date().getFullYear();
 
   return (

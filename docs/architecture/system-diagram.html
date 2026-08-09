@@ -633,7 +633,7 @@ traffic+vitals⇢ Vercel Analytics + Speed Insights</code></pre>
             <tr><th>Service</th><th>Used for</th><th>Where it appears</th><th>Criticality</th><th>Notes</th></tr>
           </thead>
           <tbody>
-            <tr><td><b>Vercel</b></td><td>Hosting, serverless runtime, CDN, cron</td><td><code>vercel.json</code>, <code>@vercel/*</code> deps</td><td>Core</td><td>Confirmed by <code>vercel.json</code> (cron) + Vercel SDKs; webhook/cron pin <code>nodejs</code>.</td></tr>
+            <tr><td><b>Vercel</b></td><td>Hosting, serverless runtime, CDN, cron</td><td><code>vercel.json</code>, <code>@vercel/*</code> deps</td><td>Core</td><td>Confirmed by <code>vercel.json</code> (cron) + Vercel SDKs; server routes use the project-default Node runtime.</td></tr>
             <tr><td><b>Next.js 16</b></td><td>Frontend + backend (App Router, Server Actions)</td><td><code>src/app/**</code>, <code>src/proxy.ts</code></td><td>Core</td><td>Middleware is renamed <code>proxy.ts</code> in v16.</td></tr>
             <tr><td><b>Neon PostgreSQL</b></td><td>Source-of-truth relational DB</td><td><code>src/db/index.ts</code></td><td>Core</td><td>postgres-js, pooled, <code>prepare:false</code> for pgbouncer.</td></tr>
             <tr><td><b>Drizzle ORM</b></td><td>Schema + typed DB access + migrations</td><td><code>src/db/schema/*</code>, <code>drizzle/</code></td><td>Core</td><td>snake_case casing; migrations 0000–0006.</td></tr>

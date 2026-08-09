@@ -63,6 +63,7 @@ export function ReviewCycleForm({ cycle }: { cycle?: ReviewCycle }) {
     }
 
     toast.success(isEdit ? "Review cycle updated." : "Review cycle created.");
+    if (!isEdit) form.reset();
     router.push(`/review-cycles/${res.id}`);
     router.refresh();
   }

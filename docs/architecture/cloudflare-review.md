@@ -53,7 +53,7 @@ replace any of it.
 
 | Layer | Current truth | Source |
 | --- | --- | --- |
-| Hosting / runtime | **Vercel** (`vercel.json` present — one daily Cron for capture reminders, dormant pre-launch). Standard Next.js 16 server runtime; the billing webhook + cron pin `runtime = "nodejs"`. No edge-specific code. | `next.config.ts`, `vercel.json` |
+| Hosting / runtime | **Vercel** (`vercel.json` present — one daily Cron for capture reminders, dormant pre-launch). Standard Next.js 16 Node runtime; the request-time webhook and cron use the project default because Cache Components forbids route-level runtime overrides. No edge-specific code. | `next.config.ts`, `vercel.json` |
 | Frontend | **Next.js 16** App Router, React 19, Server Components, TypeScript, Tailwind v4 + shadcn/base-ui | `package.json`, `src/app/**` |
 | Backend / API | Almost all mutations are **Server Actions** (`"use server"`, `requireUser()`-gated, owner-scoped). **Three HTTP route handlers**: `api/auth/[...all]`, `api/billing/webhook`, and the `CRON_SECRET`-gated `api/cron/capture-reminders`. | `src/lib/actions/**`, `src/app/api/**` |
 | Database | **Neon PostgreSQL** via `postgres` (postgres-js) + Drizzle ORM; pooled connection, `prepare:false` for pgbouncer; btree indexes on owner-scoping columns | `src/db/index.ts` |

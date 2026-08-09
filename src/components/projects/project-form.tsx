@@ -61,6 +61,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     }
 
     toast.success(isEdit ? "Project updated." : "Project created.");
+    if (!isEdit) form.reset();
     router.push(`/projects/${res.id}`);
     router.refresh();
   }

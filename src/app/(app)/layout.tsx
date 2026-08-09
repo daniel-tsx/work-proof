@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { IdentifyUser } from "@/components/app/identify-user";
+import { SealLoader } from "@/components/app/seal-loader";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { VerifyEmailBanner } from "@/components/auth/verify-email-banner";
 import { Separator } from "@/components/ui/separator";
@@ -18,7 +20,17 @@ import { getSession } from "@/lib/session";
 // Private, per-user app — never index.
 export const metadata = { robots: { index: false, follow: false } };
 
-export default async function AppLayout({
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={<SealLoader label="Opening your archive" className="min-h-svh" />}
+    >
+      <AuthenticatedAppLayout>{children}</AuthenticatedAppLayout>
+    </Suspense>
+  );
+}
+
+async function AuthenticatedAppLayout({
   children,
 }: {
   children: React.ReactNode;

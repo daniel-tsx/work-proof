@@ -114,6 +114,7 @@ export function WinForm({
     }
 
     toast.success(isEdit ? "Win updated." : "Win captured.");
+    if (!isEdit) form.reset();
     router.push(`/wins/${res.id}`);
     router.refresh();
   }

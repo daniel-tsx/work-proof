@@ -1,12 +1,13 @@
 # Cookd — Architecture
 
-Status: **current** · MVP
+Status: **current** · Last verified: **2026-08-09** · MVP
 
 A concise map of how the app is put together and where future work plugs in.
 
 ## Stack
 
-- **Next.js 16** App Router (Server Components + Server Actions), TypeScript
+- **Next.js 16.3** App Router (Server Components + Server Actions), Cache
+  Components + Partial Prefetching, TypeScript
 - **Tailwind v4** + **shadcn/ui** (base-nova; components use base-ui `render`
   props, not Radix `asChild`)
 - **Drizzle ORM** + **PostgreSQL** (Neon-compatible, `postgres` driver)
@@ -19,8 +20,9 @@ Route groups under `src/app`:
 - `(marketing)` — public landing (`/`) and `/example`. Static.
 - `(auth)` — `/login`, `/signup`, `/forgot-password`, `/reset-password`.
   Login/signup redirect to `/dashboard` when signed in.
-- `(app)` — authenticated product. The group `layout.tsx` calls `requireUser()`
-  and renders the sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
+- `(app)` — authenticated product. The group `layout.tsx` resolves
+  `requireUser()` inside an explicit Suspense boundary before rendering the
+  private sidebar shell. Includes `error.tsx` + `loading.tsx`. Routes:
   `dashboard`, `capture` (Universal Capture inbox), `wins` (+ `wins/new`,
   `wins/quick`, `wins/backfill`, `wins/[id]`), `goals`
   (+ `goals/new`, `goals/[id]`, `goals/[id]/edit`), `learning`
@@ -29,12 +31,18 @@ Route groups under `src/app`:
   (+ `rubrics/new`, `rubrics/[id]/edit` — saved custom promotion rubrics),
   `reflect` (weekly reflection), `brag-docs`, `billing`, `settings`.
 - `api/auth/[...all]` — BetterAuth handler.
-- `api/billing/webhook` — Lemon Squeezy webhook (HMAC-verified, `runtime = "nodejs"`).
+- `api/billing/webhook` — Lemon Squeezy webhook (HMAC-verified, request-time
+  `POST` on the project-default Node runtime).
 - `api/cron/capture-reminders` — daily **Vercel Cron** (`vercel.json`, `0 14 * * *`)
   that emails capture reminders; `CRON_SECRET`-gated (401 without it), so it stays
   dormant/unreleased until configured.
 
 These three route handlers plus the Server Actions are the whole HTTP surface.
+
+Cache Components does not cache owner-scoped/session/admin query results. The
+public footer is the only shared `"use cache"` region; route-level loading files
+provide prefetched shells while private data streams at request time. See
+[`../architecture/instant-navigation-review.md`](../architecture/instant-navigation-review.md).
 
 ## Layers
 

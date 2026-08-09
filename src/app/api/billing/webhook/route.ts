@@ -8,9 +8,9 @@ import {
 } from "@/lib/billing/webhook";
 import { clientIp, rateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
-// HMAC verification needs the raw body and node:crypto.
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// HMAC verification needs the raw body and node:crypto. The project uses the
+// Node runtime by default; POST handlers are request-time and are never
+// prerendered, so Cache Components needs no route-segment overrides here.
 const MAX_WEBHOOK_BYTES = 256 * 1_024;
 
 export async function POST(request: Request) {

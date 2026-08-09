@@ -1,6 +1,6 @@
 # Cookd — TypeScript toolchain
 
-Status: **current** · Last verified: **2026-08-07** (Next.js 16.3 + TypeScript 7 upgrade)
+Status: **current** · Last verified: **2026-08-09** (Next.js 16.3 + TypeScript 7 audit)
 
 Why this repo has **two** TypeScript versions installed, what each one is for,
 and what has to happen before we can delete one of them.
@@ -19,9 +19,10 @@ both report zero errors.
 
 ## Why two
 
-TypeScript 7 is the native port. It ships a `tsc` binary and **no JavaScript
-compiler API** — that is scheduled for TypeScript 7.1. Every tool that imports
-`typescript` programmatically therefore still needs TypeScript 6.
+TypeScript 7 is the native port. The installed package ships the native `tsc`
+CLI but not the JavaScript compiler API required by existing JS-based tooling.
+Every tool that imports `typescript` programmatically therefore still needs a
+compatible JavaScript implementation.
 
 In this repo exactly one thing does: **typescript-eslint**, pulled in by
 `eslint-config-next/typescript`. Its peer range is `>=4.8.4 <6.1.0`, and with
@@ -96,8 +97,8 @@ When it does:
 ## Editors
 
 The repo does not commit a `.vscode/settings.json`, so editors use their own
-bundled TypeScript and nothing changed for day-to-day editing — including the
-`next` tsserver plugin configured in `tsconfig.json`.
+configured TypeScript support. The `next` language-service plugin remains in
+`tsconfig.json` for editors that use the JavaScript TypeScript service.
 
 "Use Workspace Version" is **not** available, though. `node_modules/typescript`
 (the compat package) ships `lib/typescript.js` and `lib/tsserverlibrary.js` but
@@ -105,9 +106,9 @@ no `lib/tsserver.js`, which is the file editors look for. The real TypeScript 6
 package that provides it is nested inside pnpm's store at a version-pinned path
 that changes on every bump, so it isn't worth pinning `typescript.tsdk` to.
 
-TypeScript 7 has no `tsserver` at all yet, so there is no TypeScript 7 editor
-experience to opt into either. Editor tooling is one more thing that gets
-simpler when the TypeScript 6 alias goes away.
+TypeScript 7's native editor path is an LSP/extension rather than the legacy
+workspace `tsserver.js` lookup. This repo does not force either editor choice;
+the compiler split is limited to repeatable CLI, lint, and build behavior.
 
 ## tsconfig notes
 

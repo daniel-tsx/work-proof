@@ -1,6 +1,6 @@
 # Cookd — Deployment Runbook
 
-Status: **current** · Last verified: **2026-07-13** (app configuration and pre-launch abuse controls; no production infrastructure changed)
+Status: **current** · Last verified: **2026-08-09** (Next.js 16.3 runtime configuration; no production infrastructure changed)
 
 How to deploy Cookd to production. Target stack: **Vercel** (app) + **Neon**
 (Postgres). The app is wired and documented for Vercel — Vercel Analytics +
@@ -12,14 +12,15 @@ this doc is the app + database + env runbook.
 ## Runtime constraints (why Vercel/Node, not edge)
 
 - Next.js 16 App Router with **Server Actions**. Not edge-compatible: uses
-  `node:crypto`, the `postgres-js` TCP driver, and BetterAuth; the billing
-  webhook pins `runtime = "nodejs"` (`src/app/api/billing/webhook/route.ts`).
-  Deploy to a **Node** runtime (Vercel serverless functions, or `pnpm start` on
-  a Node host like Railway).
+  `node:crypto`, the `postgres-js` TCP driver, and BetterAuth. The project uses
+  Next's default **Node** runtime; Cache Components does not allow route-level
+  `runtime`/`dynamic` exports. The billing webhook remains request-time because
+  it is a `POST`, and the cron because it reads the request authorization
+  header. Deploy on Vercel serverless functions or a Node host like Railway.
 - The only deploy config in-repo is `vercel.json` — one daily **Cron**
   (`/api/cron/capture-reminders`, see the reminder cron row below); no
-  `Dockerfile` / `.nvmrc`. Vercel auto-detects Next.js; pin the Node version
-  explicitly (see below).
+  `Dockerfile` / `.nvmrc`. `package.json#engines` is the runtime source of truth:
+  Node `^20.20.0 || >=22.22.0` (the stricter floor comes from `posthog-node`).
 
 ## Prerequisites
 
@@ -82,9 +83,10 @@ For AI activation and rollback, follow
    ```
    Do **not** run `pnpm db:seed` against production (it loads the demo account).
 3. **Create the Vercel project.** Import the repo; it auto-detects Next.js and
-   reads the `packageManager` pin for pnpm. Set **Node 20.x or 22.x** in Project
-   Settings (Next 16 requires Node ≥ 20.9; repo has no `.nvmrc`). Set the
-   **Function Region** near your Neon region to cut DB latency.
+   reads the `packageManager` pin for pnpm. Set **Node 22.x** in Project Settings
+   and verify it resolves to at least 22.22 (Node 20 must be at least 20.20).
+   Keep this aligned with `package.json#engines`. Set the **Function Region**
+   near your Neon region to cut DB latency.
 4. **Set the required env vars** (table above) in the Production scope, then
    deploy.
 5. **Domain + DNS.** Follow Phase 1 of

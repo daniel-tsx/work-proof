@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ChevronsUpDown, CreditCard, LogOut, Settings, Shield } from "lucide-react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
@@ -42,7 +41,6 @@ function initials(name: string) {
 }
 
 export function NavUser({ user, billingEnabled, isAdmin }: Props) {
-  const router = useRouter();
   const { isMobile } = useSidebar();
 
   async function handleSignOut() {
@@ -50,8 +48,10 @@ export function NavUser({ user, billingEnabled, isAdmin }: Props) {
     // Clear the identified user so the next visitor starts anonymous.
     if (isPostHogEnabled()) posthog.reset();
     toast.success("Signed out.");
-    router.push("/login");
-    router.refresh();
+    // Cache Components preserves hidden route DOM and form state. Cross the
+    // auth boundary with a full reload so one account's private state cannot
+    // survive into the next session in this tab.
+    window.location.replace("/login");
   }
 
   return (

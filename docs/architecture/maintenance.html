@@ -82,7 +82,7 @@
             <tr><td><span class="path">src/db/schema/auth.ts</span></td><td>Table consts/fields must stay <code>user/session/account/verification</code> (camelCase keys) or BetterAuth's adapter breaks.</td></tr>
             <tr><td><span class="path">src/lib/auth.ts</span></td><td><code>nextCookies()</code> must remain the <strong>last</strong> plugin; provider/verification config affects every sign-in.</td></tr>
             <tr><td><span class="path">src/lib/billing/webhook.ts</span></td><td>Signature verification, idempotency, and the ordering guard are security-critical. Don't reorder raw-body reads.</td></tr>
-            <tr><td><span class="path">src/app/api/billing/webhook/route.ts</span></td><td>Must keep <code>runtime="nodejs"</code> and read the raw body before parsing.</td></tr>
+            <tr><td><span class="path">src/app/api/billing/webhook/route.ts</span></td><td>Must stay on the project-default Node runtime and read the raw body before parsing; do not add Cache-Components-incompatible route-segment overrides.</td></tr>
             <tr><td><span class="path">src/db/index.ts</span></td><td><code>prepare:false</code> is required for Neon pooling; the global cache prevents dev connection storms.</td></tr>
             <tr><td><span class="path">src/lib/constants.ts</span></td><td>Values are the contract between DB defaults, validators, and the AI prompts.</td></tr>
             <tr><td><span class="path">src/app/globals.css</span></td><td>The entire design system (Tailwind v4 theme + tokens) lives here — no <code>tailwind.config</code>.</td></tr>

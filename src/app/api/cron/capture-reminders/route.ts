@@ -2,9 +2,8 @@ import * as Sentry from "@sentry/nextjs";
 
 import { sendCaptureReminders } from "@/lib/reminders";
 
-// Sends email; runs on the Node runtime. Always dynamic (never cached).
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+// Runs on the project's default Node runtime. Reading the Authorization request
+// header keeps this GET request-time under Cache Components.
 
 /**
  * Daily capture-reminder cron. Vercel Cron invokes this with

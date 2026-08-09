@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -25,8 +24,6 @@ import { Input } from "@/components/ui/input";
 type Props = { token?: string; tokenError?: boolean };
 
 export function ResetPasswordForm({ token, tokenError }: Props) {
-  const router = useRouter();
-
   const {
     register,
     handleSubmit,
@@ -47,7 +44,9 @@ export function ResetPasswordForm({ token, tokenError }: Props) {
     }
 
     toast.success("Your password has been reset. Please sign in.");
-    router.push("/login");
+    // Password changes cross an authentication boundary. A document navigation
+    // clears any route state preserved by React Activity before sign-in.
+    window.location.replace("/login");
   }
 
   if (!token || tokenError) {
